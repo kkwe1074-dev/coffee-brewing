@@ -2475,6 +2475,18 @@
   }
   .hdr-gear-btn:active { transform: scale(0.96); }
 
+
+  /* ===== 드리퍼·그라인더 칩 터치 반응 보강 ===== */
+  .grinder-chips button,
+  .drip-chip,
+  .ratio-pill,
+  .roast-chip {
+    touch-action: manipulation;
+    position: relative;
+    z-index: 1;
+  }
+  .ref-sheet-head { position: static; }
+
 </style>
 </head>
 <body>
@@ -3707,14 +3719,23 @@
       b.type = "button";
       const on = dripperSel.indexOf(id) >= 0;
       b.className = "grinder-chip" + (on ? " on" : "");
+      b.dataset.drip = id;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.textContent = names[id];
-      b.addEventListener("click", () => {
-        toggleDripper(id);
-      });
       host.appendChild(b);
     });
   }
+  (function bindChipDelegation() {
+    const host = document.getElementById("dripperChips");
+    if (!host || host.dataset.delegated === "1") return;
+    host.dataset.delegated = "1";
+    host.addEventListener("click", ev => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      const id = btn.dataset.drip;
+      if (id) toggleDripper(id);
+    });
+  })();
   function toggleDripper(id) {
     if (DRIP_ORDER.indexOf(id) < 0) return;
     if (dripperSel.indexOf(id) >= 0) {
