@@ -3567,15 +3567,17 @@
 
     const h = document.createElement("h3");
     const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
-    h.textContent = (DRIP_NAMES[rec.dripper] || rec.name) + " 맞춤 레시피";
+    h.textContent = rec.title || ((DRIP_NAMES[rec.dripper] || rec.name) + " 맞춤 레시피");
 
     const sub = document.createElement("div");
     sub.className = "sub";
     const rp = ROAST_PROFILES[currentRoast];
     const rpMode = rp[brewMode];
-    const tempVal = (selectedBean && prof && prof[brewMode])
-      ? prof[brewMode].temp
-      : (isTeaLike() ? TEA_TEMP : rpMode.temp);
+    const tempVal = (rec.custom && rec.temp)
+      ? rec.temp
+      : ((selectedBean && prof && prof[brewMode])
+        ? prof[brewMode].temp
+        : (isTeaLike() ? TEA_TEMP : rpMode.temp));
     sub.innerHTML = tempVal + " · " + rec.time + "<br>" +
       (brewMode === "hot"
         ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
@@ -3597,7 +3599,7 @@
 
     const badge = document.createElement("span");
     badge.className = "rcp-badge";
-    badge.textContent = rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name);
+    badge.textContent = rec.badge || (rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name));
     top.append(left, badge);
 
     const g = isTeaLike() ? TEA_GRIND[rec.dripper][brewMode] : GRIND[rec.dripper][brewMode];
@@ -3712,7 +3714,7 @@
     const b = document.createElement("b");
     b.textContent = "추출 포인트";
     const rpTip = ROAST_PROFILES[currentRoast][brewMode].note;
-    const tipText = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].note : rpTip;
+    const tipText = rec.tip || ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].note : rpTip);
     tip.append(b, document.createTextNode(" " + tipText));
 
     const foot = document.createElement("div");
@@ -3722,6 +3724,14 @@
     reset.className = "tl-reset";
     reset.textContent = "↺ 체크 지우기";
     foot.appendChild(reset);
+    if (rec.champ) {
+      const off = document.createElement("button");
+      off.type = "button";
+      off.className = "tl-reset";
+      off.textContent = "🏆 챔피언 해제";
+      off.addEventListener("click", clearActiveChamp);
+      foot.appendChild(off);
+    }
 
     card.append(top, chips);
     if (isTeaLike()) {
@@ -3794,28 +3804,28 @@
   const CHAMP_RECIPES = [
     {
       id: "wolfl24", name: "마르틴 뵐플", year: "2024", country: "오스트리아",
-      dripper: "OREA V4 · 패스트 바텀", dose: 17, ratio: 16, ratioLabel: "1:15.9",
+      dripper: "OREA V4 · 패스트 바텀", drip: "tri", c40: "23", dose: 17, ratio: 16, ratioLabel: "1:15.9",
       temp: "93℃", grind: "중간-굵게 · C40 23클릭", total: "2:20~2:40",
       note: "파나마 게이샤. 모든 붓기를 멜로드립으로 저교반, 물줄기는 6g/s로 빠르게.",
       steps: [["0:00", "60g", "블룸 40초"], ["0:40", "120g", "빠르게"], ["1:20", "170g", "천천히"], ["2:00", "270g", "마지막 붓기"]]
     },
     {
       id: "medina23", name: "카를로스 메디나", year: "2023", country: "칠레",
-      dripper: "ORIGAMI Air S", dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
+      dripper: "ORIGAMI Air S", drip: "v60", c40: "", dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
       temp: "91℃", grind: "중간 · ZP6 5.2", total: "2:40",
       note: "콜롬비아 내추럴 시드라. 50g씩 다섯 번, 30초 간격 같은 리듬으로.",
       steps: [["0:00", "50g", "첫 붓기"], ["0:30", "100g", ""], ["1:00", "150g", ""], ["1:30", "200g", ""], ["2:00", "250g", "마지막"]]
     },
     {
       id: "hsu22", name: "셰리 수", year: "2022", country: "대만",
-      dripper: "OREA V3 · 칼리타 185", dose: 14, ratio: 14, ratioLabel: "1:14.3",
+      dripper: "OREA V3 · 칼리타 185", drip: "kalita", c40: "", dose: 14, ratio: 14, ratioLabel: "1:14.3",
       temp: "첫 붓기 70℃ → 이후 95℃", grind: "중간-굵게", total: "2:00",
       note: "탄산 침용 내추럴 게이샤. 첫 붓기만 낮은 온도로 시작해 산미를 살립니다.",
       steps: [["0:00", "50g", "70℃"], ["0:30", "100g", "95℃"], ["1:00", "150g", ""], ["1:30", "200g", "마지막"]]
     },
     {
       id: "winton21", name: "매트 윈턴", year: "2021", country: "스위스",
-      dripper: "하리오 V60 메탈", dose: 20, ratio: 15, ratioLabel: "1:15",
+      dripper: "하리오 V60 메탈", drip: "v60", c40: "12", dose: 20, ratio: 15, ratioLabel: "1:15",
       temp: "93℃ (후반 88℃)", grind: "굵게 · 하리오 12클릭", total: "3:10~3:45",
       note: "60g씩 다섯 번, 앞물이 거의 떨어질 때 다음 붓기. 물줄기를 세게 쳐서 뒤집습니다.",
       steps: [["0:00", "60g", "블룸 30초"], ["0:45", "120g", "거의 빠지면"], ["1:25", "180g", ""], ["2:05", "240g", ""], ["2:35", "300g", "마지막"]]
@@ -3878,11 +3888,58 @@
     if (hint) hint.textContent = CHAMP_RECIPES.length + "개";
   }
 
+  const CHAMP_ACTIVE_KEY = "brew:activeChamp";
+  function activeChampRecipe() {
+    let id = "";
+    try { id = localStorage.getItem(CHAMP_ACTIVE_KEY) || ""; } catch (e) {}
+    if (!id) return null;
+    return CHAMP_RECIPES.find(r => r.id === id) || null;
+  }
+  function setActiveChamp(id) {
+    try {
+      if (id) localStorage.setItem(CHAMP_ACTIVE_KEY, id);
+      else localStorage.removeItem(CHAMP_ACTIVE_KEY);
+    } catch (e) {}
+  }
+  function champToCard(r) {
+    const totalG = Math.round(r.dose * r.ratio);
+    const steps = r.steps.map(s => {
+      const cum = Number(String(s[1]).replace(/[^0-9.]/g, ""));
+      const o = { t: s[0], pct: Math.min(100, Math.max(1, Math.round(cum / totalG * 100))) };
+      if (s[2]) o.note = s[2];
+      return o;
+    });
+    return {
+      id: "champ-" + r.id,
+      dripper: r.drip,
+      name: r.name,
+      title: r.year + " " + r.name + " · 챔피언 레시피",
+      badge: "🏆 챔피언",
+      custom: true,
+      champ: true,
+      grind: r.c40 || "",
+      temp: r.temp,
+      time: r.total,
+      steps: steps,
+      tip: r.note
+    };
+  }
+  function clearActiveChamp() {
+    setActiveChamp("");
+    renderBrewPanels();
+    renderBrewSession();
+  }
   function applyChampRecipe(r) {
     dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, r.dose));
     if (RATIOS.indexOf(r.ratio) >= 0) currentRatio = r.ratio;
     brewMode = "hot";
+    if (DRIP_ORDER.indexOf(r.drip) >= 0) dripperSel = [r.drip];
+    setActiveChamp(r.id);
+    setActiveMyRecipe("");
+    saveDripper();
     saveBrew();
+    renderMyRecipes();
+    renderBrewSession();
     const bg = document.getElementById("refSheetBg");
     if (bg) bg.classList.remove("open");
   }
@@ -4035,14 +4092,20 @@
     const myList = loadMyRecipes()
       .filter(r => r.mode === brewMode && dripperSel.indexOf(r.dripper) >= 0)
       .map(myRecipeToCard);
-    gridEl.classList.toggle("single", list.length + myList.length === 1);
+    const champActive = activeChampRecipe();
+    const champList = (champActive && brewMode === "hot")
+      ? [champToCard(champActive)]
+      : [];
+    gridEl.classList.toggle("single", list.length + myList.length + champList.length === 1);
 
     const head = document.createElement("div");
     head.className = "group-title";
     const gh = document.createElement("h3");
     const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
-    if (curBean) {
+    if (champList.length) {
+      gh.textContent = "🏆 " + champActive.year + " " + champActive.name + " · 챔피언 레시피";
+    } else if (curBean) {
       gh.textContent = "🏆 " + curBean.title.replace(/^\d+\.\s*/, "") + " 최종 레시피";
     } else {
       const rp = ROAST_PROFILES[currentRoast];
@@ -4056,7 +4119,7 @@
     gridEl.appendChild(head);
 
     const base = brewMode === "hot" ? t.total : t.water;
-    for (const rec of myList.concat(list)) {
+    for (const rec of champList.concat(myList).concat(list)) {
       gridEl.appendChild(buildRecipeCard(rec, base, t));
     }
     updateMyRecBanner();
