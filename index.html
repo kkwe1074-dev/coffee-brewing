@@ -2604,80 +2604,8 @@
   });
 
   /* ── 🫘 원두 관리 (현재 있는 원두 / 다 먹은 원두 · 평점 · 메모 · 재구매) ── */
-  const DEFAULT_BEANS = [
-    {
-      id: "def-coffee-mejorado",
-      en: "149. Costa Rica Alto El Vapor Typica Mejorado Natural",
-      title: "코스타리카 알토 엘 바포르 티피카 메호라도 내추럴",
-      meta: "커피플레이스 · 500g · 43,000원 (2026-12-11 로스팅)",
-      status: "stock",
-      taste: "히비스커스, 제비꽃, 레모네이드, 구아바, 과일젤리 노트. 꽃향과 단맛이 긴 내추럴.",
-      tip: "Best after 14 days(12/25 이후 추천) · 92°C · 오리가미 16.5g · 물 ×16(264g) · 2분 30초.",
-      memo: "12/15 도착.",
-      rating: 10,
-      rebuy: true
-    },
-    {
-      id: "def-coffee-mokonisa",
-      en: "Ethiopia Mokonisa Washed",
-      title: "에티오피아 모코니사 워시드",
-      meta: "이박 진공용기 보관 중",
-      status: "stock",
-      taste: "자스민·베르가못 향에 복숭아처럼 둥근 단맛. 워시드의 투명한 산미.",
-      tip: "1:15, 93°C. 진공용기에 오래 둔 원두는 개봉 후 하루 숨을 틔우면 향이 돌아온다.",
-      memo: "",
-      rating: 8,
-      rebuy: false
-    },
-    {
-      id: "def-coffee-karimikui",
-      en: "Kenya Karimikui AA",
-      title: "케냐 카리미쿠이 AA",
-      meta: "이박 진공용기 보관 중",
-      status: "stock",
-      taste: "SL28·SL34. 블랙커런트·자몽·몰트 같은 묵직한 산미와 긴 여운.",
-      tip: "산미가 강해 93~94°C, 살짝 굵게(23~25클릭). 1:16이면 청량감, 1:14면 흑설탕 단맛.",
-      memo: "",
-      rating: 8,
-      rebuy: false
-    },
-    {
-      id: "def-coffee-chiroso",
-      en: "Colombia La Terraza Chiroso",
-      title: "콜롬비아 라 테라자 치로소",
-      meta: "이박 진공용기 보관 중",
-      status: "stock",
-      taste: "꽃향·시트러스·홍차 같은 섬세함. 단맛은 은은하고 바디는 가볍다.",
-      tip: "섬세한 차라 90~92°C로 낮게, 1:16. 뜸을 40초 넉넉히.",
-      memo: "",
-      rating: 8,
-      rebuy: false
-    },
-    {
-      id: "def-coffee-mex-gesha",
-      en: "Mexico Gesha Natural (COE #22)",
-      title: "멕시코 게샤 내추럴 (COE #22)",
-      meta: "커피파인더 · 튜브 샘플",
-      status: "stock",
-      taste: "자스민·리치·딸기가 겹겹이 올라오는 COE 상위 로트.",
-      tip: "15g 1~2회분. 92°C, 1:16, 굵게 갈아 부드럽게.",
-      memo: "",
-      rating: 10,
-      rebuy: false
-    },
-    {
-      id: "def-coffee-gua-gesha",
-      en: "Guatemala Santa Felisa Gesha Wild Yeast",
-      title: "과테말라 산타 펠리사 게샤 와일드 이스트",
-      meta: "산타 펠리사 · 커피파인더 튜브",
-      status: "stock",
-      taste: "자스민·복숭아·꿀에 요구르트 같은 발효 뉘앙스.",
-      tip: "91~92°C, 1:16. 발효향이 세면 물 온도를 1~2°C 낮춘다.",
-      memo: "",
-      rating: 10,
-      rebuy: false
-    }
-  ];
+  /* 배포용: 개인 원두 목록 없이 시작합니다. 각자 원두 관리에서 직접 추가합니다. */
+  const DEFAULT_BEANS = [];
 
   function getCustomBeanIds() {
     try {
