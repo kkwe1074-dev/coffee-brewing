@@ -2533,6 +2533,20 @@
     text-align: left;
   }
   .champ-back:active { transform: scale(0.99); }
+  .rbase-item { border-top: 1px solid var(--line); padding: 10px 0; }
+  .rbase-item:first-child { border-top: 0; padding-top: 4px; }
+  .rbase-name { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 7px; }
+  .rbase-row { display: grid; grid-template-columns: 30px 1fr 1fr 1fr 1fr; gap: 6px; align-items: end; margin-bottom: 7px; }
+  .rbase-mode { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); padding-bottom: 7px; }
+  .rbase-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .rbase-cell span { font-size: 9px; letter-spacing: 0.06em; color: var(--muted); }
+  .rbase-cell input, .rbase-cell select {
+    width: 100%; min-width: 0; padding: 6px 6px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink); border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .rbase-note { margin: 4px 0 10px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
 
 </style>
 </head>
@@ -2649,6 +2663,18 @@
           <div class="grinder-chips" id="grinderChips"></div>
           <p class="grinder-note">고른 그라인더만큼 표와 레시피 값이 맞춰집니다. 둘 다 누르면 나란히 비교됩니다.</p>
         </div>
+
+        <details class="acc" id="roastBaseAcc">
+          <summary>
+            <h3>🎚 로스트 기준</h3>
+            <span class="hint" id="roastBaseHint">기본값</span>
+          </summary>
+          <div class="acc-body">
+            <p class="rbase-note">로스트별 기준값입니다. 고친 값이 레시피 카드와 분쇄도에 그대로 쓰입니다.</p>
+            <div id="roastBaseList"></div>
+            <button class="btn-add-bean" id="roastBaseReset" type="button" style="width:100%">기본값으로 되돌리기</button>
+          </div>
+        </details>
 
         <details class="acc" id="champAcc">
           <summary>
@@ -3253,6 +3279,116 @@
     }
   };
 
+  /* ── 로스트 기준: 설정 창에서 직접 고친 값이 기본 프로파일을 덮어씁니다 ── */
+  const ROAST_BASE_KEY = "brew:roastBase";
+  const ROAST_ORDER = ["light", "medium", "dark", "gesha"];
+  function loadRoastBaseStore() {
+    try {
+      const v = JSON.parse(localStorage.getItem(ROAST_BASE_KEY) || "{}");
+      return (v && typeof v === "object") ? v : {};
+    } catch (e) { return {}; }
+  }
+  function saveRoastBaseStore(v) {
+    try { localStorage.setItem(ROAST_BASE_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+  function defaultRoastBase(roast, mode) {
+    const rp = ROAST_PROFILES[roast];
+    if (!rp) return { temp: "", ratio: 15, c40: "", ode: "" };
+    const m = rp[mode] || rp.hot;
+    const d = m[dripperPrimary()] || m.v60 || {};
+    return { temp: m.temp || "", ratio: RATIOS.indexOf(rp.ratio) >= 0 ? rp.ratio : 15, c40: d.c40 || "", ode: d.ode || "" };
+  }
+  function roastBase(roast, mode) {
+    const store = loadRoastBaseStore();
+    const def = defaultRoastBase(roast, mode);
+    const cur = (store[roast] && store[roast][mode]) || {};
+    const ratio = Number(cur.ratio);
+    return {
+      temp: (cur.temp != null && cur.temp !== "") ? cur.temp : def.temp,
+      ratio: RATIOS.indexOf(ratio) >= 0 ? ratio : def.ratio,
+      c40: (cur.c40 != null && cur.c40 !== "") ? cur.c40 : def.c40,
+      ode: (cur.ode != null && cur.ode !== "") ? cur.ode : def.ode
+    };
+  }
+  function setRoastBaseValue(roast, mode, key, value) {
+    const store = loadRoastBaseStore();
+    store[roast] = store[roast] || {};
+    store[roast][mode] = store[roast][mode] || {};
+    if (value === null) delete store[roast][mode][key];
+    else store[roast][mode][key] = value;
+    saveRoastBaseStore(store);
+  }
+  function renderRoastBase() {
+    const host = document.getElementById("roastBaseList");
+    const hint = document.getElementById("roastBaseHint");
+    if (!host) return;
+    const store = loadRoastBaseStore();
+    const edited = ROAST_ORDER.some(r => store[r] && Object.keys(store[r]).length);
+    if (hint) hint.textContent = edited ? "내가 고침" : "기본값";
+    host.innerHTML = "";
+    ROAST_ORDER.forEach(roast => {
+      const item = document.createElement("div");
+      item.className = "rbase-item";
+      const nm = document.createElement("div");
+      nm.className = "rbase-name";
+      nm.textContent = ROAST_PROFILES[roast].name;
+      item.appendChild(nm);
+
+      ["hot", "ice"].forEach(mode => {
+        const rb = roastBase(roast, mode);
+        const row = document.createElement("div");
+        row.className = "rbase-row";
+
+        const md = document.createElement("div");
+        md.className = "rbase-mode";
+        md.textContent = mode === "hot" ? "HOT" : "ICE";
+        row.appendChild(md);
+
+        const mk = (label, kind, key, value, opts) => {
+          const cell = document.createElement("div");
+          cell.className = "rbase-cell";
+          const l = document.createElement("span");
+          l.textContent = label;
+          let field;
+          if (kind === "select") {
+            field = document.createElement("select");
+            (opts || RATIOS).forEach(o => {
+              const op = document.createElement("option");
+              op.value = String(o);
+              op.textContent = String(o);
+              if (String(o) === String(value)) op.selected = true;
+              field.appendChild(op);
+            });
+          } else {
+            field = document.createElement("input");
+            field.type = "text";
+            field.value = value == null ? "" : String(value);
+            if (opts && opts.placeholder) field.placeholder = opts.placeholder;
+          }
+          field.addEventListener("change", () => {
+            const v = field.value.trim();
+            setRoastBaseValue(roast, mode, key, v === "" ? null : v);
+            if (key === "ratio" && roast === currentRoast && mode === brewMode) {
+              const nr = Number(v);
+              if (RATIOS.indexOf(nr) >= 0) { currentRatio = nr; saveBrew(); }
+            }
+            renderRoastBase();
+            renderBrewPanels();
+          });
+          cell.append(l, field);
+          row.appendChild(cell);
+        };
+
+        mk("온도", "text", "temp", rb.temp, { placeholder: "92~95°C" });
+        mk("비율", "select", "ratio", rb.ratio);
+        mk("C40", "text", "c40", rb.c40, { placeholder: "22클릭" });
+        mk("오드2", "text", "ode", rb.ode, { placeholder: "4.2" });
+        item.appendChild(row);
+      });
+      host.appendChild(item);
+    });
+  }
+
   function isTeaLike() { return Math.abs(currentRatio - TEA_RATIO) < 0.001; }
   function teaStepNote(note) {
     let out = note;
@@ -3587,11 +3723,12 @@
     sub.className = "sub";
     const rp = ROAST_PROFILES[currentRoast];
     const rpMode = rp[brewMode];
+    const rb = roastBase(currentRoast, brewMode);
     const tempVal = (rec.custom && rec.temp)
       ? rec.temp
       : ((selectedBean && prof && prof[brewMode])
         ? prof[brewMode].temp
-        : (isTeaLike() ? TEA_TEMP : rpMode.temp));
+        : (isTeaLike() ? TEA_TEMP : rb.temp));
     sub.innerHTML = tempVal + " · " + rec.time + "<br>" +
       (brewMode === "hot"
         ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
@@ -3618,8 +3755,8 @@
 
     const g = isTeaLike() ? TEA_GRIND[rec.dripper][brewMode] : GRIND[rec.dripper][brewMode];
     const rpGrind = rpMode[rec.dripper] || rpMode.v60;
-    let c40Val = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (isTeaLike() ? g.c40.pick : rpGrind.c40);
-    let odeVal = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (isTeaLike() ? g.ode.pick : rpGrind.ode);
+    let c40Val = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (isTeaLike() ? g.c40.pick : (rb.c40 || rpGrind.c40));
+    let odeVal = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (isTeaLike() ? g.ode.pick : (rb.ode || rpGrind.ode));
     // 칼리타는 평탄 베드라 물 빠짐이 느려 한 단계 굵게 잡는다
     if (rec.dripper === "kalita") {
       c40Val = shiftGrind(c40Val, 1, 0);
@@ -4889,9 +5026,9 @@
     c.addEventListener("click", () => {
       currentRoast = c.dataset.roast;
       localStorage.setItem("brew:roast", currentRoast);
-      const rp = ROAST_PROFILES[currentRoast];
-      if (rp && rp.ratio && RATIOS.indexOf(rp.ratio) >= 0) {
-        currentRatio = rp.ratio;
+      const rbase = roastBase(currentRoast, brewMode);
+      if (rbase && RATIOS.indexOf(rbase.ratio) >= 0) {
+        currentRatio = rbase.ratio;
         saveBrew();
         syncConsole();
       }
@@ -5066,6 +5203,15 @@
 
   syncConsole();
   renderChampList();
+  renderRoastBase();
+  const roastBaseResetBtn = document.getElementById("roastBaseReset");
+  if (roastBaseResetBtn) {
+    roastBaseResetBtn.addEventListener("click", () => {
+      try { localStorage.removeItem(ROAST_BASE_KEY); } catch (e) {}
+      renderRoastBase();
+      renderBrewPanels();
+    });
+  }
   renderGrinderPicker();
   renderMyRecipes();
   renderBrewPanels();
