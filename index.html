@@ -2440,6 +2440,19 @@
   }
   button:focus:not(:focus-visible) { outline: none; }
 
+
+  /* ===== 도징 숫자 잘림 방지 ===== */
+  .dose-field { overflow: visible; }
+  .dose-field input,
+  .dose-field input#beanGrams {
+    width: 68px;
+    min-width: 68px;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    text-align: right;
+    overflow: visible;
+  }
+
 </style>
 </head>
 <body>
