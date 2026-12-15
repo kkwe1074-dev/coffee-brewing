@@ -2555,6 +2555,23 @@
   .rguide-row { display: grid; grid-template-columns: 46px 1fr; gap: 7px; font-size: 11px; line-height: 1.55; margin-top: 3px; }
   .rguide-row span { color: var(--muted); font-size: 10px; padding-top: 1px; }
   .rguide-now { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); }
+  .deg-item { border-top: 1px solid var(--line); padding: 10px 0; }
+  .deg-item:first-child { border-top: 0; padding-top: 4px; }
+  .deg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .deg-name { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deg-state { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .deg-state.ready { color: #2f7d4f; }
+  .deg-state.wait { color: #b4651e; }
+  .deg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .deg-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; overflow: hidden; }
+  .deg-bar i { display: block; height: 100%; background: var(--ink); }
+  .deg-empty { font-size: 11px; color: var(--muted); line-height: 1.6; padding: 4px 0; }
+  #degasAcc { border: 1px solid var(--line); border-radius: 2px; margin: 0 0 14px; background: transparent; }
+  #degasAcc > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; }
+  #degasAcc > summary::-webkit-details-marker { display: none; }
+  #degasAcc > summary h3 { font-size: 12px; letter-spacing: 0.02em; margin: 0; font-family: 'Pretendard', sans-serif; }
+  #degasAcc > summary .hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  #degasAcc .acc-body { padding: 0 13px 13px; }
 
 </style>
 </head>
@@ -2849,6 +2866,19 @@
           <input type="text" id="bMeta" placeholder="예: 커피플레이스 · 500g · 12/11 로스팅">
         </div>
         <div class="bf-field">
+          <label>로스팅 날짜 (디개싱 계산)</label>
+          <input type="date" id="bRoastDate">
+        </div>
+        <div class="bf-field">
+          <label>배전도</label>
+          <select id="bRoastLevel">
+            <option value="light">LIGHT</option>
+            <option value="medium" selected>MEDIUM</option>
+            <option value="dark">DARK</option>
+            <option value="gesha">GEISHA</option>
+          </select>
+        </div>
+        <div class="bf-field">
           <label>상태</label>
           <select id="bStatus">
             <option value="stock">현재 있는 원두</option>
@@ -2873,6 +2903,17 @@
         <button class="btn-add-bean" id="saveBeanBtn" type="button">저장하기</button>
       </div>
     </div>
+
+    <details class="acc" id="degasAcc">
+      <summary>
+        <h3>🌙 디개싱 관리</h3>
+        <span class="hint" id="degasHint">-</span>
+      </summary>
+      <div class="acc-body">
+        <p class="rbase-note">로스팅 날짜를 넣으면 마시기 좋은 시기를 계산해 줍니다. 기준은 라이트 7일·미디엄 5일·다크 3일·게이샤 7일입니다.</p>
+        <div id="degasList"></div>
+      </div>
+    </details>
 
     <div id="beanLists"></div>
   </section>
@@ -3408,7 +3449,130 @@
     });
   }
 
+  /* ── 디개싱 관리: 로스팅일 기준으로 마시기 좋은 시점을 계산 ── */
+  const DEGAS_DAYS = { light: 7, medium: 5, dark: 3, gesha: 7 };
+  const DEGAS_LEVELS = [["light", "LIGHT"], ["medium", "MEDIUM"], ["dark", "DARK"], ["gesha", "GEISHA"]];
+  function beanField(id, key) {
+    try {
+      const p = JSON.parse(localStorage.getItem("bean:" + id) || "{}");
+      return (p && p[key] != null) ? p[key] : "";
+    } catch (e) { return ""; }
+  }
+  function setBeanField(id, key, value) {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem("bean:" + id) || "{}") || {}; } catch (e) { p = {}; }
+    if (value === "") delete p[key];
+    else p[key] = value;
+    try { localStorage.setItem("bean:" + id, JSON.stringify(p)); } catch (e) {}
+  }
+  function degasDays(iso) {
+    if (!iso) return null;
+    const d = new Date(iso + "T00:00:00");
+    if (isNaN(d.getTime())) return null;
+    const now = new Date();
+    const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.floor((t0 - d) / 86400000);
+  }
+  function renderDegas() {
+    const host = document.getElementById("degasList");
+    const hint = document.getElementById("degasHint");
+    if (!host) return;
+    const beans = loadBeans().filter(b => b.status !== "done");
+    host.innerHTML = "";
+    if (hint) hint.textContent = beans.length ? beans.length + "종" : "원두 없음";
+    if (!beans.length) {
+      const e = document.createElement("p");
+      e.className = "deg-empty";
+      e.textContent = "재고 원두가 없습니다. 원두 탭에서 먼저 추가해 주세요.";
+      host.appendChild(e);
+      return;
+    }
+    let waiting = 0;
+    beans.forEach(b => {
+      const level = beanField(b.id, "roastLevel") || "medium";
+      const roastDate = beanField(b.id, "roastDate") || "";
+      const need = DEGAS_DAYS[level] || 5;
+      const days = degasDays(roastDate);
+
+      const item = document.createElement("div");
+      item.className = "deg-item";
+      const top = document.createElement("div");
+      top.className = "deg-top";
+      const nm = document.createElement("div");
+      nm.className = "deg-name";
+      nm.textContent = b.en || b.title || "원두";
+      const st = document.createElement("div");
+      st.className = "deg-state";
+      if (days === null) {
+        st.textContent = "날짜 미입력";
+      } else if (days < 0) {
+        st.textContent = "D" + days + " · 로스팅 예정";
+      } else if (days < need) {
+        waiting++;
+        st.className = "deg-state wait";
+        st.textContent = "D+" + days + " · " + (need - days) + "일 남음";
+      } else {
+        st.className = "deg-state ready";
+        st.textContent = "D+" + days + " · 마시기 좋음";
+      }
+      top.append(nm, st);
+      item.appendChild(top);
+
+      const fields = document.createElement("div");
+      fields.className = "deg-fields";
+
+      const c1 = document.createElement("div");
+      c1.className = "rbase-cell";
+      const l1 = document.createElement("span");
+      l1.textContent = "로스팅 날짜";
+      const dIn = document.createElement("input");
+      dIn.type = "date";
+      dIn.value = roastDate;
+      dIn.addEventListener("change", () => {
+        setBeanField(b.id, "roastDate", dIn.value.trim());
+        renderDegas();
+        renderBrewPanels();
+      });
+      c1.append(l1, dIn);
+
+      const c2 = document.createElement("div");
+      c2.className = "rbase-cell";
+      const l2 = document.createElement("span");
+      l2.textContent = "배전도";
+      const sel = document.createElement("select");
+      DEGAS_LEVELS.forEach(([k, label]) => {
+        const op = document.createElement("option");
+        op.value = k;
+        op.textContent = label;
+        if (k === level) op.selected = true;
+        sel.appendChild(op);
+      });
+      sel.addEventListener("change", () => {
+        setBeanField(b.id, "roastLevel", sel.value);
+        renderDegas();
+        renderBrewPanels();
+      });
+      c2.append(l2, sel);
+
+      fields.append(c1, c2);
+      item.appendChild(fields);
+
+      if (days !== null && days >= 0) {
+        const bar = document.createElement("div");
+        bar.className = "deg-bar";
+        const fill = document.createElement("i");
+        fill.style.width = Math.max(2, Math.min(100, Math.round(days / need * 100))) + "%";
+        bar.appendChild(fill);
+        item.appendChild(bar);
+      }
+      host.appendChild(item);
+    });
+    if (hint) hint.textContent = waiting ? waiting + "종 대기" : beans.length + "종 준비";
+  }
+
   /* ── 로스트 선택 설명서 ── */
+
+
   const ROAST_GUIDE = [
     {
       key: "light", tag: "배전 · 밝음",
@@ -4788,13 +4952,15 @@
       tip: "",
       memo: document.getElementById("bMemo").value.trim(),
       rating: rating,
-      rebuy: false
+      rebuy: false,
+      roastDate: document.getElementById("bRoastDate").value.trim(),
+      roastLevel: document.getElementById("bRoastLevel").value || "medium"
     };
     localStorage.setItem("bean:" + id, JSON.stringify(item));
     const ids = getCustomBeanIds();
     ids.unshift(id);
     localStorage.setItem("bean_custom_ids", JSON.stringify(ids));
-    ["bTitle", "bMeta", "bRating", "bTaste", "bMemo"].forEach(k => document.getElementById(k).value = "");
+    ["bTitle", "bMeta", "bRating", "bTaste", "bMemo", "bRoastDate"].forEach(k => document.getElementById(k).value = "");
     document.getElementById("bStatus").value = "stock";
     beanForm.classList.remove("open");
     renderBeans();
@@ -5198,6 +5364,7 @@
   }
 
   function renderBeans() {
+    if (typeof renderDegas === "function") renderDegas();
     const all = loadBeans();
     const stock = all.filter(b => b.status !== "done");
     const done = all.filter(b => b.status === "done");
@@ -5289,6 +5456,7 @@
   syncConsole();
   renderChampList();
   renderRoastBase();
+  renderDegas();
   renderRoastGuide();
   const roastBaseResetBtn = document.getElementById("roastBaseReset");
   if (roastBaseResetBtn) {
@@ -5296,6 +5464,7 @@
       try { localStorage.removeItem(ROAST_BASE_KEY); } catch (e) {}
       renderRoastBase();
       renderRoastGuide();
+      renderDegas();
       renderBrewPanels();
     });
   }
