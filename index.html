@@ -2375,6 +2375,50 @@
   }
   .bean-card h3, .bean-item h3 { font-weight: 800; letter-spacing: -0.025em; font-size: 16.5px; }
 
+
+  /* ===== 핫 / 아이스 슬라이드 스위치 ===== */
+  .mode-switch {
+    position: relative;
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--console-line);
+    isolation: isolate;
+  }
+  .mode-switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    height: calc(100% - 4px);
+    border-radius: 1px;
+    background: #c2410c;
+    transition: transform .24s cubic-bezier(.4, 0, .2, 1), background-color .24s ease;
+    z-index: 0;
+  }
+  .mode-switch[data-mode="ice"]::before {
+    transform: translateX(100%);
+    background: #1d4ed8;
+  }
+  .mode-switch .mode-btn {
+    flex: 1 1 0;
+    min-width: 64px;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    color: var(--console-muted);
+    padding: 6px 8px;
+  }
+  .mode-switch .mode-btn.on,
+  .mode-switch .mode-btn.on[data-mode="hot"],
+  .mode-switch .mode-btn.on[data-mode="ice"] {
+    background: transparent;
+    color: #fff;
+  }
+  .mode-switch .mode-btn:not(.on):hover { background: transparent; color: var(--console-muted); }
+
 </style>
 </head>
 <body>
@@ -3122,6 +3166,8 @@
     if (!(opts && opts.skipDose)) doseInput.value = String(dose);
     ratioPills.forEach(p => p.classList.toggle("active", Number(p.dataset.ratio) === currentRatio));
     modeBtns.forEach(b => b.classList.toggle("on", b.dataset.mode === brewMode));
+    const msEl = document.getElementById("modeSwitch");
+    if (msEl) msEl.dataset.mode = brewMode;
     if (brewScaleNote) {
       brewScaleNote.textContent = isTeaLike()
         ? "🍵 티라이크 — 물양은 도징량 × 16.5로 잡히고, 레시피 카드의 온도·분쇄도·포인트도 차처럼 맑게 내리는 세팅으로 바뀝니다."
