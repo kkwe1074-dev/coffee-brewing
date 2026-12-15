@@ -1922,7 +1922,7 @@
             <span class="hint" id="grinderHint">코만단테 C40</span>
           </div>
           <div class="grinder-chips" id="grinderChips"></div>
-          <p class="grinder-note">고른 그라인더 기준으로 분쇄도 표와 레시피 클릭 수가 함께 바뀝니다.</p>
+          <p class="grinder-note">고른 그라인더만큼 표와 레시피 값이 맞춰집니다. 둘 다 누르면 나란히 비교됩니다.</p>
         </div>
 
         <details class="acc" id="myRecAcc">
@@ -2042,7 +2042,7 @@
           <input type="text" id="mrTemp" placeholder="예: 93°C">
         </div>
         <div class="bf-field">
-          <label>분쇄도 (클릭)</label>
+          <label id="mrGrindLabel">분쇄도 (클릭)</label>
           <input type="text" id="mrGrind" placeholder="예: 22~23">
         </div>
         <div class="bf-field">
@@ -2218,8 +2218,19 @@
     { id: "c40", name: "코만단테 C40", unit: "클릭" },
     { id: "ode", name: "펠로우 오드2", unit: "" }
   ];
-  let currentGrinder = localStorage.getItem("brew:grinder") || "c40";
-  if (!GRINDERS.some(g => g.id === currentGrinder)) currentGrinder = "c40";
+  let currentGrinders = (function () {
+    try {
+      const v = JSON.parse(localStorage.getItem("brew:grinders") || "null");
+      if (Array.isArray(v) && v.length) return v.filter(id => GRINDERS.some(g => g.id === id));
+    } catch (e) {}
+    const one = localStorage.getItem("brew:grinder") || "c40";
+    return GRINDERS.some(g => g.id === one) ? [one] : [GRINDERS[0].id];
+  })();
+  if (!currentGrinders.length) currentGrinders = [GRINDERS[0].id];
+  function selectedGrinders() {
+    const list = GRINDERS.filter(g => currentGrinders.indexOf(g.id) >= 0);
+    return list.length ? list : [GRINDERS[0]];
+  }
 
   /* ── 내 레시피: 직접 만든 레시피를 저장하고 그대로 추출에 씁니다 ── */
   const MYREC_KEY = "brew:myrecipes";
@@ -2384,6 +2395,8 @@
     set("mrGrams", c ? c.grams : dose);
     set("mrRatio", c ? c.ratio : currentRatio);
     set("mrTemp", c ? (c.temp || "") : "");
+    const gLabel = document.getElementById("mrGrindLabel");
+    if (gLabel) gLabel.textContent = "분쇄도 · " + selectedGrinders().map(g => g.name + (g.unit ? "(" + g.unit + ")" : "")).join(" / ");
     set("mrGrind", c ? (c.grind || "") : "");
     set("mrTime", c ? (c.time || "") : "");
     set("mrSteps", c ? (c.steps || []).map(st => [st.t, st.pct ? st.pct + "%" : "", st.note || ""].filter(Boolean).join(" ")).join("\n") : "");
@@ -2724,7 +2737,9 @@
 
     const chips = document.createElement("div");
     chips.className = "grind-chips";
-    GRINDERS.map(gr => [gr.name, "", (rec.custom && rec.grind && gr.id === "c40") ? rec.grind : (gr.id === "c40" ? c40Val : odeVal)]).forEach(([gname, unit, v]) => {
+    const picked = selectedGrinders();
+    const soloPick = picked.length === 1 ? picked[0].id : "";
+    picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "", (rec.custom && rec.grind && gr.id === soloPick) ? rec.grind : (gr.id === "c40" ? c40Val : odeVal)]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
       const n = document.createElement("span");
@@ -2867,15 +2882,22 @@
     GRINDERS.forEach(gr => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "grinder-chip" + (gr.id === currentGrinder ? " on" : "");
-      b.setAttribute("aria-pressed", gr.id === currentGrinder ? "true" : "false");
+      const on = currentGrinders.indexOf(gr.id) >= 0;
+      b.className = "grinder-chip" + (on ? " on" : "");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
       b.textContent = gr.name;
       b.addEventListener("click", () => {
-        if (currentGrinder === gr.id) return;
-        currentGrinder = gr.id;
-        try { localStorage.setItem("brew:grinder", gr.id); } catch (e) {}
-        const hint = document.getElementById("grinderHint");
-        if (hint) hint.textContent = gr.name;
+        const i = currentGrinders.indexOf(gr.id);
+        if (i >= 0) {
+          if (currentGrinders.length === 1) return;
+          currentGrinders.splice(i, 1);
+        } else {
+          currentGrinders = GRINDERS.filter(g => currentGrinders.indexOf(g.id) >= 0 || g.id === gr.id).map(g => g.id);
+        }
+        try {
+          localStorage.setItem("brew:grinders", JSON.stringify(currentGrinders));
+          localStorage.setItem("brew:grinder", currentGrinders[0]);
+        } catch (e) {}
         renderGrinderPicker();
         renderBrewPanels();
         renderBrewSession();
@@ -2883,8 +2905,7 @@
       host.appendChild(b);
     });
     const hint = document.getElementById("grinderHint");
-    const cur = GRINDERS.find(g => g.id === currentGrinder);
-    if (hint && cur) hint.textContent = cur.name;
+    if (hint) hint.textContent = selectedGrinders().map(g => g.name).join(" · ");
   }
 
   function renderGrind() {
@@ -2909,7 +2930,10 @@
 
     const head = document.createElement("div");
     head.className = "gt-head";
-    ["분쇄도"].concat(GRINDERS.map(g => g.name)).forEach((label) => {
+    const pickedG = selectedGrinders();
+    const cols = "56px " + pickedG.map(() => "1fr").join(" ");
+    head.style.gridTemplateColumns = cols;
+    ["분쇄도"].concat(pickedG.map(g => g.name)).forEach((label) => {
       const s = document.createElement("span");
       s.textContent = label;
       head.appendChild(s);
@@ -2931,13 +2955,14 @@
         row.className = "gt-row" + (active ? " on" : "");
         row.setAttribute("aria-pressed", active ? "true" : "false");
         row.setAttribute("aria-label", d.name + " " + (mode === "hot" ? "핫" : "아이스") + (tea ? " 티라이크" : "") + " 분쇄도");
+        row.style.gridTemplateColumns = cols;
 
         const m = document.createElement("span");
         m.className = "gt-mode";
         m.textContent = mode === "hot" ? "🔥 핫" : "🧊 아이스";
         row.appendChild(m);
 
-        GRINDERS.forEach((gr) => {
+        pickedG.forEach((gr) => {
           const v = vals[gr.id];
           if (!v) return;
           const val = document.createElement("span");
