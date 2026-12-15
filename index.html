@@ -5008,9 +5008,12 @@
       favBtn.title = b.fav ? "빠른 선택에서 빼기" : "자주 먹는 원두 즐겨찾기";
       favBtn.setAttribute("aria-label", "즐겨찾기");
       favBtn.textContent = b.fav ? "★" : "☆";
-      favBtn.addEventListener("click", () => {
-        b.fav = !b.fav;
-        saveBean(b);
+      favBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const next = !b.fav;
+        b.fav = next;
+        saveBeanPatch(b.id, b, { fav: next });
         renderBeans();
         renderBeanPickBar();
       });
