@@ -1205,16 +1205,24 @@
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--muted);
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1;
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
     border-radius: 999px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    z-index: 2;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    margin: -8px -6px -8px 0;
   }
+  .bean-fav-btn:active { transform: scale(0.94); }
+  .bean-fav-btn.on { font-size: 18px; }
   .bean-fav-btn.on {
     border-color: #d97706;
     background: rgba(217, 119, 6, 0.14);
