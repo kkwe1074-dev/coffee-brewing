@@ -1935,7 +1935,6 @@
     letter-spacing: -0.012em;
     background-image: radial-gradient(130% 55% at 50% -12%, var(--halo), transparent 72%);
     background-repeat: no-repeat;
-    background-attachment: fixed;
   }
   .ro strong, .dose-field input, .header-meta, .rcp .sub, .gt-val,
   .roast-chip, .drip-chip, .ratio-pill, .rcp-badge, .mk-name {
@@ -2418,6 +2417,21 @@
     color: #fff;
   }
   .mode-switch .mode-btn:not(.on):hover { background: transparent; color: var(--console-muted); }
+
+
+  /* ===== 스크롤 성능: 고정 배경 제거 ===== */
+  body { background-attachment: scroll; background-image: none; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(130% 55% at 50% -12%, var(--halo), transparent 72%);
+    background-repeat: no-repeat;
+    will-change: auto;
+  }
+  html { overscroll-behavior-y: none; }
 
 </style>
 </head>
