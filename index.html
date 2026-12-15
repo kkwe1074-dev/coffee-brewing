@@ -2547,6 +2547,14 @@
     -webkit-appearance: none; appearance: none;
   }
   .rbase-note { margin: 4px 0 10px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .rguide-list { display: flex; flex-direction: column; gap: 9px; }
+  .rguide-card { border: 1px solid var(--line); border-radius: 2px; padding: 11px 12px; }
+  .rguide-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .rguide-head strong { font-size: 12.5px; letter-spacing: -0.01em; }
+  .rguide-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); }
+  .rguide-row { display: grid; grid-template-columns: 46px 1fr; gap: 7px; font-size: 11px; line-height: 1.55; margin-top: 3px; }
+  .rguide-row span { color: var(--muted); font-size: 10px; padding-top: 1px; }
+  .rguide-now { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); }
 
 </style>
 </head>
@@ -2673,6 +2681,16 @@
             <p class="rbase-note">로스트별 기준값입니다. 고친 값이 레시피 카드와 분쇄도에 그대로 쓰입니다.</p>
             <div id="roastBaseList"></div>
             <button class="btn-add-bean" id="roastBaseReset" type="button" style="width:100%">기본값으로 되돌리기</button>
+          </div>
+        </details>
+
+        <details class="acc" id="roastGuideAcc">
+          <summary>
+            <h3>📖 로스트 선택 설명서</h3>
+            <span class="hint" id="roastGuideHint">4종</span>
+          </summary>
+          <div class="acc-body">
+            <div class="rguide-list" id="roastGuideList"></div>
           </div>
         </details>
 
@@ -3373,6 +3391,7 @@
               if (RATIOS.indexOf(nr) >= 0) { currentRatio = nr; saveBrew(); }
             }
             renderRoastBase();
+            renderRoastGuide();
             renderBrewPanels();
           });
           cell.append(l, field);
@@ -3386,6 +3405,72 @@
         item.appendChild(row);
       });
       host.appendChild(item);
+    });
+  }
+
+  /* ── 로스트 선택 설명서 ── */
+  const ROAST_GUIDE = [
+    {
+      key: "light", tag: "배전 · 밝음",
+      when: "에티오피아·케냐 워시드처럼 산미와 꽃향이 살아 있는 원두",
+      taste: "밝고 화사한 산미, 과일·꽃 향. 묽게 내리면 시큼하고, 너무 고우면 떫습니다.",
+      set: "높은 온도·고운 분쇄·1:16으로 짧게. 교반은 가볍게.",
+      watch: "뜨거운 물을 끝까지 쓰면 쓴맛이 올라오니 후반 물은 살짝 낮춰도 좋습니다."
+    },
+    {
+      key: "medium", tag: "배전 · 표준",
+      when: "브라질·콜롬비아·과테말라처럼 매일 마시는 데일리 원두",
+      taste: "단맛·산미·바디의 균형. 어떤 드리퍼로도 크게 흔들리지 않습니다.",
+      set: "90~92°C·표준 분쇄·1:15. 실패가 가장 적은 기준선입니다.",
+      watch: "맛이 밍밍하면 분쇄를 한 단계 곱게, 쓰면 한 단계 굵게 옮기면 됩니다."
+    },
+    {
+      key: "dark", tag: "배전 · 진함",
+      when: "다크초콜릿·고소한 향, 우유와 먹는 원두. 디카페인도 여기",
+      taste: "묵직한 단맛과 고소함. 온도가 높으면 탄 맛과 쓴맛이 확 올라옵니다.",
+      set: "85~88°C·굵은 분쇄·1:14. 추출은 짧게 끊습니다.",
+      watch: "물 온도를 낮추는 게 핵심입니다. 분쇄를 곱게 하면 바로 쓴맛입니다."
+    },
+    {
+      key: "gesha", tag: "품종 · 향미형",
+      when: "게이샤·치로소처럼 향이 주인공인 원두(배전도와 별개 축)",
+      taste: "꽃향·복숭아·베르가못 같은 섬세한 향. 흔들면 향이 날아갑니다.",
+      set: "91~92°C·1:16·살짝 굵게, 저교반으로 조용히. 물줄기는 가늘게.",
+      watch: "라이트 게이샤라면 라이트보다 게이새 기준을 고르세요. 향을 지키는 쪽이 낫습니다."
+    }
+  ];
+  function renderRoastGuide() {
+    const host = document.getElementById("roastGuideList");
+    if (!host) return;
+    host.innerHTML = "";
+    ROAST_GUIDE.forEach(g => {
+      const card = document.createElement("div");
+      card.className = "rguide-card";
+      const head = document.createElement("div");
+      head.className = "rguide-head";
+      const nm = document.createElement("strong");
+      nm.textContent = ROAST_PROFILES[g.key].badge;
+      const tg = document.createElement("span");
+      tg.className = "rguide-tag";
+      tg.textContent = g.tag;
+      head.append(nm, tg);
+      card.appendChild(head);
+      [["언제", g.when], ["맛", g.taste], ["세팅", g.set], ["주의", g.watch]].forEach(([k, v]) => {
+        const row = document.createElement("div");
+        row.className = "rguide-row";
+        const l = document.createElement("span");
+        l.textContent = k;
+        const tx = document.createElement("div");
+        tx.textContent = v;
+        row.append(l, tx);
+        card.appendChild(row);
+      });
+      const now = roastBase(g.key, "hot");
+      const nowEl = document.createElement("div");
+      nowEl.className = "rguide-now";
+      nowEl.textContent = "내 기준 · " + now.temp + " · 1:" + now.ratio + " · C40 " + now.c40 + " · 오드2 " + now.ode;
+      card.appendChild(nowEl);
+      host.appendChild(card);
     });
   }
 
@@ -5204,11 +5289,13 @@
   syncConsole();
   renderChampList();
   renderRoastBase();
+  renderRoastGuide();
   const roastBaseResetBtn = document.getElementById("roastBaseReset");
   if (roastBaseResetBtn) {
     roastBaseResetBtn.addEventListener("click", () => {
       try { localStorage.removeItem(ROAST_BASE_KEY); } catch (e) {}
       renderRoastBase();
+      renderRoastGuide();
       renderBrewPanels();
     });
   }
