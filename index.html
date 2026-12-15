@@ -1949,6 +1949,7 @@
       <button class="drip-chip" data-drip="v60" type="button">하리오 V60</button>
       <button class="drip-chip" data-drip="switch" type="button">하리오 스위치</button>
       <button class="drip-chip" data-drip="tri" type="button">트리콜레이트</button>
+      <button class="drip-chip" data-drip="kalita" type="button">칼리타 웨이브</button>
     </div>
 
     <div class="myrec-active" id="myRecActive" hidden>
@@ -2075,6 +2076,7 @@
             <option value="switch">하리오 스위치</option>
             <option value="v60">하리오 V60</option>
             <option value="tri">트리콜레이트</option>
+            <option value="kalita">칼리타 웨이브</option>
           </select>
         </div>
         <div class="bf-field">
@@ -2236,7 +2238,7 @@
   const TEA_TIP = "90~92°C · 표준보다 분쇄 2클릭 안팎 굵게 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
   const TEA_NOTE_SWAPS = [["가볍게 스월링", "스월링 없이 얌전히"], ["스월링 후 대기", "살짝만 흔들고 대기"], ["서버 스월", "서버 살짝 흔들기"]];
 
-  const GRIND_ORDER = ["v60", "switch", "tri"];
+  const GRIND_ORDER = ["v60", "switch", "tri", "kalita"];
   const GRIND = {
     v60: {
       name: "하리오 V60",
@@ -2252,6 +2254,11 @@
       name: "트리콜레이트",
       hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.1", range: "3.2~4.2" } },
       ice: { c40: { pick: "18~19", range: "17~20" }, ode: { pick: "3.1", range: "3.0~3.2" } }
+    },
+    kalita: {
+      name: "칼리타 웨이브",
+      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.6", range: "4.3~5.2" } },
+      ice: { c40: { pick: "20", range: "19~22" }, ode: { pick: "3.8", range: "3.5~4.2" } }
     }
   };
 
@@ -2263,8 +2270,8 @@
   let dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(storedNum("brew:grams", 15) * 2) / 2));
   let currentRatio = RATIOS.indexOf(storedNum("brew:ratio", 15)) >= 0 ? storedNum("brew:ratio", 15) : 15;
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
-  const DRIP_ORDER = ["v60", "switch", "tri"];
-  const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+  const DRIP_ORDER = ["v60", "switch", "tri", "kalita"];
+  const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
   let dripperSel = (function () {
     let raw = "";
     try { raw = localStorage.getItem("brew:dripper") || "switch"; } catch (e) { raw = "switch"; }
@@ -2278,7 +2285,7 @@
   function dripperAll() { return dripperSel.length === DRIP_ORDER.length; }
   function dripperPrimary() { return dripperSel[0] || "switch"; }
   function dripperLabel() {
-    if (dripperAll()) return "3종";
+    if (dripperAll()) return "4종";
     return dripperSel.map(k => DRIP_LABELS[k]).join(" · ");
   }
   let currentRoast = localStorage.getItem("brew:roast") || "light";
@@ -2306,7 +2313,7 @@
   /* ── 내 레시피: 직접 만든 레시피를 저장하고 그대로 추출에 씁니다 ── */
   const MYREC_KEY = "brew:myrecipes";
   const MYREC_ACTIVE = "brew:activeMyrecipe";
-  const DRIP_LABEL = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+  const DRIP_LABEL = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
   DRIP_LABEL.tri = "트리콜레이트";
   function loadMyRecipes() {
     try {
@@ -2722,6 +2729,17 @@
           { t: "~3:10", done: true, note: "물 빠지면 완료" }
         ],
         tip: "물을 스크린 위에 부어 원두층이 흐트러지지 않게. 바이패스가 없어 잡맛이 적다."
+      },
+      {
+        id: "kalh", dripper: "kalita", name: "칼리타 웨이브 핫", badge: "평탄 베드·균일",
+        temp: "92~94°C", time: "약 3분",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 45초, 살짝 흔들어 평탄하게" },
+          { t: "0:45", pct: 40, note: "1차 · 중심부터 원을 그리며" },
+          { t: "1:45", pct: 40, note: "2차 · 수위 일정하게 유지" },
+          { t: "~3:00", done: true, note: "드로다운 끝나면 완료" }
+        ],
+        tip: "평평한 바닥이라 흐름이 고른 대신 수위가 낮아지면 밍밍해진다. 세 번에 나눠 붓고 수위를 지켜 주세요."
       }
     ],
     ice: [
@@ -2756,6 +2774,17 @@
           { t: "~3:00", done: true, note: "서버 흔들어 얼음 급랭" }
         ],
         tip: "산미를 강조하려면 얼음 비중을 조금 늘리고, 화사하게 마시려면 추출수를 늘린다."
+      },
+      {
+        id: "kali", dripper: "kalita", name: "칼리타 웨이브 아이스", badge: "평탄 베드·균일",
+        temp: "93~95°C", time: "약 2분 50초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 45초" },
+          { t: "0:45", pct: 45, note: "1차 · 중심 위주로" },
+          { t: "1:40", pct: 35, note: "2차 · 수위 유지" },
+          { t: "~2:50", done: true, note: "서버 흔들어 얼음 급랭" }
+        ],
+        tip: "플랫 베드는 아이스도 맑게 떨어져 산미가 또렷하게 남는다. 굵게 갈아 짧게 끝내 주세요."
       }
     ]
   };
@@ -2793,6 +2822,17 @@
           { t: "~2:40", done: true, note: "드로다운 끝나면 완료" }
         ],
         tip: "바이패스가 없어 늦은 드로다운이 그대로 드러납니다. 평소보다 반 클릭~1클릭 굵게 갈아 주세요."
+      },
+      {
+        id: "gkalh", dripper: "kalita", name: "게샤 칼리타 웨이브 핫", badge: "저교반·균일",
+        temp: "91~92°C", time: "약 2분 40초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 45초, 스월 최소로" },
+          { t: "0:45", pct: 45, note: "1차 · 중심에 가늘게" },
+          { t: "1:50", pct: 35, note: "2차 · 젓지 않고 수위만 유지" },
+          { t: "~2:40", done: true, note: "드로다운 끝나면 완료" }
+        ],
+        tip: "게샤는 물 빠짐이 늦어 플랫 베드에서도 오래 머뭅니다. 굵게 갈고 젓지 않아야 향이 깨끗합니다."
       }
     ],
     ice: [
@@ -2826,6 +2866,17 @@
           { t: "~2:30", done: true, note: "서버 흔들어 얼음 급랭" }
         ],
         tip: "게샤 아이스는 산미보다 향을 남기는 쪽이 좋습니다. 물 온도는 높게, 붓는 횟수는 적게."
+      },
+      {
+        id: "gkali", dripper: "kalita", name: "게샤 칼리타 웨이브 아이스", badge: "향 보존",
+        temp: "92~93°C", time: "약 2분 20초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초" },
+          { t: "0:40", pct: 45, note: "1차 · 가늘게" },
+          { t: "1:30", pct: 35, note: "2차 · 수위 유지" },
+          { t: "~2:20", done: true, note: "얼음에 바로 부어 급랭" }
+        ],
+        tip: "게샤 아이스는 짧게 끝내는 게 좋습니다. 굵게 갈아 2분 20초 안에 마무리하세요."
       }
     ]
   };
@@ -2857,7 +2908,7 @@
     }
 
     const h = document.createElement("h3");
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
     h.textContent = (DRIP_NAMES[rec.dripper] || rec.name) + " 맞춤 레시피";
 
     const sub = document.createElement("div");
@@ -3221,7 +3272,7 @@
     const head = document.createElement("div");
     head.className = "group-title";
     const gh = document.createElement("h3");
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     if (curBean) {
       gh.textContent = "🏆 " + curBean.title.replace(/^\d+\.\s*/, "") + " 최종 레시피";
@@ -3464,7 +3515,7 @@
   function renderBrewSession() {
     if (!brewSession) return;
     const t = brewTotals();
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
     const activeDrip = dripperPrimary();
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     bsTitle.textContent = curBean
@@ -3923,7 +3974,9 @@
     if (prof.ratio && RATIOS.indexOf(prof.ratio) >= 0) currentRatio = prof.ratio;
     if (prof.dose) dose = prof.dose;
     if (prof.dripper) {
-      const dk = prof.dripper.indexOf("V60") >= 0 ? "v60" : (prof.dripper.indexOf("트리콜") >= 0 ? "tri" : "switch");
+      const dk = prof.dripper.indexOf("V60") >= 0 ? "v60"
+        : (prof.dripper.indexOf("칼리타") >= 0 ? "kalita"
+        : (prof.dripper.indexOf("트리콜") >= 0 ? "tri" : "switch"));
       dripperSel = [dk];
       saveDripper();
     }
