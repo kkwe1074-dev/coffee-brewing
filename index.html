@@ -688,6 +688,7 @@
   .roast-chip[data-roast="light"] .roast-dot { background: #C87D32; }
   .roast-chip[data-roast="medium"] .roast-dot { background: #7A4B2A; }
   .roast-chip[data-roast="dark"] .roast-dot { background: #2A1C15; }
+  .roast-chip[data-roast="gesha"] .roast-dot { background: #C8A24A; }
   @media (prefers-color-scheme: dark) {
     .roast-chip[data-roast="dark"] .roast-dot { background: #4E392E; }
   }
@@ -699,9 +700,11 @@
   .roast-chip.on[data-roast="light"] { color: #B4651E; }
   .roast-chip.on[data-roast="medium"] { color: #6E3F20; }
   .roast-chip.on[data-roast="dark"] { color: var(--ink); }
+  .roast-chip.on[data-roast="gesha"] { color: #8A6A16; }
   @media (prefers-color-scheme: dark) {
     .roast-chip.on[data-roast="light"] { color: #E5A058; }
     .roast-chip.on[data-roast="medium"] { color: #C98A60; }
+    .roast-chip.on[data-roast="gesha"] { color: #E3C169; }
   }
   .dripper-bar {
     display: flex;
@@ -1846,6 +1849,7 @@
         <button class="roast-chip" data-roast="light" type="button"><span class="roast-dot"></span>LIGHT</button>
         <button class="roast-chip" data-roast="medium" type="button"><span class="roast-dot"></span>MEDIUM</button>
         <button class="roast-chip" data-roast="dark" type="button"><span class="roast-dot"></span>DARK</button>
+        <button class="roast-chip" data-roast="gesha" type="button"><span class="roast-dot"></span>GEISHA</button>
       </div>
     </div>
     <div class="active-bean-card hide" id="activeBeanCard"></div>
@@ -2211,7 +2215,7 @@
   let currentDripper = localStorage.getItem("brew:dripper") || "switch";
   if (["switch", "v60", "tri", "all"].indexOf(currentDripper) < 0) currentDripper = "switch";
   let currentRoast = localStorage.getItem("brew:roast") || "light";
-  if (["light", "medium", "dark"].indexOf(currentRoast) < 0) currentRoast = "light";
+  if (["light", "medium", "gesha", "dark"].indexOf(currentRoast) < 0) currentRoast = "light";
 
   /* 그라인더: 지금은 코만단테 C40 한 종. 고른 그라인더 기준으로 분쇄도 값이 표시됩니다. */
   const GRINDERS = [
@@ -2471,6 +2475,25 @@
         switch: { c40: "21~22클릭", ode: "4.0~4.1" },
         tri: { c40: "20~21클릭", ode: "3.2~4.0" },
         note: "밸런스 좋은 단맛이 얼음에 희석되지 않도록 표준 1:15 비율과 20~21클릭으로 탄탄하게 내립니다."
+      }
+    },
+    gesha: {
+      name: "GEISHA",
+      badge: "GEISHA",
+      ratio: 16,
+      hot: {
+        temp: "91~92°C",
+        v60: { c40: "23~24클릭", ode: "5.0" },
+        switch: { c40: "24클릭", ode: "5.0~5.1" },
+        tri: { c40: "23클릭", ode: "4.2" },
+        note: "게샤·치로소 같은 향미형 원두는 91~92°C와 1:16, 살짝 굵은 분쇄로 꽃향과 섬세한 산미를 살립니다."
+      },
+      ice: {
+        temp: "92~93°C",
+        v60: { c40: "20~21클릭", ode: "4.0" },
+        switch: { c40: "21클릭", ode: "4.1" },
+        tri: { c40: "20클릭", ode: "3.2" },
+        note: "얼음을 넣어도 플로럴 향이 남도록 물 온도를 살리고 추출은 살짝 짧게 가져갑니다."
       }
     },
     dark: {
@@ -2766,7 +2789,7 @@
     }
     const recWater = selectedBean
       ? (/카리미쿠이|케냐/.test(selectedBean.title) ? "백산수 · 평창수" : "삼다수 · 백산수")
-      : (currentRoast === "dark" ? "평창수 · 아이시스8.0" : (currentRoast === "medium" ? "백산수 · 평창수" : "삼다수 · 백산수"));
+      : (currentRoast === "dark" ? "평창수 · 아이시스8.0" : (currentRoast === "light" ? "삼다수 · 백산수" : "백산수 · 평창수"));
     const wc = document.createElement("button");
     wc.type = "button";
     wc.className = "gchip water";
