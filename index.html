@@ -50,33 +50,74 @@
     margin: 0 auto;
   }
   header {
+    position: relative;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 14px;
+    gap: 10px;
+    padding-bottom: 13px;
     border-bottom: 1px solid var(--line);
     margin-bottom: 14px;
   }
+  header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 44px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--coffee), var(--accent));
+  }
+  .title-wrap {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
   .title-wrap h1 {
     margin: 0;
-    font-family: 'Hahmlet', serif;
-    font-size: 24px;
+    font-family: 'Bodoni Moda', 'Hahmlet', serif;
+    font-size: clamp(16px, 5vw, 25px);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(92deg, var(--coffee), var(--accent) 62%, var(--coffee));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
   }
   .title-wrap p {
-    margin: 3px 0 0;
-    font-size: 13px;
+    margin: 4px 0 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
     color: var(--muted);
+    white-space: nowrap;
+  }
+  .hdr-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (max-width: 430px) {
+    .title-wrap p { font-size: 9.5px; letter-spacing: 0.1em; }
   }
   .header-meta {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    line-height: 1.45;
+    font-size: 10px;
+    line-height: 1;
     color: var(--muted);
     text-align: right;
     white-space: nowrap;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  @media (max-width: 460px) {
+    .header-meta { display: none; }
   }
 
   /* ☕ 브루잉 콘솔 (도징 · 비율 · 핫/아이스) */
