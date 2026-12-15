@@ -1975,6 +1975,15 @@
       <section class="panel hide" id="refPanelGear">
         <div class="grinder-box">
           <div class="gb-head">
+            <h3>🫗 드리퍼 선택</h3>
+            <span class="hint" id="dripPickHint">하리오 스위치</span>
+          </div>
+          <div class="grinder-chips" id="dripperChips"></div>
+          <p class="grinder-note">고른 드리퍼 레시피만 아래에 나옵니다. '전체 3종'을 고르면 셋을 한 번에 봅니다.</p>
+        </div>
+
+        <div class="grinder-box">
+          <div class="gb-head">
             <h3>⚙️ 그라인더 선택</h3>
             <span class="hint" id="grinderHint">코만단테 C40</span>
           </div>
@@ -2653,11 +2662,7 @@
   });
   const dripChips = document.querySelectorAll("#dripperBar .drip-chip");
   dripChips.forEach(c => {
-    c.addEventListener("click", () => {
-      currentDripper = c.dataset.drip;
-      localStorage.setItem("brew:dripper", currentDripper);
-      renderBrewPanels();
-    });
+    c.addEventListener("click", () => setDripper(c.dataset.drip));
   });
 
   const BREW_RECIPES = {
@@ -3007,6 +3012,32 @@
     return lo + (hi !== lo ? "~" + hi : "");
   }
 
+  function renderDripperPicker() {
+    const host = document.getElementById("dripperChips");
+    const hint = document.getElementById("dripPickHint");
+    const names = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", all: "전체 3종" };
+    if (hint) hint.textContent = names[currentDripper] || "";
+    if (!host) return;
+    host.innerHTML = "";
+    ["switch", "v60", "tri", "all"].forEach(id => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const on = currentDripper === id;
+      b.className = "grinder-chip" + (on ? " on" : "");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = names[id];
+      b.addEventListener("click", () => {
+        setDripper(id);
+      });
+      host.appendChild(b);
+    });
+  }
+  function setDripper(id) {
+    currentDripper = id;
+    try { localStorage.setItem("brew:dripper", currentDripper); } catch (e) {}
+    renderBrewPanels();
+  }
+
   function renderGrinderPicker() {
     const host = document.getElementById("grinderChips");
     if (!host) return;
@@ -3150,6 +3181,7 @@
 
     gridEl.innerHTML = "";
     dripChips.forEach(c => c.classList.toggle("on", c.dataset.drip === currentDripper));
+    renderDripperPicker();
     const list = recipeSet(brewMode).filter(r => currentDripper === "all" || r.dripper === currentDripper);
     const myList = loadMyRecipes()
       .filter(r => r.mode === brewMode && (currentDripper === "all" || r.dripper === currentDripper))
