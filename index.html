@@ -2256,7 +2256,7 @@
   let dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(storedNum("brew:grams", 15) * 2) / 2));
   let currentRatio = RATIOS.indexOf(storedNum("brew:ratio", 15)) >= 0 ? storedNum("brew:ratio", 15) : 15;
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
-  const DRIP_ORDER = ["switch", "v60", "tri"];
+  const DRIP_ORDER = ["v60", "switch", "tri"];
   const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
   let dripperSel = (function () {
     let raw = "";
