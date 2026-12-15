@@ -4100,10 +4100,11 @@
       .filter(r => r.mode === brewMode && dripperSel.indexOf(r.dripper) >= 0)
       .map(myRecipeToCard);
     const champActive = activeChampRecipe();
-    const champList = (champActive && brewMode === "hot")
+    const champList = (champActive && brewMode === "hot" && dripperSel.indexOf(champActive.drip) >= 0)
       ? [champToCard(champActive)]
       : [];
-    gridEl.classList.toggle("single", list.length + myList.length + champList.length === 1);
+    const champCards = champList.length ? champList : myList.concat(list);
+    gridEl.classList.toggle("single", champCards.length === 1);
 
     const head = document.createElement("div");
     head.className = "group-title";
@@ -4126,7 +4127,7 @@
     gridEl.appendChild(head);
 
     const base = brewMode === "hot" ? t.total : t.water;
-    for (const rec of champList.concat(myList).concat(list)) {
+    for (const rec of champCards) {
       gridEl.appendChild(buildRecipeCard(rec, base, t));
     }
     updateMyRecBanner();
