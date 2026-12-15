@@ -2592,6 +2592,13 @@
   .bs-log-head span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
   .bs-log textarea { width: 100%; box-sizing: border-box; font-family: 'Pretendard', sans-serif; font-size: 12.5px; line-height: 1.6; padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--ink); resize: vertical; }
   .bs-log-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .taste-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .taste-chip { font-family: 'Pretendard', sans-serif; font-size: 11px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+  .taste-chip.on { border-color: var(--ink); color: var(--ink); background: var(--surface-2); }
+  .log-taste { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .log-fix { margin-top: 7px; padding: 8px 10px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 2px; }
+  .log-fix li { font-size: 11.5px; line-height: 1.55; color: var(--ink); list-style: none; }
+  .log-fix li + li { margin-top: 3px; }
   .deg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .deg-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; position: relative; }
   .deg-bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
@@ -2998,6 +3005,7 @@
           <b>추출 기록</b>
           <span id="bsLogSummary">-</span>
         </div>
+        <div class="taste-row" id="bsLogTaste" role="group" aria-label="맛 진단"></div>
         <textarea id="bsLogMemo" rows="2" placeholder="간단 메모 (맛, 다음에 바꿀 점)"></textarea>
         <div class="bs-log-actions">
           <button class="tm-btn" id="bsLogCancel" type="button">취소</button>
@@ -3434,6 +3442,53 @@
   }
 
   /* ── 📓 추출 일지: 추출 완료 시 레시피·메모 저장 ── */
+  const TASTE_OPTS = [
+    ["sour", "너무 시다"],
+    ["bitter", "쓰다·떫다"],
+    ["weak", "밍밍하다"],
+    ["muddy", "탁하다·무겁다"],
+    ["good", "딱 좋다"]
+  ];
+  function tasteLabel(k) {
+    const hit = TASTE_OPTS.filter(o => o[0] === k)[0];
+    return hit ? hit[1] : k;
+  }
+  function tasteFix(keys) {
+    const has = k => keys.indexOf(k) >= 0;
+    if (!keys.length) return [];
+    if (has("good") && keys.length === 1) return ["이 세팅을 기준으로 잡으세요. 같은 값으로 한 번 더 내려 보면 재현성이 확인됩니다."];
+    const out = [];
+    if (has("sour") && has("bitter")) {
+      out.push("한 번에 하나만 바꾸세요. 먼저 분쇄를 1클릭 곱게 하고 온도는 그대로 두고 다시 봅니다.");
+    } else {
+      if (has("sour")) out.push("분쇄 1~2클릭 곱게, 물 온도 2°C 올리기.");
+      if (has("bitter")) out.push("분쇄 1~2클릭 굵게, 물 온도 2°C 내리기.");
+    }
+    if (has("weak")) out.push("비율을 한 단계 진하게(1:16 → 1:15), 도징은 0.5~1g 올리기.");
+    if (has("muddy")) out.push("분쇄 1클릭 굵게, 마지막 스월링은 줄이고 드로다운을 짧게.");
+    if (!out.length && has("good")) out.push("좋았던 세팅입니다. 다른 항목도 함께 고른 경우 위 조정만 적용하세요.");
+    return out;
+  }
+  function setLogTaste(id, keys) {
+    const L = loadLog(id);
+    if (!L) return;
+    L.taste = keys;
+    L.fix = tasteFix(keys);
+    try { localStorage.setItem("brewlog:" + id, JSON.stringify(L)); } catch (e) {}
+  }
+  function buildTasteChips(selected, onToggle) {
+    const row = document.createElement("div");
+    row.className = "taste-row";
+    TASTE_OPTS.forEach(([k, label]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "taste-chip" + (selected.indexOf(k) >= 0 ? " on" : "");
+      b.textContent = label;
+      b.addEventListener("click", () => onToggle(k, b));
+      row.appendChild(b);
+    });
+    return row;
+  }
   const LOG_IDS_KEY = "brew_log_ids";
   function loadLogIds() {
     try { return JSON.parse(localStorage.getItem(LOG_IDS_KEY) || "[]") || []; } catch (e) { return []; }
@@ -3491,6 +3546,29 @@
   }
 
   let pendingLog = null;
+  let pendingTaste = [];
+  function renderSaveTaste() {
+    const host = document.getElementById("bsLogTaste");
+    if (!host) return;
+    host.innerHTML = "";
+    TASTE_OPTS.forEach(([k, label]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "taste-chip" + (pendingTaste.indexOf(k) >= 0 ? " on" : "");
+      b.textContent = label;
+      b.addEventListener("click", () => {
+        const i = pendingTaste.indexOf(k);
+        if (k === "good") pendingTaste = (i >= 0) ? [] : ["good"];
+        else {
+          if (i >= 0) pendingTaste.splice(i, 1);
+          else pendingTaste.push(k);
+          pendingTaste = pendingTaste.filter(x => x !== "good");
+        }
+        renderSaveTaste();
+      });
+      host.appendChild(b);
+    });
+  }
   let armedLogDelId = null;
 
   function renderLog() {
@@ -3543,6 +3621,33 @@
         g.textContent = "분쇄 " + L.grind;
         item.appendChild(g);
       }
+      const tasteRow = buildTasteChips(L.taste || [], (k) => {
+        let cur = (loadLog(L.id) || {}).taste || [];
+        const i = cur.indexOf(k);
+        if (k === "good") cur = (i >= 0) ? [] : ["good"];
+        else {
+          if (i >= 0) cur.splice(i, 1);
+          else cur.push(k);
+          cur = cur.filter(x => x !== "good");
+        }
+        setLogTaste(L.id, cur);
+        renderLog();
+      });
+      tasteRow.classList.add("log-taste");
+      item.appendChild(tasteRow);
+
+      const fixes = (L.taste && L.taste.length) ? (L.fix || tasteFix(L.taste)) : [];
+      if (fixes.length) {
+        const card = document.createElement("ul");
+        card.className = "log-fix";
+        fixes.forEach(t => {
+          const li = document.createElement("li");
+          li.textContent = "→ " + t;
+          card.appendChild(li);
+        });
+        item.appendChild(card);
+      }
+
       if (L.memo) {
         const m = document.createElement("p");
         m.className = "log-memo";
@@ -3577,6 +3682,8 @@
           "실제 " + fmtClock(pendingLog.elapsed)].filter(Boolean).join(" · ");
       }
       if (bsLogMemo) bsLogMemo.value = "";
+      pendingTaste = [];
+      renderSaveTaste();
       if (bsLog) bsLog.classList.remove("hide");
       if (bsLogMemo) bsLogMemo.focus();
     });
@@ -3595,6 +3702,8 @@
       pendingLog.id = "log-" + Date.now();
       pendingLog.at = new Date().toISOString();
       pendingLog.memo = bsLogMemo ? bsLogMemo.value.trim() : "";
+      pendingLog.taste = pendingTaste.slice();
+      pendingLog.fix = tasteFix(pendingLog.taste);
       saveLog(pendingLog);
       pendingLog = null;
       if (bsLog) bsLog.classList.add("hide");
