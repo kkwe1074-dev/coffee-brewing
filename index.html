@@ -2695,6 +2695,79 @@
     ]
   };
 
+  /* 게샤 전용 레시피: 물 빠짐이 늦은 원두라 교반을 줄이고 붓는 횟수를 줄인 세팅 */
+  const GESHA_RECIPES = {
+    hot: [
+      {
+        id: "gv60h", dripper: "v60", name: "게샤 V60 핫", badge: "저교반·긴 드로다운",
+        temp: "91~92°C", time: "약 2분 10초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초, 스월 대신 가볍게 한 번만" },
+          { t: "0:40", pct: 80, note: "한 번에 천천히 · 물줄기 가늘게, 젓지 않기" },
+          { t: "~2:10", done: true, note: "늦게 빠지면 10초 더 · 마지막에 서버 스월 한 번" }
+        ],
+        tip: "게샤는 물 빠짐이 늦어 젓거나 여러 번 나누면 떫은맛이 올라옵니다. 뜸 뒤 한 번에 붓고 기다리는 쪽이 향이 깨끗합니다."
+      },
+      {
+        id: "gswh", dripper: "switch", name: "게샤 스위치 핫", badge: "밸브 침출",
+        temp: "91~92°C", time: "약 2분 30초",
+        steps: [
+          { t: "0:00", pct: 20, valve: "open", note: "밸브 열림 · 40초 뜸" },
+          { t: "0:40", pct: 80, valve: "closed", note: "밸브 닫고 55초 침출 · 스월 없이" },
+          { t: "1:35", label: "물 빼기", valve: "open", note: "밸브 열고 천천히 빼기" },
+          { t: "~2:30", done: true, note: "드로다운 끝나면 완료" }
+        ],
+        tip: "밸브 침출은 늦은 드로다운을 대신 받아 줍니다. 55초를 넘기면 향이 죽으니 시간을 지키세요."
+      },
+      {
+        id: "gtrh", dripper: "tri", name: "게샤 트리콜레이트 핫", badge: "저교반",
+        temp: "92°C", time: "약 2분 40초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 45초, 스월 최소로" },
+          { t: "0:45", pct: 80, note: "샤워 스크린 위로 한 번에 천천히" },
+          { t: "~2:40", done: true, note: "드로다운 끝나면 완료" }
+        ],
+        tip: "바이패스가 없어 늦은 드로다운이 그대로 드러납니다. 평소보다 반 클릭~1클릭 굵게 갈아 주세요."
+      }
+    ],
+    ice: [
+      {
+        id: "gv60i", dripper: "v60", name: "게샤 V60 아이스", badge: "향 보존",
+        temp: "92~93°C", time: "약 1분 50초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초" },
+          { t: "0:40", pct: 80, note: "추출수 한 번에 · 젓지 않기" },
+          { t: "~1:50", done: true, note: "서버 얼음에 바로 부어 급랭" }
+        ],
+        tip: "얼음에 희석돼도 향이 남도록 추출수 비중을 조금 높이고, 굵게 갈아 짧게 끝냅니다."
+      },
+      {
+        id: "gswi", dripper: "switch", name: "게샤 스위치 아이스", badge: "짧은 침출",
+        temp: "92°C", time: "약 2분 10초",
+        steps: [
+          { t: "0:00", pct: 20, valve: "open", note: "밸브 열림 · 40초 뜸" },
+          { t: "0:40", pct: 80, valve: "closed", note: "밸브 닫고 50초 침출" },
+          { t: "1:30", label: "물 빼기", valve: "open", note: "밸브 열고 빼기" },
+          { t: "~2:10", done: true, note: "얼음에 부어 급랭" }
+        ],
+        tip: "핫보다 침출을 5초 짧게. 길어지면 얼음과 만나 텁텁해집니다."
+      },
+      {
+        id: "gtri", dripper: "tri", name: "게샤 트리콜레이트 아이스", badge: "바이패스 없음",
+        temp: "92~93°C", time: "약 2분 30초",
+        steps: [
+          { t: "0:00", pct: 33.3, note: "뜸 · 45초" },
+          { t: "0:45", pct: 66.7, note: "샤워 스크린 위로 천천히" },
+          { t: "~2:30", done: true, note: "서버 흔들어 얼음 급랭" }
+        ],
+        tip: "게샤 아이스는 산미보다 향을 남기는 쪽이 좋습니다. 물 온도는 높게, 붓는 횟수는 적게."
+      }
+    ]
+  };
+  function recipeSet(mode) {
+    return (currentRoast === "gesha" && GESHA_RECIPES[mode]) ? GESHA_RECIPES[mode] : BREW_RECIPES[mode];
+  }
+
   function buildRecipeCard(rec, base, t) {
     const selectedBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     const prof = selectedBean ? inferBeanProfile(selectedBean) : null;
@@ -3041,7 +3114,7 @@
 
     gridEl.innerHTML = "";
     dripChips.forEach(c => c.classList.toggle("on", c.dataset.drip === currentDripper));
-    const list = BREW_RECIPES[brewMode].filter(r => currentDripper === "all" || r.dripper === currentDripper);
+    const list = recipeSet(brewMode).filter(r => currentDripper === "all" || r.dripper === currentDripper);
     const myList = loadMyRecipes()
       .filter(r => r.mode === brewMode && (currentDripper === "all" || r.dripper === currentDripper))
       .map(myRecipeToCard);
@@ -3309,7 +3382,7 @@
     const actMy = activeMyRecipe();
     const rec = (actMy && actMy.mode === brewMode)
       ? myRecipeToCard(actMy)
-      : (BREW_RECIPES[brewMode].find(r => r.dripper === activeDrip) || BREW_RECIPES[brewMode][0]);
+      : (recipeSet(brewMode).find(r => r.dripper === activeDrip) || recipeSet(brewMode)[0]);
     const base = brewMode === "hot" ? t.total : t.water;
     bsRecipeSlot.appendChild(buildRecipeCard(rec, base, t));
     applyBrewSteps();
