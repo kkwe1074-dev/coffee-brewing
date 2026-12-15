@@ -417,6 +417,86 @@
   .gtable.tea .gt-row.on .gt-mode,
   .gtable.tea .gt-row.on .gt-val b { color: var(--tea); }
 
+  .grinder-box {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+    padding: 13px 14px 14px;
+    margin-bottom: 12px;
+  }
+  .gb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .gb-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .gb-head .hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .grinder-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .grinder-chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .grinder-chip.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .grinder-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .ref-sheet .acc {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .ref-sheet .acc > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ref-sheet .acc > summary::-webkit-details-marker { display: none; }
+  .ref-sheet .acc > summary h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ref-sheet .acc > summary .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ref-sheet .acc > summary .hint::after {
+    content: "▾";
+    font-size: 10px;
+    display: inline-block;
+    transition: transform .18s ease;
+  }
+  .ref-sheet .acc[open] > summary .hint::after { transform: rotate(180deg); }
+  .ref-sheet .acc .acc-body { padding: 0 14px 14px; }
   .equip { display: flex; flex-wrap: wrap; gap: 6px; }
   .equip-item {
     display: inline-flex;
@@ -1772,61 +1852,78 @@
       </section>
 
       <section class="panel hide" id="refPanelGear">
-        <div class="panel-head">
-          <h3>🧰 보유 장비</h3>
-          <span class="hint">7 items</span>
-        </div>
-        <div class="equip">
-          <span class="equip-item main">하리오 스위치 <em>주력</em></span>
-          <span class="equip-item">하리오 V60</span>
-          <span class="equip-item">트리콜레이트</span>
-          <span class="equip-item">코만단테 C40</span>
-          <span class="equip-item">펠로우 오드 2세대</span>
-          <span class="equip-item">펠로우 스태그 EKG 포트</span>
-          <span class="equip-item">사용 물 · 삼다수·백산수 <em>연수</em></span>
+        <div class="grinder-box">
+          <div class="gb-head">
+            <h3>⚙️ 그라인더 선택</h3>
+            <span class="hint" id="grinderHint">코만단테 C40</span>
+          </div>
+          <div class="grinder-chips" id="grinderChips"></div>
+          <p class="grinder-note">고른 그라인더 기준으로 분쇄도 표와 레시피 클릭 수가 함께 바뀝니다.</p>
         </div>
 
-        <div class="panel-head" style="margin-top:16px;">
-          <h3>💧 브루잉 물 추천 (경도별)</h3>
-          <span class="hint">한국 시판 생수</span>
-        </div>
-        <div class="water-list">
-          <div class="water-row">
-            <div class="water-row-top">
-              <span class="water-name">삼다수</span>
-              <span class="water-tds">초연수 · ~18mg/L</span>
-            </div>
-            <p class="water-desc">미네랄이 가장 적어 꽃향기·과일 산미·클린컵이 투명하게 살아납니다. <b>라이트 로스트 · 게이샤 · 티라이크</b> 원두에 1순위 추천.</p>
+        <details class="acc">
+          <summary>
+            <h3>🧰 보유 장비</h3>
+            <span class="hint">7 items</span>
+          </summary>
+          <div class="acc-body">
+          <div class="equip">
+                    <span class="equip-item main">하리오 스위치 <em>주력</em></span>
+                    <span class="equip-item">하리오 V60</span>
+                    <span class="equip-item">트리콜레이트</span>
+                    <span class="equip-item">코만단테 C40</span>
+                    <span class="equip-item">펠로우 오드 2세대</span>
+                    <span class="equip-item">펠로우 스태그 EKG 포트</span>
+                    <span class="equip-item">사용 물 · 삼다수·백산수 <em>연수</em></span>
+                  </div>
           </div>
-          <div class="water-row">
-            <div class="water-row-top">
-              <span class="water-name">백산수</span>
-              <span class="water-tds">연수 · ~22mg/L</span>
-            </div>
-            <p class="water-desc">질감이 부드럽고 잡미 없이 은은한 단맛이 잘 올라옵니다. <b>라이트~미디엄 로스트 전반</b>에 데일리로 쓰기 가장 좋습니다.</p>
+        </details>
+
+        <details class="acc">
+          <summary>
+            <h3>💧 브루잉 물 추천 (경도별)</h3>
+            <span class="hint">한국 시판 생수</span>
+          </summary>
+          <div class="acc-body">
+          <div class="water-list">
+                    <div class="water-row">
+                      <div class="water-row-top">
+                        <span class="water-name">삼다수</span>
+                        <span class="water-tds">초연수 · ~18mg/L</span>
+                      </div>
+                      <p class="water-desc">미네랄이 가장 적어 꽃향기·과일 산미·클린컵이 투명하게 살아납니다. <b>라이트 로스트 · 게이샤 · 티라이크</b> 원두에 1순위 추천.</p>
+                    </div>
+                    <div class="water-row">
+                      <div class="water-row-top">
+                        <span class="water-name">백산수</span>
+                        <span class="water-tds">연수 · ~22mg/L</span>
+                      </div>
+                      <p class="water-desc">질감이 부드럽고 잡미 없이 은은한 단맛이 잘 올라옵니다. <b>라이트~미디엄 로스트 전반</b>에 데일리로 쓰기 가장 좋습니다.</p>
+                    </div>
+                    <div class="water-row">
+                      <div class="water-row-top">
+                        <span class="water-name">평창수</span>
+                        <span class="water-tds">연수~중경수 · ~28mg/L</span>
+                      </div>
+                      <p class="water-desc">삼다수보다 미네랄이 살짝 있어 단맛과 바디감이 탄탄하게 붙습니다. <b>미디엄 로스트 · 케냐 카리미쿠이 AA</b>의 산미를 둥글게 받쳐줄 때 추천.</p>
+                    </div>
+                    <div class="water-row">
+                      <div class="water-row-top">
+                        <span class="water-name">아이시스 8.0</span>
+                        <span class="water-tds">약알칼리 · ~45mg/L</span>
+                      </div>
+                      <p class="water-desc">pH 8.0 약알칼리로 날카로운 산미를 눌러주고 묵직한 단맛·바디감을 끌어냅니다. <b>다크 로스트 · 강배전</b>에 추천.</p>
+                    </div>
+                    <div class="water-row">
+                      <div class="water-row-top">
+                        <span class="water-name">에비앙 (경수 · 실험용)</span>
+                        <span class="water-tds">경수 · ~300mg/L+</span>
+                      </div>
+                      <p class="water-desc">단독 브루잉 시 산미가 죽고 텁텁할 수 있습니다. 바디감이 아쉽다면 <b>삼다수 8 : 에비앙 2</b>로 섞어 쓰는 블렌딩용으로만 추천.</p>
+                    </div>
+                  </div>
           </div>
-          <div class="water-row">
-            <div class="water-row-top">
-              <span class="water-name">평창수</span>
-              <span class="water-tds">연수~중경수 · ~28mg/L</span>
-            </div>
-            <p class="water-desc">삼다수보다 미네랄이 살짝 있어 단맛과 바디감이 탄탄하게 붙습니다. <b>미디엄 로스트 · 케냐 카리미쿠이 AA</b>의 산미를 둥글게 받쳐줄 때 추천.</p>
-          </div>
-          <div class="water-row">
-            <div class="water-row-top">
-              <span class="water-name">아이시스 8.0</span>
-              <span class="water-tds">약알칼리 · ~45mg/L</span>
-            </div>
-            <p class="water-desc">pH 8.0 약알칼리로 날카로운 산미를 눌러주고 묵직한 단맛·바디감을 끌어냅니다. <b>다크 로스트 · 강배전</b>에 추천.</p>
-          </div>
-          <div class="water-row">
-            <div class="water-row-top">
-              <span class="water-name">에비앙 (경수 · 실험용)</span>
-              <span class="water-tds">경수 · ~300mg/L+</span>
-            </div>
-            <p class="water-desc">단독 브루잉 시 산미가 죽고 텁텁할 수 있습니다. 바디감이 아쉽다면 <b>삼다수 8 : 에비앙 2</b>로 섞어 쓰는 블렌딩용으로만 추천.</p>
-          </div>
-        </div>
+        </details>
       </section>
     </div>
   </div>
@@ -1978,6 +2075,13 @@
   if (["switch", "v60", "tri", "all"].indexOf(currentDripper) < 0) currentDripper = "switch";
   let currentRoast = localStorage.getItem("brew:roast") || "light";
   if (["light", "medium", "dark"].indexOf(currentRoast) < 0) currentRoast = "light";
+
+  /* 그라인더: 지금은 코만단테 C40 한 종. 고른 그라인더 기준으로 분쇄도 값이 표시됩니다. */
+  const GRINDERS = [
+    { id: "c40", name: "코만단테 C40", unit: "클릭" }
+  ];
+  let currentGrinder = localStorage.getItem("brew:grinder") || "c40";
+  if (!GRINDERS.some(g => g.id === currentGrinder)) currentGrinder = "c40";
 
   const ROAST_PROFILES = {
     light: {
@@ -2282,10 +2386,7 @@
 
     const chips = document.createElement("div");
     chips.className = "grind-chips";
-    [
-      ["코만단테 C40", "", c40Val],
-      ["펠로우 오드2", "", odeVal]
-    ].forEach(([gname, unit, v]) => {
+    GRINDERS.map(gr => [gr.name, "", gr.id === "c40" ? c40Val : odeVal]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
       const n = document.createElement("span");
@@ -2421,6 +2522,33 @@
     return lo + (hi !== lo ? "~" + hi : "");
   }
 
+  function renderGrinderPicker() {
+    const host = document.getElementById("grinderChips");
+    if (!host) return;
+    host.innerHTML = "";
+    GRINDERS.forEach(gr => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "grinder-chip" + (gr.id === currentGrinder ? " on" : "");
+      b.setAttribute("aria-pressed", gr.id === currentGrinder ? "true" : "false");
+      b.textContent = gr.name;
+      b.addEventListener("click", () => {
+        if (currentGrinder === gr.id) return;
+        currentGrinder = gr.id;
+        try { localStorage.setItem("brew:grinder", gr.id); } catch (e) {}
+        const hint = document.getElementById("grinderHint");
+        if (hint) hint.textContent = gr.name;
+        renderGrinderPicker();
+        renderBrewPanels();
+        renderBrewSession();
+      });
+      host.appendChild(b);
+    });
+    const hint = document.getElementById("grinderHint");
+    const cur = GRINDERS.find(g => g.id === currentGrinder);
+    if (hint && cur) hint.textContent = cur.name;
+  }
+
   function renderGrind() {
     if (!grindTable) return;
     const tea = isTeaLike();
@@ -2443,7 +2571,7 @@
 
     const head = document.createElement("div");
     head.className = "gt-head";
-    ["분쇄도", "코만단테 C40", "펠로우 오드2"].forEach((label) => {
+    ["분쇄도"].concat(GRINDERS.map(g => g.name)).forEach((label) => {
       const s = document.createElement("span");
       s.textContent = label;
       head.appendChild(s);
@@ -2471,15 +2599,15 @@
         m.textContent = mode === "hot" ? "🔥 핫" : "🧊 아이스";
         row.appendChild(m);
 
-        ["c40", "ode"].forEach((gk) => {
-          const v = vals[gk];
+        GRINDERS.forEach((gr) => {
+          const v = vals[gr.id];
+          if (!v) return;
           const val = document.createElement("span");
           val.className = "gt-val";
           const b = document.createElement("b");
           b.textContent = v.pick;
           val.append(b);
-          if (gk === "c40") val.appendChild(document.createTextNode("클릭 "));
-          else val.appendChild(document.createTextNode(" "));
+          val.appendChild(document.createTextNode(gr.unit + " "));
           const i = document.createElement("i");
           i.textContent = v.range;
           val.appendChild(i);
@@ -3442,6 +3570,7 @@
   }
 
   syncConsole();
+  renderGrinderPicker();
   renderBrewPanels();
   renderBeans();
   renderBeanPickBar();
