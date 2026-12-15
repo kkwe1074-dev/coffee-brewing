@@ -1942,7 +1942,6 @@
       <button class="drip-chip" data-drip="v60" type="button">하리오 V60</button>
       <button class="drip-chip" data-drip="switch" type="button">하리오 스위치</button>
       <button class="drip-chip" data-drip="tri" type="button">트리콜레이트</button>
-      <button class="drip-chip" data-drip="all" type="button">전체 3종</button>
     </div>
 
     <div class="myrec-active" id="myRecActive" hidden>
@@ -2678,15 +2677,7 @@
   });
   const dripChips = document.querySelectorAll("#dripperBar .drip-chip");
   dripChips.forEach(c => {
-    c.addEventListener("click", () => {
-      if (c.dataset.drip === "all") {
-        dripperSel = DRIP_ORDER.slice();
-        saveDripper();
-        renderBrewPanels();
-        return;
-      }
-      toggleDripper(c.dataset.drip);
-    });
+    c.addEventListener("click", () => toggleDripper(c.dataset.drip));
   });
 
   const BREW_RECIPES = {
@@ -3210,7 +3201,7 @@
     renderGrind();
 
     gridEl.innerHTML = "";
-    dripChips.forEach(c => c.classList.toggle("on", c.dataset.drip === "all" ? dripperAll() : dripperSel.indexOf(c.dataset.drip) >= 0));
+    dripChips.forEach(c => c.classList.toggle("on", dripperSel.indexOf(c.dataset.drip) >= 0));
     renderDripperPicker();
     const list = recipeSet(brewMode).filter(r => dripperSel.indexOf(r.dripper) >= 0);
     const myList = loadMyRecipes()
