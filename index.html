@@ -2453,6 +2453,28 @@
     overflow: visible;
   }
 
+
+  /* ===== 설정 버튼 가시성 ===== */
+  .hdr-gear-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0;
+    border-radius: 2px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 0 rgba(16, 14, 12, 0.18);
+  }
+  .hdr-gear-btn svg { width: 19px; height: 19px; display: block; }
+  @media (hover: hover) {
+    .hdr-gear-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  }
+  .hdr-gear-btn:active { transform: scale(0.96); }
+
 </style>
 </head>
 <body>
@@ -2463,7 +2485,7 @@
     </div>
     <div class="hdr-actions">
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
-      <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정 및 보유 장비">⚙️</button>
+      <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></button>
     </div>
   </header>
 
