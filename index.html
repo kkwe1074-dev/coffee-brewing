@@ -3616,7 +3616,11 @@
     chips.className = "grind-chips";
     const picked = selectedGrinders();
     const soloPick = picked.length === 1 ? picked[0].id : "";
-    picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "", (rec.custom && rec.grind && gr.id === soloPick) ? rec.grind : (gr.id === "c40" ? c40Val : odeVal)]).forEach(([gname, unit, v]) => {
+    picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "",
+      (rec.grinds && rec.grinds[gr.id])
+        ? rec.grinds[gr.id]
+        : ((rec.custom && rec.grind && gr.id === soloPick) ? rec.grind : (gr.id === "c40" ? c40Val : odeVal))
+    ]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
       const n = document.createElement("span");
@@ -3804,28 +3808,28 @@
   const CHAMP_RECIPES = [
     {
       id: "wolfl24", name: "마르틴 뵐플", year: "2024", country: "오스트리아",
-      dripper: "OREA V4 · 패스트 바텀", drip: "tri", c40: "23", dose: 17, ratio: 16, ratioLabel: "1:15.9",
+      dripper: "OREA V4 · 패스트 바텀", drip: "tri", grinds: { c40: "23", ode: "≈4.6" }, dose: 17, ratio: 16, ratioLabel: "1:15.9",
       temp: "93℃", grind: "중간-굵게 · C40 23클릭", total: "2:20~2:40",
       note: "파나마 게이샤. 모든 붓기를 멜로드립으로 저교반, 물줄기는 6g/s로 빠르게.",
       steps: [["0:00", "60g", "블룸 40초"], ["0:40", "120g", "빠르게"], ["1:20", "170g", "천천히"], ["2:00", "270g", "마지막 붓기"]]
     },
     {
       id: "medina23", name: "카를로스 메디나", year: "2023", country: "칠레",
-      dripper: "ORIGAMI Air S", drip: "v60", c40: "", dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
+      dripper: "ORIGAMI Air S", drip: "v60", grinds: { c40: "≈22", ode: "≈4.2" }, dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
       temp: "91℃", grind: "중간 · ZP6 5.2", total: "2:40",
       note: "콜롬비아 내추럴 시드라. 50g씩 다섯 번, 30초 간격 같은 리듬으로.",
       steps: [["0:00", "50g", "첫 붓기"], ["0:30", "100g", ""], ["1:00", "150g", ""], ["1:30", "200g", ""], ["2:00", "250g", "마지막"]]
     },
     {
       id: "hsu22", name: "셰리 수", year: "2022", country: "대만",
-      dripper: "OREA V3 · 칼리타 185", drip: "kalita", c40: "", dose: 14, ratio: 14, ratioLabel: "1:14.3",
+      dripper: "OREA V3 · 칼리타 185", drip: "kalita", grinds: {}, dose: 14, ratio: 14, ratioLabel: "1:14.3",
       temp: "첫 붓기 70℃ → 이후 95℃", grind: "중간-굵게", total: "2:00",
       note: "탄산 침용 내추럴 게이샤. 첫 붓기만 낮은 온도로 시작해 산미를 살립니다.",
       steps: [["0:00", "50g", "70℃"], ["0:30", "100g", "95℃"], ["1:00", "150g", ""], ["1:30", "200g", "마지막"]]
     },
     {
       id: "winton21", name: "매트 윈턴", year: "2021", country: "스위스",
-      dripper: "하리오 V60 메탈", drip: "v60", c40: "12", dose: 20, ratio: 15, ratioLabel: "1:15",
+      dripper: "하리오 V60 메탈", drip: "v60", grinds: { c40: "12", ode: "≈2.0" }, dose: 20, ratio: 15, ratioLabel: "1:15",
       temp: "93℃ (후반 88℃)", grind: "굵게 · 하리오 12클릭", total: "3:10~3:45",
       note: "60g씩 다섯 번, 앞물이 거의 떨어질 때 다음 붓기. 물줄기를 세게 쳐서 뒤집습니다.",
       steps: [["0:00", "60g", "블룸 30초"], ["0:45", "120g", "거의 빠지면"], ["1:25", "180g", ""], ["2:05", "240g", ""], ["2:35", "300g", "마지막"]]
@@ -3858,7 +3862,9 @@
 
       const note = document.createElement("p");
       note.className = "champ-note";
-      note.textContent = r.note;
+      note.textContent = r.note + (Object.keys(r.grinds || {}).some(k => String(r.grinds[k]).indexOf("≈") === 0)
+        ? " 분쇄도는 쓰는 장비 기준으로 환산한 값(≈)입니다."
+        : "");
 
       const steps = document.createElement("div");
       steps.className = "champ-steps";
@@ -3917,7 +3923,8 @@
       badge: "🏆 챔피언",
       custom: true,
       champ: true,
-      grind: r.c40 || "",
+      grinds: r.grinds || {},
+      grind: "",
       temp: r.temp,
       time: r.total,
       steps: steps,
