@@ -2267,7 +2267,7 @@
   }
   .title-wrap p { margin-top: 6px; }
   .hdr-actions { align-items: center; gap: 8px; }
-  .hdr-gear-btn:hover { border-color: var(--accent); color: var(--accent); }
+  @media (hover: hover) { .hdr-gear-btn:hover { border-color: var(--accent); color: var(--accent); } }
   @media (max-width: 400px) {
     .header-meta { font-size: 8.5px; padding: 4px 6px; letter-spacing: 0.05em; }
     .hdr-gear-btn { width: 32px; height: 32px; }
@@ -2276,8 +2276,8 @@
   /* 로스트 칩 균등 배치 */
   .roast-seg { display: flex; min-width: 0; }
   .roast-chip { flex: 1 1 0; min-width: 0; }
-  .roast-chip:hover { background: var(--accent-soft); }
-  .roast-seg .roast-chip.on:hover { background: var(--ink); }
+  @media (hover: hover) { .roast-chip:hover { background: var(--accent-soft); } }
+  @media (hover: hover) { .roast-seg .roast-chip.on:hover { background: var(--ink); } }
 
   /* 콘솔 디테일 */
   .console { padding: 17px 16px 15px; }
@@ -2287,15 +2287,15 @@
   .ro + .ro { border-left: 1px solid var(--console-line); padding-left: 12px; }
   .ro.main { padding-right: 24px; padding-left: 12px; }
   .ro strong { letter-spacing: -0.035em; }
-  .mode-btn:hover { color: var(--console-ink); }
-  .ratio-pill:hover { border-color: var(--console-ink); color: var(--console-ink); }
-  .ratio-pill.active:hover { color: var(--console-bg); }
-  .dose-btn:hover { background: var(--accent); color: #fff; }
+  @media (hover: hover) { .mode-btn:hover { color: var(--console-ink); } }
+  @media (hover: hover) { .ratio-pill:hover { border-color: var(--console-ink); color: var(--console-ink); } }
+  @media (hover: hover) { .ratio-pill.active:hover { color: var(--console-bg); } }
+  @media (hover: hover) { .dose-btn:hover { background: var(--accent); color: #fff; } }
 
   /* 드리퍼 */
   .drip-chip { flex: 1 0 auto; text-align: center; min-height: 32px; }
   .drip-chip.readonly { flex: 0 0 auto; }
-  .drip-chip:not(.readonly):hover { border-color: var(--ink); color: var(--ink); }
+  @media (hover: hover) { .drip-chip:not(.readonly):hover { border-color: var(--ink); color: var(--ink); } }
 
   /* 레시피 카드 */
   .rcp { padding: 16px 15px 15px; }
@@ -2304,7 +2304,7 @@
   .rcp-top { gap: 12px; }
   .rcp-badge { align-self: flex-start; }
   .step { border-radius: 2px; padding: 7px 5px 7px 0; }
-  .step:hover { background: var(--accent-soft); }
+  @media (hover: hover) { .step:hover { background: var(--accent-soft); } }
   .step .t {
     flex: 0 0 58px;
     font-size: 12.5px;
@@ -2330,7 +2330,7 @@
     color: var(--muted);
   }
   .ref-btn::after { content: "→"; font-family: 'JetBrains Mono', monospace; opacity: 0.65; }
-  .ref-btn:hover { border-color: var(--accent); color: var(--accent); }
+  @media (hover: hover) { .ref-btn:hover { border-color: var(--accent); color: var(--accent); } }
 
   /* 시트 */
   .ref-sheet-head {
@@ -2350,9 +2350,9 @@
     font-size: 10px;
     letter-spacing: 0.06em;
   }
-  .bs-close:hover { border-color: var(--accent); color: var(--accent); }
+  @media (hover: hover) { .bs-close:hover { border-color: var(--accent); color: var(--accent); } }
   .gt-row { transition: background-color .16s ease; }
-  .gt-row:hover { background: var(--accent-soft); }
+  @media (hover: hover) { .gt-row:hover { background: var(--accent-soft); } }
 
 
   /* ===== 한글 글씨체 정리 ===== */
@@ -2416,7 +2416,7 @@
     background: transparent;
     color: #fff;
   }
-  .mode-switch .mode-btn:not(.on):hover { background: transparent; color: var(--console-muted); }
+  @media (hover: hover) { .mode-switch .mode-btn:not(.on):hover { background: transparent; color: var(--console-muted); } }
 
 
   /* ===== 스크롤 성능: 고정 배경 제거 ===== */
@@ -2432,6 +2432,13 @@
     will-change: auto;
   }
   html { overscroll-behavior-y: none; }
+
+
+  /* ===== 터치 기기에서 hover 색 남는 문제 방지 ===== */
+  button, a, .roast-chip, .ratio-pill, .step, .drip-chip, .gt-row {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:focus:not(:focus-visible) { outline: none; }
 
 </style>
 </head>
