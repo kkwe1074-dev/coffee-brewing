@@ -615,6 +615,51 @@
     border-color: var(--accent);
     color: var(--accent);
   }
+  .equip-item .x {
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.5;
+    font-size: 11px;
+    line-height: 1;
+    padding: 0 0 0 1px;
+    cursor: pointer;
+  }
+  .equip-item .x:hover { opacity: 1; }
+  .equip-add {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .equip-add input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+  }
+  .equip-add input:focus { outline: none; border-color: var(--accent); }
+  .equip-add button {
+    flex: 0 0 auto;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .equip-note {
+    margin: 8px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
   .equip-item em {
     font-style: normal;
     font-size: 9.5px;
@@ -1992,18 +2037,15 @@
         <details class="acc">
           <summary>
             <h3>🧰 보유 장비</h3>
-            <span class="hint">7 items</span>
+            <span class="hint" id="equipHint">7 items</span>
           </summary>
           <div class="acc-body">
-          <div class="equip">
-                    <span class="equip-item main">하리오 스위치 <em>주력</em></span>
-                    <span class="equip-item">하리오 V60</span>
-                    <span class="equip-item">트리콜레이트</span>
-                    <span class="equip-item">코만단테 C40</span>
-                    <span class="equip-item">펠로우 오드 2세대</span>
-                    <span class="equip-item">펠로우 스태그 EKG 포트</span>
-                    <span class="equip-item">사용 물 · 삼다수·백산수 <em>연수</em></span>
-                  </div>
+                    <div class="equip" id="equipList"></div>
+                    <div class="equip-add">
+                      <input type="text" id="equipInput" placeholder="장비 이름 (예: 칼리타 웨이브)" maxlength="26" aria-label="보유 장비 추가">
+                      <button type="button" id="equipAdd">추가</button>
+                    </div>
+                    <p class="equip-note">탭하면 주력으로 표시되고 ✕로 지울 수 있어요.</p>
           </div>
         </details>
 
@@ -3018,6 +3060,86 @@
       hi = Math.max(hi, sp[1]);
     }
     return lo + (hi !== lo ? "~" + hi : "");
+  }
+
+  const DEFAULT_EQUIP = [
+    { name: "하리오 스위치", tag: "주력" },
+    { name: "하리오 V60" },
+    { name: "트리콜레이트" },
+    { name: "코만단테 C40" },
+    { name: "펠로우 오드 2세대" },
+    { name: "펠로우 스태그 EKG 포트" },
+    { name: "사용 물 · 삼다수·백산수", tag: "연수" }
+  ];
+  function loadEquip() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("brew:equip") || "null");
+      if (Array.isArray(raw) && raw.length) {
+        return raw.map(it => typeof it === "string" ? { name: it, tag: "" } : { name: String(it && it.name || ""), tag: String(it && it.tag || "") }).filter(it => it.name);
+      }
+    } catch (e) {}
+    return DEFAULT_EQUIP.map(it => ({ name: it.name, tag: it.tag || "" }));
+  }
+  let equipItems = loadEquip();
+  function saveEquip() {
+    try { localStorage.setItem("brew:equip", JSON.stringify(equipItems)); } catch (e) {}
+    renderEquip();
+  }
+  function renderEquip() {
+    const host = document.getElementById("equipList");
+    const hint = document.getElementById("equipHint");
+    if (hint) hint.textContent = equipItems.length + " items";
+    if (!host) return;
+    host.innerHTML = "";
+    equipItems.forEach((it, i) => {
+      const chip = document.createElement("span");
+      chip.className = "equip-item" + (it.tag === "주력" ? " main" : "");
+      const nameEl = document.createElement("span");
+      nameEl.textContent = it.name;
+      chip.appendChild(nameEl);
+      if (it.tag) {
+        const em = document.createElement("em");
+        em.textContent = it.tag;
+        chip.appendChild(em);
+      }
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "x";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", it.name + " 지우기");
+      x.addEventListener("click", ev => {
+        ev.stopPropagation();
+        equipItems.splice(i, 1);
+        saveEquip();
+      });
+      chip.appendChild(x);
+      chip.addEventListener("click", () => {
+        const wasMain = it.tag === "주력";
+        equipItems.forEach(o => { if (o.tag === "주력") o.tag = ""; });
+        it.tag = wasMain ? "" : "주력";
+        saveEquip();
+      });
+      host.appendChild(chip);
+    });
+  }
+  function addEquipItem() {
+    const input = document.getElementById("equipInput");
+    if (!input) return;
+    const v = (input.value || "").trim();
+    if (!v) return;
+    if (!equipItems.some(it => it.name === v)) {
+      equipItems.push({ name: v, tag: "" });
+      saveEquip();
+    }
+    input.value = "";
+  }
+  const equipAddBtn = document.getElementById("equipAdd");
+  if (equipAddBtn) equipAddBtn.addEventListener("click", addEquipItem);
+  const equipInputEl = document.getElementById("equipInput");
+  if (equipInputEl) {
+    equipInputEl.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") { ev.preventDefault(); addEquipItem(); }
+    });
   }
 
   function renderGrinderPicker() {
@@ -4102,6 +4224,7 @@
   if (myRecClearBtn) myRecClearBtn.addEventListener("click", clearActiveMyRecipe);
 
   syncConsole();
+  renderEquip();
   renderGrinderPicker();
   renderMyRecipes();
   renderBrewPanels();
