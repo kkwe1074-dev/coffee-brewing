@@ -2572,6 +2572,26 @@
   .deg-state.ready { color: #2f7d4f; }
   .deg-state.wait { color: #b4651e; }
   .deg-range { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); margin: -2px 0 0; }
+  /* 추출 일지 */
+  .log-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .log-title { font-size: 12px; font-weight: 800; letter-spacing: -0.01em; }
+  .log-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .log-item { border-top: 1px solid var(--line); padding: 11px 0; }
+  .log-item:first-child { border-top: 0; padding-top: 2px; }
+  .log-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .log-name { font-family: 'Bodoni Moda', 'Hahmlet', serif; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log-when { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .log-meta { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .log-grind { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .log-memo { font-size: 12px; line-height: 1.6; margin: 7px 0 0; padding-left: 9px; border-left: 2px solid var(--line); }
+  .log-del { margin-top: 8px; }
+  /* 추출 기록 저장 패널 */
+  .bs-log { border: 1px solid var(--line); border-radius: 2px; padding: 11px; margin-top: 10px; }
+  .bs-log-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .bs-log-head b { font-size: 12px; }
+  .bs-log-head span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .bs-log textarea { width: 100%; box-sizing: border-box; font-family: 'Pretendard', sans-serif; font-size: 12.5px; line-height: 1.6; padding: 9px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--ink); resize: vertical; }
+  .bs-log-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .deg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .deg-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; position: relative; }
   .deg-bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
@@ -2601,6 +2621,7 @@
   <nav class="app-tabs" id="appTabs" aria-label="화면 전환">
     <button class="app-tab on" data-tab="brew" type="button">⏱️ 브루잉</button>
     <button class="app-tab" data-tab="beans" type="button">🫘 원두 관리 <span class="cnt" id="beanTotalCnt"></span></button>
+    <button class="app-tab" data-tab="log" type="button">📓 추출 일지 <span class="cnt" id="logTotalCnt"></span></button>
   </nav>
 
   <main id="brewGuide" aria-label="브루잉 가이드">
@@ -2929,6 +2950,14 @@
     <div id="beanLists"></div>
   </section>
 
+  <section class="hide" id="logSection" aria-label="추출 일지">
+    <div class="log-bar">
+      <span class="log-title">📓 최근 추출 기록</span>
+      <span class="log-sub" id="logSub"></span>
+    </div>
+    <div id="logList"></div>
+  </section>
+
   <div class="brew-session" id="brewSession" aria-label="집중 추출 모드">
     <div class="bs-wrap">
       <div class="bs-head">
@@ -2958,6 +2987,21 @@
         <div class="bs-timer-actions">
           <button class="tm-btn" id="bsResetBtn" type="button">↺ 리셋</button>
           <button class="tm-btn pri" id="bsToggleBtn" type="button">▶ 시작</button>
+        </div>
+        <div class="bs-timer-actions" style="margin-top:8px;">
+          <button class="tm-btn" id="bsDoneBtn" type="button">✓ 추출 완료 · 기록 저장</button>
+        </div>
+      </div>
+
+      <div class="bs-log hide" id="bsLog">
+        <div class="bs-log-head">
+          <b>추출 기록</b>
+          <span id="bsLogSummary">-</span>
+        </div>
+        <textarea id="bsLogMemo" rows="2" placeholder="간단 메모 (맛, 다음에 바꿀 점)"></textarea>
+        <div class="bs-log-actions">
+          <button class="tm-btn" id="bsLogCancel" type="button">취소</button>
+          <button class="tm-btn pri" id="bsLogSave" type="button">저장</button>
         </div>
       </div>
 
@@ -3388,6 +3432,178 @@
     else store[roast][mode][key] = value;
     saveRoastBaseStore(store);
   }
+
+  /* ── 📓 추출 일지: 추출 완료 시 레시피·메모 저장 ── */
+  const LOG_IDS_KEY = "brew_log_ids";
+  function loadLogIds() {
+    try { return JSON.parse(localStorage.getItem(LOG_IDS_KEY) || "[]") || []; } catch (e) { return []; }
+  }
+  function saveLogIds(ids) { try { localStorage.setItem(LOG_IDS_KEY, JSON.stringify(ids)); } catch (e) {} }
+  function loadLog(id) {
+    try { return JSON.parse(localStorage.getItem("brewlog:" + id) || "null"); } catch (e) { return null; }
+  }
+  function loadLogs() { return loadLogIds().map(loadLog).filter(Boolean); }
+  function saveLog(entry) {
+    try { localStorage.setItem("brewlog:" + entry.id, JSON.stringify(entry)); } catch (e) {}
+    const ids = loadLogIds();
+    ids.unshift(entry.id);
+    saveLogIds(ids);
+  }
+  function deleteLog(id) {
+    try { localStorage.removeItem("brewlog:" + id); } catch (e) {}
+    saveLogIds(loadLogIds().filter(x => x !== id));
+  }
+
+  function brewLogSnapshot() {
+    const t = brewTotals();
+    const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
+    const rec = lastRec || {};
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+    let temp = "", grind = "";
+    const card = bsRecipeSlot ? bsRecipeSlot.querySelector(".rcp") : null;
+    if (card) {
+      const sub = card.querySelector(".sub");
+      if (sub) temp = (sub.innerHTML.split("<br>")[0] || "").replace(/<[^>]*>/g, "").split("·")[0].trim();
+      grind = Array.prototype.slice.call(card.querySelectorAll(".grind-chips .gchip"))
+        .filter(c => !c.classList.contains("water") && !c.classList.contains("tea"))
+        .map(c => c.textContent.replace(/\s+/g, " ").trim())
+        .join(" / ");
+    }
+    return {
+      bean: curBean ? curBean.title.replace(/^\d+\.\s*/, "") : (ROAST_PROFILES[currentRoast].name + " · " + (DRIP_NAMES[dripperPrimary()] || "브루잉")),
+      beanId: curBean ? curBean.id : "",
+      roast: currentRoast,
+      mode: brewMode,
+      dripper: DRIP_NAMES[dripperPrimary()] || "하리오 스위치",
+      ratio: currentRatio,
+      dose: dose,
+      water: t.water,
+      ice: t.ice,
+      total: t.total,
+      temp: temp,
+      grind: grind,
+      target: rec.time || "",
+      elapsed: currentTimerSec(),
+      recipeName: rec.title || rec.name || "",
+      steps: (rec.steps || []).map(s => ((s.t || "") + " " + (s.note || "")).trim()).filter(Boolean),
+      tip: rec.tip || ""
+    };
+  }
+
+  let pendingLog = null;
+  let armedLogDelId = null;
+
+  function renderLog() {
+    const host = document.getElementById("logList");
+    const cnt = document.getElementById("logTotalCnt");
+    const sub = document.getElementById("logSub");
+    if (!host) return;
+    const logs = loadLogs();
+    if (cnt) cnt.textContent = logs.length ? String(logs.length) : "";
+    if (sub) sub.textContent = logs.length ? "총 " + logs.length + "건" : "기록 없음";
+    host.innerHTML = "";
+    if (!logs.length) {
+      const e = document.createElement("p");
+      e.className = "deg-empty";
+      e.textContent = "아직 기록이 없습니다. 추출 화면에서 '✓ 추출 완료'를 누르면 그때 레시피와 메모가 여기에 쌓입니다.";
+      host.appendChild(e);
+      return;
+    }
+    logs.forEach(L => {
+      const item = document.createElement("article");
+      item.className = "log-item";
+      const top = document.createElement("div");
+      top.className = "log-top";
+      const nm = document.createElement("div");
+      nm.className = "log-name";
+      nm.textContent = L.bean || "원두";
+      const when = document.createElement("span");
+      when.className = "log-when";
+      const d = new Date(L.at);
+      when.textContent = (d.getMonth() + 1) + "/" + d.getDate() + " " +
+        String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      top.append(nm, when);
+      item.appendChild(top);
+
+      const meta = document.createElement("div");
+      meta.className = "log-meta";
+      meta.textContent = [
+        L.mode === "ice" ? "ICE" : "HOT",
+        L.dripper,
+        "1:" + L.ratio,
+        L.dose + "g → " + L.total + "g",
+        L.temp,
+        "실제 " + fmtClock(L.elapsed) + (L.target ? " / 목표 " + L.target : "")
+      ].filter(Boolean).join(" · ");
+      item.appendChild(meta);
+
+      if (L.grind) {
+        const g = document.createElement("div");
+        g.className = "log-grind";
+        g.textContent = "분쇄 " + L.grind;
+        item.appendChild(g);
+      }
+      if (L.memo) {
+        const m = document.createElement("p");
+        m.className = "log-memo";
+        m.textContent = L.memo;
+        item.appendChild(m);
+      }
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "bean-del-btn log-del" + (armedLogDelId === L.id ? " arm" : "");
+      del.textContent = armedLogDelId === L.id ? "한 번 더 누르면 삭제" : "삭제";
+      del.addEventListener("click", () => {
+        if (armedLogDelId !== L.id) { armedLogDelId = L.id; renderLog(); return; }
+        armedLogDelId = null;
+        deleteLog(L.id);
+        renderLog();
+      });
+      item.appendChild(del);
+      host.appendChild(item);
+    });
+  }
+
+  const bsDoneBtn = document.getElementById("bsDoneBtn");
+  const bsLog = document.getElementById("bsLog");
+  const bsLogMemo = document.getElementById("bsLogMemo");
+  const bsLogSummary = document.getElementById("bsLogSummary");
+  if (bsDoneBtn) {
+    bsDoneBtn.addEventListener("click", () => {
+      pendingLog = brewLogSnapshot();
+      if (bsLogSummary) {
+        bsLogSummary.textContent = [pendingLog.dripper, pendingLog.temp, "1:" + pendingLog.ratio,
+          "실제 " + fmtClock(pendingLog.elapsed)].filter(Boolean).join(" · ");
+      }
+      if (bsLogMemo) bsLogMemo.value = "";
+      if (bsLog) bsLog.classList.remove("hide");
+      if (bsLogMemo) bsLogMemo.focus();
+    });
+  }
+  const bsLogCancelBtn = document.getElementById("bsLogCancel");
+  if (bsLogCancelBtn) {
+    bsLogCancelBtn.addEventListener("click", () => {
+      pendingLog = null;
+      if (bsLog) bsLog.classList.add("hide");
+    });
+  }
+  const bsLogSaveBtn = document.getElementById("bsLogSave");
+  if (bsLogSaveBtn) {
+    bsLogSaveBtn.addEventListener("click", () => {
+      if (!pendingLog) return;
+      pendingLog.id = "log-" + Date.now();
+      pendingLog.at = new Date().toISOString();
+      pendingLog.memo = bsLogMemo ? bsLogMemo.value.trim() : "";
+      saveLog(pendingLog);
+      pendingLog = null;
+      if (bsLog) bsLog.classList.add("hide");
+      renderLog();
+      if (brewSession) brewSession.classList.remove("open");
+      resetTimerAll();
+    });
+  }
+
   function renderRoastBase() {
     const host = document.getElementById("roastBaseList");
     const hint = document.getElementById("roastBaseHint");
@@ -4656,7 +4872,10 @@
     localStorage.setItem("bean:" + id, JSON.stringify(cur));
   }
 
-  let activeAppTab = sessionStorage.getItem("brew:tab") === "beans" ? "beans" : "brew";
+  let activeAppTab = (function () {
+    const t = sessionStorage.getItem("brew:tab");
+    return (t === "beans" || t === "log") ? t : "brew";
+  })();
   let beanFilter = sessionStorage.getItem("brew:bean_filter") || "all";
   if (["all", "stock", "done"].indexOf(beanFilter) < 0) beanFilter = "all";
   let armedDelId = null;
@@ -4786,6 +5005,7 @@
   const bsToggleBtn = document.getElementById("bsToggleBtn");
   const bsRecipeSlot = document.getElementById("bsRecipeSlot");
 
+  let lastRec = null;
   function renderBrewSession() {
     if (!brewSession) return;
     const t = brewTotals();
@@ -4808,6 +5028,7 @@
       : (recipeSet(brewMode).find(r => r.dripper === activeDrip) || recipeSet(brewMode)[0]);
     const base = brewMode === "hot" ? t.total : t.water;
     bsRecipeSlot.appendChild(buildRecipeCard(rec, base, t));
+    lastRec = rec;
     applyBrewSteps();
     syncRecipeTimerHighlight(currentTimerSec());
   }
@@ -4937,6 +5158,8 @@
     appTabs.forEach(t => t.classList.toggle("on", t.dataset.tab === activeAppTab));
     brewGuide.classList.toggle("hide", activeAppTab !== "brew");
     beanSection.classList.toggle("hide", activeAppTab !== "beans");
+    const logS = document.getElementById("logSection");
+    if (logS) logS.classList.toggle("hide", activeAppTab !== "log");
     bguideMeta.classList.toggle("hide", activeAppTab !== "brew");
     if (timerDock) timerDock.classList.toggle("hide", activeAppTab !== "brew");
   }
@@ -4946,6 +5169,7 @@
       sessionStorage.setItem("brew:tab", activeAppTab);
       syncAppTab();
       if (activeAppTab === "beans") renderBeans();
+      if (activeAppTab === "log") renderLog();
     });
   });
 
