@@ -2487,6 +2487,39 @@
   }
   .ref-sheet-head { position: static; }
 
+
+  /* ===== 챔피언 레시피 ===== */
+  .champ-list { display: flex; flex-direction: column; gap: 10px; }
+  .champ-card {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    padding: 12px 13px;
+  }
+  .champ-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .champ-head strong { font-size: 13px; letter-spacing: -0.02em; }
+  .champ-head span { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .champ-meta { margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .champ-sub { margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+  .champ-note { margin: 7px 0 8px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .champ-steps { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+  .champ-step { display: grid; grid-template-columns: 42px 48px 1fr; gap: 6px; font-size: 11px; }
+  .champ-step span { font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+  .champ-step b { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .champ-step em { font-style: normal; color: var(--muted); }
+  .champ-apply {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .champ-apply:active { transform: scale(0.99); }
+
 </style>
 </head>
 <body>
@@ -2602,6 +2635,16 @@
           <div class="grinder-chips" id="grinderChips"></div>
           <p class="grinder-note">고른 그라인더만큼 표와 레시피 값이 맞춰집니다. 둘 다 누르면 나란히 비교됩니다.</p>
         </div>
+
+        <details class="acc" id="champAcc">
+          <summary>
+            <h3>🏆 챔피언 레시피</h3>
+            <span class="hint" id="champHint">4개</span>
+          </summary>
+          <div class="acc-body">
+            <div class="champ-list" id="champList"></div>
+          </div>
+        </details>
 
         <details class="acc" id="myRecAcc">
           <summary>
@@ -3748,6 +3791,102 @@
     renderBrewPanels();
   }
 
+  const CHAMP_RECIPES = [
+    {
+      id: "wolfl24", name: "마르틴 뵐플", year: "2024", country: "오스트리아",
+      dripper: "OREA V4 · 패스트 바텀", dose: 17, ratio: 16, ratioLabel: "1:15.9",
+      temp: "93℃", grind: "중간-굵게 · C40 23클릭", total: "2:20~2:40",
+      note: "파나마 게이샤. 모든 붓기를 멜로드립으로 저교반, 물줄기는 6g/s로 빠르게.",
+      steps: [["0:00", "60g", "블룸 40초"], ["0:40", "120g", "빠르게"], ["1:20", "170g", "천천히"], ["2:00", "270g", "마지막 붓기"]]
+    },
+    {
+      id: "medina23", name: "카를로스 메디나", year: "2023", country: "칠레",
+      dripper: "ORIGAMI Air S", dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
+      temp: "91℃", grind: "중간 · ZP6 5.2", total: "2:40",
+      note: "콜롬비아 내추럴 시드라. 50g씩 다섯 번, 30초 간격 같은 리듬으로.",
+      steps: [["0:00", "50g", "첫 붓기"], ["0:30", "100g", ""], ["1:00", "150g", ""], ["1:30", "200g", ""], ["2:00", "250g", "마지막"]]
+    },
+    {
+      id: "hsu22", name: "셰리 수", year: "2022", country: "대만",
+      dripper: "OREA V3 · 칼리타 185", dose: 14, ratio: 14, ratioLabel: "1:14.3",
+      temp: "첫 붓기 70℃ → 이후 95℃", grind: "중간-굵게", total: "2:00",
+      note: "탄산 침용 내추럴 게이샤. 첫 붓기만 낮은 온도로 시작해 산미를 살립니다.",
+      steps: [["0:00", "50g", "70℃"], ["0:30", "100g", "95℃"], ["1:00", "150g", ""], ["1:30", "200g", "마지막"]]
+    },
+    {
+      id: "winton21", name: "매트 윈턴", year: "2021", country: "스위스",
+      dripper: "하리오 V60 메탈", dose: 20, ratio: 15, ratioLabel: "1:15",
+      temp: "93℃ (후반 88℃)", grind: "굵게 · 하리오 12클릭", total: "3:10~3:45",
+      note: "60g씩 다섯 번, 앞물이 거의 떨어질 때 다음 붓기. 물줄기를 세게 쳐서 뒤집습니다.",
+      steps: [["0:00", "60g", "블룸 30초"], ["0:45", "120g", "거의 빠지면"], ["1:25", "180g", ""], ["2:05", "240g", ""], ["2:35", "300g", "마지막"]]
+    }
+  ];
+
+  function renderChampList() {
+    const host = document.getElementById("champList");
+    if (!host) return;
+    host.innerHTML = "";
+    CHAMP_RECIPES.forEach(r => {
+      const card = document.createElement("div");
+      card.className = "champ-card";
+
+      const head = document.createElement("div");
+      head.className = "champ-head";
+      const nm = document.createElement("strong");
+      nm.textContent = r.year + " · " + r.name;
+      const ct = document.createElement("span");
+      ct.textContent = r.country;
+      head.append(nm, ct);
+
+      const meta = document.createElement("div");
+      meta.className = "champ-meta";
+      meta.textContent = r.dose + "g → " + Math.round(r.dose * r.ratio) + "g · " + r.ratioLabel + " · " + r.temp;
+
+      const sub = document.createElement("div");
+      sub.className = "champ-sub";
+      sub.textContent = r.dripper + " · " + r.grind + " · " + r.total;
+
+      const note = document.createElement("p");
+      note.className = "champ-note";
+      note.textContent = r.note;
+
+      const steps = document.createElement("div");
+      steps.className = "champ-steps";
+      r.steps.forEach(s => {
+        const row = document.createElement("div");
+        row.className = "champ-step";
+        const t = document.createElement("span");
+        t.textContent = s[0];
+        const w = document.createElement("b");
+        w.textContent = s[1];
+        const d = document.createElement("em");
+        d.textContent = s[2];
+        row.append(t, w, d);
+        steps.appendChild(row);
+      });
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "champ-apply";
+      btn.textContent = "이 레시피로 세팅";
+      btn.addEventListener("click", () => applyChampRecipe(r));
+
+      card.append(head, meta, sub, note, steps, btn);
+      host.appendChild(card);
+    });
+    const hint = document.getElementById("champHint");
+    if (hint) hint.textContent = CHAMP_RECIPES.length + "개";
+  }
+
+  function applyChampRecipe(r) {
+    dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, r.dose));
+    if (RATIOS.indexOf(r.ratio) >= 0) currentRatio = r.ratio;
+    brewMode = "hot";
+    saveBrew();
+    const bg = document.getElementById("refSheetBg");
+    if (bg) bg.classList.remove("open");
+  }
+
   function renderGrinderPicker() {
     const host = document.getElementById("grinderChips");
     if (!host) return;
@@ -4833,6 +4972,7 @@
   if (myRecClearBtn) myRecClearBtn.addEventListener("click", clearActiveMyRecipe);
 
   syncConsole();
+  renderChampList();
   renderGrinderPicker();
   renderMyRecipes();
   renderBrewPanels();
