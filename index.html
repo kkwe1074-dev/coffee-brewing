@@ -2887,6 +2887,14 @@
     return (currentRoast === "gesha" && GESHA_RECIPES[mode]) ? GESHA_RECIPES[mode] : BREW_RECIPES[mode];
   }
 
+  function shiftGrind(v, delta, dec) {
+    if (v === undefined || v === null || v === "") return v;
+    return String(v).replace(/(\d+(?:\.\d+)?)/g, (m) => {
+      const n = parseFloat(m) + delta;
+      return dec === 0 ? String(Math.round(n)) : n.toFixed(1);
+    });
+  }
+
   function buildRecipeCard(rec, base, t) {
     const selectedBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     const prof = selectedBean ? inferBeanProfile(selectedBean) : null;
@@ -2949,6 +2957,11 @@
     const rpGrind = rpMode[rec.dripper] || rpMode.v60;
     let c40Val = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (isTeaLike() ? g.c40.pick : rpGrind.c40);
     let odeVal = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (isTeaLike() ? g.ode.pick : rpGrind.ode);
+    // 칼리타는 평탄 베드라 물 빠짐이 느려 한 단계 굵게 잡는다
+    if (rec.dripper === "kalita") {
+      c40Val = shiftGrind(c40Val, 1, 0);
+      odeVal = shiftGrind(odeVal, 0.4, 1);
+    }
 
     const chips = document.createElement("div");
     chips.className = "grind-chips";
