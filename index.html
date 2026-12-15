@@ -765,6 +765,13 @@
     flex-wrap: wrap;
     margin: 0 0 12px;
   }
+  .drip-chip.readonly {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .drip-chip.readonly.on {
+    opacity: 1;
+  }
   .drip-chip {
     border: 1px solid var(--line);
     background: var(--surface);
@@ -2677,7 +2684,9 @@
   });
   const dripChips = document.querySelectorAll("#dripperBar .drip-chip");
   dripChips.forEach(c => {
-    c.addEventListener("click", () => toggleDripper(c.dataset.drip));
+    c.classList.add("readonly");
+    c.setAttribute("aria-disabled", "true");
+    c.tabIndex = -1;
   });
 
   const BREW_RECIPES = {
