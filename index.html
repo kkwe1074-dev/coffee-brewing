@@ -1979,7 +1979,7 @@
             <span class="hint" id="dripPickHint">하리오 스위치</span>
           </div>
           <div class="grinder-chips" id="dripperChips"></div>
-          <p class="grinder-note">고른 드리퍼 레시피만 아래에 나옵니다. '전체 3종'을 고르면 셋을 한 번에 봅니다.</p>
+          <p class="grinder-note">여러 개를 같이 골라도 됩니다. 고른 드리퍼 레시피만 아래에 나옵니다.</p>
         </div>
 
         <div class="grinder-box">
@@ -2257,8 +2257,24 @@
   let dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(storedNum("brew:grams", 15) * 2) / 2));
   let currentRatio = RATIOS.indexOf(storedNum("brew:ratio", 15)) >= 0 ? storedNum("brew:ratio", 15) : 15;
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
-  let currentDripper = localStorage.getItem("brew:dripper") || "switch";
-  if (["switch", "v60", "tri", "all"].indexOf(currentDripper) < 0) currentDripper = "switch";
+  const DRIP_ORDER = ["switch", "v60", "tri"];
+  const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+  let dripperSel = (function () {
+    let raw = "";
+    try { raw = localStorage.getItem("brew:dripper") || "switch"; } catch (e) { raw = "switch"; }
+    if (raw === "all") return DRIP_ORDER.slice();
+    const arr = raw.split(",").map(x => x.trim()).filter(k => DRIP_ORDER.indexOf(k) >= 0);
+    return arr.length ? DRIP_ORDER.filter(k => arr.indexOf(k) >= 0) : ["switch"];
+  })();
+  function saveDripper() {
+    try { localStorage.setItem("brew:dripper", dripperSel.join(",")); } catch (e) {}
+  }
+  function dripperAll() { return dripperSel.length === DRIP_ORDER.length; }
+  function dripperPrimary() { return dripperSel[0] || "switch"; }
+  function dripperLabel() {
+    if (dripperAll()) return "3종";
+    return dripperSel.map(k => DRIP_LABELS[k]).join(" · ");
+  }
   let currentRoast = localStorage.getItem("brew:roast") || "light";
   if (["light", "medium", "gesha", "dark"].indexOf(currentRoast) < 0) currentRoast = "light";
 
@@ -2356,9 +2372,9 @@
     const rt = Number(c.ratio);
     if (Number.isFinite(rt) && rt > 0) currentRatio = rt;
     brewMode = c.mode === "ice" ? "ice" : "hot";
-    if (["switch", "v60", "tri"].indexOf(c.dripper) >= 0) currentDripper = c.dripper;
+    if (DRIP_ORDER.indexOf(c.dripper) >= 0) dripperSel = [c.dripper];
     setActiveMyRecipe(c.id);
-    try { localStorage.setItem("brew:dripper", currentDripper); } catch (e) {}
+    saveDripper();
     saveBrew();
     renderMyRecipes();
     renderBrewSession();
@@ -2439,7 +2455,7 @@
     const ttl = document.getElementById("myRecTitle");
     if (ttl) ttl.textContent = c ? "레시피 수정" : "새 레시피";
     set("mrName", c ? c.name : "");
-    set("mrDripper", c ? c.dripper : (currentDripper === "all" ? "switch" : currentDripper));
+    set("mrDripper", c ? c.dripper : dripperPrimary());
     set("mrMode", c ? c.mode : brewMode);
     set("mrGrams", c ? c.grams : dose);
     set("mrRatio", c ? c.ratio : currentRatio);
@@ -2662,7 +2678,15 @@
   });
   const dripChips = document.querySelectorAll("#dripperBar .drip-chip");
   dripChips.forEach(c => {
-    c.addEventListener("click", () => setDripper(c.dataset.drip));
+    c.addEventListener("click", () => {
+      if (c.dataset.drip === "all") {
+        dripperSel = DRIP_ORDER.slice();
+        saveDripper();
+        renderBrewPanels();
+        return;
+      }
+      toggleDripper(c.dataset.drip);
+    });
   });
 
   const BREW_RECIPES = {
@@ -3015,26 +3039,32 @@
   function renderDripperPicker() {
     const host = document.getElementById("dripperChips");
     const hint = document.getElementById("dripPickHint");
-    const names = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", all: "전체 3종" };
-    if (hint) hint.textContent = names[currentDripper] || "";
+    const names = DRIP_LABELS;
+    if (hint) hint.textContent = dripperLabel();
     if (!host) return;
     host.innerHTML = "";
-    ["switch", "v60", "tri", "all"].forEach(id => {
+    DRIP_ORDER.forEach(id => {
       const b = document.createElement("button");
       b.type = "button";
-      const on = currentDripper === id;
+      const on = dripperSel.indexOf(id) >= 0;
       b.className = "grinder-chip" + (on ? " on" : "");
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.textContent = names[id];
       b.addEventListener("click", () => {
-        setDripper(id);
+        toggleDripper(id);
       });
       host.appendChild(b);
     });
   }
-  function setDripper(id) {
-    currentDripper = id;
-    try { localStorage.setItem("brew:dripper", currentDripper); } catch (e) {}
+  function toggleDripper(id) {
+    if (DRIP_ORDER.indexOf(id) < 0) return;
+    if (dripperSel.indexOf(id) >= 0) {
+      if (dripperSel.length === 1) return;
+      dripperSel = dripperSel.filter(k => k !== id);
+    } else {
+      dripperSel = DRIP_ORDER.filter(k => k === id || dripperSel.indexOf(k) >= 0);
+    }
+    saveDripper();
     renderBrewPanels();
   }
 
@@ -3180,11 +3210,11 @@
     renderGrind();
 
     gridEl.innerHTML = "";
-    dripChips.forEach(c => c.classList.toggle("on", c.dataset.drip === currentDripper));
+    dripChips.forEach(c => c.classList.toggle("on", c.dataset.drip === "all" ? dripperAll() : dripperSel.indexOf(c.dataset.drip) >= 0));
     renderDripperPicker();
-    const list = recipeSet(brewMode).filter(r => currentDripper === "all" || r.dripper === currentDripper);
+    const list = recipeSet(brewMode).filter(r => dripperSel.indexOf(r.dripper) >= 0);
     const myList = loadMyRecipes()
-      .filter(r => r.mode === brewMode && (currentDripper === "all" || r.dripper === currentDripper))
+      .filter(r => r.mode === brewMode && dripperSel.indexOf(r.dripper) >= 0)
       .map(myRecipeToCard);
     gridEl.classList.toggle("single", list.length + myList.length === 1);
 
@@ -3197,7 +3227,7 @@
       gh.textContent = "🏆 " + curBean.title.replace(/^\d+\.\s*/, "") + " 최종 레시피";
     } else {
       const rp = ROAST_PROFILES[currentRoast];
-      gh.textContent = rp.name + " · " + (brewMode === "hot" ? "HOT" : "ICE") + (currentDripper === "all" ? " 3종" : " · " + DRIP_NAMES[currentDripper]);
+      gh.textContent = rp.name + " · " + (brewMode === "hot" ? "HOT" : "ICE") + (" · " + dripperLabel());
     }
     const gs = document.createElement("span");
     gs.textContent = brewMode === "hot"
@@ -3435,7 +3465,7 @@
     if (!brewSession) return;
     const t = brewTotals();
     const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
-    const activeDrip = currentDripper === "all" ? "switch" : currentDripper;
+    const activeDrip = dripperPrimary();
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     bsTitle.textContent = curBean
       ? curBean.title.replace(/^\d+\.\s*/, "")
@@ -3894,8 +3924,8 @@
     if (prof.dose) dose = prof.dose;
     if (prof.dripper) {
       const dk = prof.dripper.indexOf("V60") >= 0 ? "v60" : (prof.dripper.indexOf("트리콜") >= 0 ? "tri" : "switch");
-      currentDripper = dk;
-      localStorage.setItem("brew:dripper", currentDripper);
+      dripperSel = [dk];
+      saveDripper();
     }
     saveBrew();
     activeAppTab = "brew";
