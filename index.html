@@ -2215,7 +2215,8 @@
 
   /* 그라인더: 지금은 코만단테 C40 한 종. 고른 그라인더 기준으로 분쇄도 값이 표시됩니다. */
   const GRINDERS = [
-    { id: "c40", name: "코만단테 C40", unit: "클릭" }
+    { id: "c40", name: "코만단테 C40", unit: "클릭" },
+    { id: "ode", name: "펠로우 오드2", unit: "" }
   ];
   let currentGrinder = localStorage.getItem("brew:grinder") || "c40";
   if (!GRINDERS.some(g => g.id === currentGrinder)) currentGrinder = "c40";
