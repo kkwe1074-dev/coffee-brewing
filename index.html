@@ -654,8 +654,8 @@
     text-transform: uppercase;
   }
   .roast-seg {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    align-items: stretch;
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -667,17 +667,24 @@
     background: transparent;
     color: var(--muted);
     font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 7px 6px;
+    letter-spacing: 0.04em;
+    padding: 7px 3px;
     border-radius: 9px;
     cursor: pointer;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  }
+  @media (max-width: 380px) {
+    .roast-chip { font-size: 11.5px; letter-spacing: 0.02em; gap: 3px; }
+    .roast-dot { width: 6px; height: 6px; }
   }
   .roast-dot {
     width: 7px;
