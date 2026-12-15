@@ -417,6 +417,65 @@
   .gtable.tea .gt-row.on .gt-mode,
   .gtable.tea .gt-row.on .gt-val b { color: var(--tea); }
 
+  .myrec-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .myrec-empty { font-size: 12px; color: var(--muted); padding: 6px 2px 10px; line-height: 1.5; }
+  .myrec-row {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 10px 12px;
+  }
+  .myrec-row.on { border-color: var(--accent); background: var(--accent-soft); }
+  .myrec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .myrec-name { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .myrec-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  .myrec-meta { margin: 5px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .myrec-actions { display: flex; gap: 6px; margin-top: 9px; }
+  .myrec-actions button {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .myrec-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .myrec-active {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 9px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .myrec-active[hidden] { display: none; }
+  .myrec-active button {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
   .grinder-box {
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -1829,6 +1888,11 @@
       <button class="drip-chip" data-drip="all" type="button">전체 3종</button>
     </div>
 
+    <div class="myrec-active" id="myRecActive" hidden>
+      <span id="myRecActiveText"></span>
+      <button type="button" id="myRecClear">해제</button>
+    </div>
+
     <div class="rcp-grid" id="rcpGrid"></div>
 
     <div class="ref-menu" aria-label="참고 가이드 메뉴">
@@ -1860,6 +1924,17 @@
           <div class="grinder-chips" id="grinderChips"></div>
           <p class="grinder-note">고른 그라인더 기준으로 분쇄도 표와 레시피 클릭 수가 함께 바뀝니다.</p>
         </div>
+
+        <details class="acc" id="myRecAcc">
+          <summary>
+            <h3>🎛 내 레시피</h3>
+            <span class="hint" id="myRecHint">0개</span>
+          </summary>
+          <div class="acc-body">
+            <div class="myrec-list" id="myRecList"></div>
+            <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
+          </div>
+        </details>
 
         <details class="acc">
           <summary>
@@ -1925,6 +2000,68 @@
           </div>
         </details>
       </section>
+    </div>
+  </div>
+
+  <div class="ref-sheet-bg" id="myRecBg" aria-label="내 레시피 만들기">
+    <div class="ref-sheet">
+      <div class="ref-sheet-head">
+        <h3 id="myRecTitle">새 레시피</h3>
+        <button class="bs-close" id="myRecClose" type="button">✕ 닫기</button>
+      </div>
+      <div class="bf-grid">
+        <div class="bf-field">
+          <label>레시피 이름</label>
+          <input type="text" id="mrName" placeholder="예: 스위치 케냐 1:15">
+        </div>
+        <div class="bf-field">
+          <label>드리퍼</label>
+          <select id="mrDripper">
+            <option value="switch">하리오 스위치</option>
+            <option value="v60">하리오 V60</option>
+            <option value="tri">트리콜레이트</option>
+          </select>
+        </div>
+        <div class="bf-field">
+          <label>구분</label>
+          <select id="mrMode">
+            <option value="hot">핫</option>
+            <option value="ice">아이스</option>
+          </select>
+        </div>
+        <div class="bf-field">
+          <label>도징 (g)</label>
+          <input type="number" id="mrGrams" min="8" max="40" step="0.5" value="15" inputmode="decimal">
+        </div>
+        <div class="bf-field">
+          <label>비율 (1:x)</label>
+          <input type="number" id="mrRatio" min="8" max="20" step="1" value="15" inputmode="numeric">
+        </div>
+        <div class="bf-field">
+          <label>물 온도</label>
+          <input type="text" id="mrTemp" placeholder="예: 93°C">
+        </div>
+        <div class="bf-field">
+          <label>분쇄도 (클릭)</label>
+          <input type="text" id="mrGrind" placeholder="예: 22~23">
+        </div>
+        <div class="bf-field">
+          <label>총 시간</label>
+          <input type="text" id="mrTime" placeholder="예: 약 2분 30초">
+        </div>
+      </div>
+      <div class="bf-field" style="margin-top:10px;">
+        <label>단계 (한 줄에 하나 · 시간 비율 메모)</label>
+        <textarea id="mrSteps" placeholder="0:00 20% 뜸 · 40초 스월링&#10;0:40 80% 나머지 붓기&#10;~2:30 완료"></textarea>
+      </div>
+      <div class="bf-field" style="margin-top:10px;">
+        <label>팁 · 메모</label>
+        <textarea id="mrTip" placeholder="이 레시피에서 지키고 싶은 포인트"></textarea>
+      </div>
+      <div class="bf-actions">
+        <button class="btn-ghost" id="myRecCancel" type="button">취소</button>
+        <button class="btn-add-bean" id="myRecSave" type="button">저장하기</button>
+      </div>
     </div>
   </div>
 
@@ -2082,6 +2219,206 @@
   ];
   let currentGrinder = localStorage.getItem("brew:grinder") || "c40";
   if (!GRINDERS.some(g => g.id === currentGrinder)) currentGrinder = "c40";
+
+  /* ── 내 레시피: 직접 만든 레시피를 저장하고 그대로 추출에 씁니다 ── */
+  const MYREC_KEY = "brew:myrecipes";
+  const MYREC_ACTIVE = "brew:activeMyrecipe";
+  const DRIP_LABEL = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트" };
+  DRIP_LABEL.tri = "트리콜레이트";
+  function loadMyRecipes() {
+    try {
+      const v = JSON.parse(localStorage.getItem(MYREC_KEY) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function saveMyRecipes(list) {
+    try { localStorage.setItem(MYREC_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function activeMyRecipe() {
+    const id = localStorage.getItem(MYREC_ACTIVE) || "";
+    if (!id) return null;
+    return loadMyRecipes().find(r => r.id === id) || null;
+  }
+  function setActiveMyRecipe(id) {
+    try {
+      if (id) localStorage.setItem(MYREC_ACTIVE, id);
+      else localStorage.removeItem(MYREC_ACTIVE);
+    } catch (e) {}
+  }
+  function myRecipeToCard(c) {
+    const steps = (Array.isArray(c.steps) && c.steps.length)
+      ? c.steps
+      : [{ t: "~2:30", done: true, note: "완료" }];
+    return {
+      id: c.id,
+      dripper: c.dripper,
+      name: c.name,
+      badge: "내 레시피",
+      custom: true,
+      grind: c.grind || "",
+      temp: c.temp || "",
+      time: c.time || "",
+      steps: steps,
+      tip: c.tip || ""
+    };
+  }
+  function parseMySteps(text) {
+    return String(text || "").split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+      const parts = line.split(/\s+/);
+      let t = "";
+      let pct = null;
+      const ti = parts.findIndex(x => /^~?\d{1,2}:\d{2}$/.test(x));
+      if (ti >= 0) { t = parts[ti]; parts.splice(ti, 1); }
+      const pi = parts.findIndex(x => /^\d{1,3}%$/.test(x));
+      if (pi >= 0) { pct = Number(parts[pi].replace("%", "")); parts.splice(pi, 1); }
+      const note = parts.join(" ");
+      const o = { t: t || "~", note: note };
+      if (pct !== null) o.pct = pct;
+      else o.done = true;
+      return o;
+    });
+  }
+  function updateMyRecBanner() {
+    const box = document.getElementById("myRecActive");
+    const tx = document.getElementById("myRecActiveText");
+    if (!box || !tx) return;
+    const c = activeMyRecipe();
+    if (!c) { box.hidden = true; return; }
+    box.hidden = false;
+    tx.textContent = "🎛 " + c.name + (c.temp ? " · " + c.temp : "") + (c.grind ? " · " + c.grind + "클릭" : "");
+  }
+  function applyMyRecipe(id) {
+    const c = loadMyRecipes().find(r => r.id === id);
+    if (!c) return;
+    const g = Number(c.grams);
+    if (Number.isFinite(g)) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, g));
+    const rt = Number(c.ratio);
+    if (Number.isFinite(rt) && rt > 0) currentRatio = rt;
+    brewMode = c.mode === "ice" ? "ice" : "hot";
+    if (["switch", "v60", "tri"].indexOf(c.dripper) >= 0) currentDripper = c.dripper;
+    setActiveMyRecipe(c.id);
+    try { localStorage.setItem("brew:dripper", currentDripper); } catch (e) {}
+    saveBrew();
+    renderMyRecipes();
+    renderBrewSession();
+  }
+  function clearActiveMyRecipe() {
+    setActiveMyRecipe("");
+    renderMyRecipes();
+    renderBrewPanels();
+    renderBrewSession();
+  }
+  function renderMyRecipes() {
+    const host = document.getElementById("myRecList");
+    const hint = document.getElementById("myRecHint");
+    if (!host) return;
+    const list = loadMyRecipes();
+    const act = activeMyRecipe();
+    if (hint) hint.textContent = list.length + "개";
+    host.innerHTML = "";
+    if (!list.length) {
+      const e = document.createElement("p");
+      e.className = "myrec-empty";
+      e.textContent = "아직 저장한 레시피가 없습니다. 아래 버튼으로 만들어 보세요.";
+      host.appendChild(e);
+      updateMyRecBanner();
+      return;
+    }
+    list.forEach(c => {
+      const row = document.createElement("div");
+      row.className = "myrec-row" + (act && act.id === c.id ? " on" : "");
+      const top = document.createElement("div");
+      top.className = "myrec-top";
+      const nm = document.createElement("span");
+      nm.className = "myrec-name";
+      nm.textContent = c.name;
+      const tag = document.createElement("span");
+      tag.className = "myrec-tag";
+      tag.textContent = (c.mode === "ice" ? "ICE" : "HOT") + " · " + (DRIP_LABEL[c.dripper] || "드리퍼");
+      top.append(nm, tag);
+      const meta = document.createElement("p");
+      meta.className = "myrec-meta";
+      meta.textContent = c.grams + "g · 1:" + c.ratio +
+        (c.temp ? " · " + c.temp : "") + (c.grind ? " · " + c.grind + "클릭" : "");
+      row.append(top, meta);
+      const acts = document.createElement("div");
+      acts.className = "myrec-actions";
+      const ap = document.createElement("button");
+      ap.type = "button";
+      ap.className = "primary";
+      ap.textContent = (act && act.id === c.id) ? "적용 중" : "이 레시피로";
+      ap.addEventListener("click", () => applyMyRecipe(c.id));
+      const ed = document.createElement("button");
+      ed.type = "button";
+      ed.textContent = "수정";
+      ed.addEventListener("click", () => openMyRecipeEditor(c));
+      const dl = document.createElement("button");
+      dl.type = "button";
+      dl.textContent = "삭제";
+      dl.addEventListener("click", () => {
+        if (!window.confirm("이 레시피를 지울까요?")) return;
+        saveMyRecipes(loadMyRecipes().filter(x => x.id !== c.id));
+        if (act && act.id === c.id) setActiveMyRecipe("");
+        renderMyRecipes();
+        renderBrewPanels();
+        renderBrewSession();
+      });
+      acts.append(ap, ed, dl);
+      row.appendChild(acts);
+      host.appendChild(row);
+    });
+    updateMyRecBanner();
+  }
+  let editingMyRecId = "";
+  function openMyRecipeEditor(c) {
+    editingMyRecId = c ? c.id : "";
+    const modal = document.getElementById("myRecBg");
+    if (!modal) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const ttl = document.getElementById("myRecTitle");
+    if (ttl) ttl.textContent = c ? "레시피 수정" : "새 레시피";
+    set("mrName", c ? c.name : "");
+    set("mrDripper", c ? c.dripper : (currentDripper === "all" ? "switch" : currentDripper));
+    set("mrMode", c ? c.mode : brewMode);
+    set("mrGrams", c ? c.grams : dose);
+    set("mrRatio", c ? c.ratio : currentRatio);
+    set("mrTemp", c ? (c.temp || "") : "");
+    set("mrGrind", c ? (c.grind || "") : "");
+    set("mrTime", c ? (c.time || "") : "");
+    set("mrSteps", c ? (c.steps || []).map(st => [st.t, st.pct ? st.pct + "%" : "", st.note || ""].filter(Boolean).join(" ")).join("\n") : "");
+    set("mrTip", c ? (c.tip || "") : "");
+    modal.classList.add("open");
+  }
+  function closeMyRecipeEditor() {
+    const modal = document.getElementById("myRecBg");
+    if (modal) modal.classList.remove("open");
+  }
+  function saveMyRecipeFromForm() {
+    const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+    const name = String(val("mrName")).trim();
+    if (!name) { window.alert("레시피 이름을 넣어 주세요."); return; }
+    const item = {
+      id: editingMyRecId || ("my-" + Date.now().toString(36)),
+      name: name,
+      dripper: val("mrDripper") || "switch",
+      mode: val("mrMode") === "ice" ? "ice" : "hot",
+      grams: Number(val("mrGrams")) || 15,
+      ratio: Number(val("mrRatio")) || 15,
+      temp: String(val("mrTemp")).trim(),
+      grind: String(val("mrGrind")).trim(),
+      time: String(val("mrTime")).trim(),
+      steps: parseMySteps(val("mrSteps")),
+      tip: String(val("mrTip")).trim()
+    };
+    const list = loadMyRecipes();
+    const i = list.findIndex(x => x.id === item.id);
+    if (i >= 0) list[i] = item;
+    else list.push(item);
+    saveMyRecipes(list);
+    closeMyRecipeEditor();
+    renderMyRecipes();
+    renderBrewPanels();
+  }
 
   const ROAST_PROFILES = {
     light: {
@@ -2376,7 +2713,7 @@
 
     const badge = document.createElement("span");
     badge.className = "rcp-badge";
-    badge.textContent = selectedBean ? "원두 맞춤" : rp.name;
+    badge.textContent = rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name);
     top.append(left, badge);
 
     const g = isTeaLike() ? TEA_GRIND[rec.dripper][brewMode] : GRIND[rec.dripper][brewMode];
@@ -2386,7 +2723,7 @@
 
     const chips = document.createElement("div");
     chips.className = "grind-chips";
-    GRINDERS.map(gr => [gr.name, "", gr.id === "c40" ? c40Val : odeVal]).forEach(([gname, unit, v]) => {
+    GRINDERS.map(gr => [gr.name, "", (rec.custom && rec.grind && gr.id === "c40") ? rec.grind : (gr.id === "c40" ? c40Val : odeVal)]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
       const n = document.createElement("span");
@@ -2656,7 +2993,10 @@
     gridEl.innerHTML = "";
     dripChips.forEach(c => c.classList.toggle("on", c.dataset.drip === currentDripper));
     const list = BREW_RECIPES[brewMode].filter(r => currentDripper === "all" || r.dripper === currentDripper);
-    gridEl.classList.toggle("single", list.length === 1);
+    const myList = loadMyRecipes()
+      .filter(r => r.mode === brewMode && (currentDripper === "all" || r.dripper === currentDripper))
+      .map(myRecipeToCard);
+    gridEl.classList.toggle("single", list.length + myList.length === 1);
 
     const head = document.createElement("div");
     head.className = "group-title";
@@ -2677,9 +3017,10 @@
     gridEl.appendChild(head);
 
     const base = brewMode === "hot" ? t.total : t.water;
-    for (const rec of list) {
+    for (const rec of myList.concat(list)) {
       gridEl.appendChild(buildRecipeCard(rec, base, t));
     }
+    updateMyRecBanner();
     applyBrewSteps();
     if (typeof syncRecipeTimerHighlight === "function") syncRecipeTimerHighlight(currentTimerSec());
   }
@@ -2916,7 +3257,10 @@
       : "추출 " + t.water + "g + 얼음 " + t.ice + "g";
 
     bsRecipeSlot.innerHTML = "";
-    const rec = BREW_RECIPES[brewMode].find(r => r.dripper === activeDrip) || BREW_RECIPES[brewMode][0];
+    const actMy = activeMyRecipe();
+    const rec = (actMy && actMy.mode === brewMode)
+      ? myRecipeToCard(actMy)
+      : (BREW_RECIPES[brewMode].find(r => r.dripper === activeDrip) || BREW_RECIPES[brewMode][0]);
     const base = brewMode === "hot" ? t.total : t.water;
     bsRecipeSlot.appendChild(buildRecipeCard(rec, base, t));
     applyBrewSteps();
@@ -3569,8 +3913,26 @@
     });
   }
 
+  const myRecNewBtn = document.getElementById("myRecNew");
+  if (myRecNewBtn) myRecNewBtn.addEventListener("click", () => openMyRecipeEditor(null));
+  const myRecSaveBtn = document.getElementById("myRecSave");
+  if (myRecSaveBtn) myRecSaveBtn.addEventListener("click", saveMyRecipeFromForm);
+  const myRecCancelBtn = document.getElementById("myRecCancel");
+  if (myRecCancelBtn) myRecCancelBtn.addEventListener("click", closeMyRecipeEditor);
+  const myRecCloseBtn = document.getElementById("myRecClose");
+  if (myRecCloseBtn) myRecCloseBtn.addEventListener("click", closeMyRecipeEditor);
+  const myRecBgEl = document.getElementById("myRecBg");
+  if (myRecBgEl) {
+    myRecBgEl.addEventListener("click", ev => {
+      if (ev.target === myRecBgEl) closeMyRecipeEditor();
+    });
+  }
+  const myRecClearBtn = document.getElementById("myRecClear");
+  if (myRecClearBtn) myRecClearBtn.addEventListener("click", clearActiveMyRecipe);
+
   syncConsole();
   renderGrinderPicker();
+  renderMyRecipes();
   renderBrewPanels();
   renderBeans();
   renderBeanPickBar();
