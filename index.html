@@ -2571,9 +2571,11 @@
   .deg-state { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
   .deg-state.ready { color: #2f7d4f; }
   .deg-state.wait { color: #b4651e; }
+  .deg-range { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); margin: -2px 0 0; }
   .deg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .deg-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; overflow: hidden; }
-  .deg-bar i { display: block; height: 100%; background: var(--ink); }
+  .deg-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; position: relative; }
+  .deg-bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
+  .deg-bar b { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--muted); opacity: .7; }
   .deg-empty { font-size: 11px; color: var(--muted); line-height: 1.6; padding: 4px 0; }
   #degasAcc { border: 1px solid var(--line); border-radius: 2px; margin: 0 0 14px; background: transparent; }
   #degasAcc > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; }
@@ -2919,7 +2921,7 @@
         <span class="hint" id="degasHint">-</span>
       </summary>
       <div class="acc-body">
-        <p class="rbase-note">로스팅 날짜를 넣으면 마시기 좋은 시기를 계산해 줍니다. 기준은 라이트 7일·미디엄 5일·다크 3일·게이샤 7일입니다.</p>
+        <p class="rbase-note">로스팅 날짜를 넣으면 마시기 좋은 구간을 계산해 줍니다. 필터 기준 라이트 7~14일·미디엄 5~10일·다크 3~5일·게이샤 7~14일입니다.</p>
         <div id="degasList"></div>
       </div>
     </details>
@@ -3459,7 +3461,7 @@
   }
 
   /* ── 디개싱 관리: 로스팅일 기준으로 마시기 좋은 시점을 계산 ── */
-  const DEGAS_DAYS = { light: 7, medium: 5, dark: 3, gesha: 7 };
+  const DEGAS_RANGE = { light: [7, 14], medium: [5, 10], dark: [3, 5], gesha: [7, 14] };
   const DEGAS_LEVELS = [["light", "LIGHT"], ["medium", "MEDIUM"], ["dark", "DARK"], ["gesha", "GEISHA"]];
   function beanField(id, key) {
     try {
@@ -3500,7 +3502,9 @@
     beans.forEach(b => {
       const level = beanField(b.id, "roastLevel") || "medium";
       const roastDate = beanField(b.id, "roastDate") || "";
-      const need = DEGAS_DAYS[level] || 5;
+      const range = DEGAS_RANGE[level] || DEGAS_RANGE.medium;
+      const start = range[0];
+      const peak = range[1];
       const days = degasDays(roastDate);
 
       const item = document.createElement("div");
@@ -3516,16 +3520,24 @@
         st.textContent = "날짜 미입력";
       } else if (days < 0) {
         st.textContent = "D" + days + " · 로스팅 예정";
-      } else if (days < need) {
+      } else if (days < start) {
         waiting++;
         st.className = "deg-state wait";
-        st.textContent = "D+" + days + " · " + (need - days) + "일 남음";
-      } else {
+        st.textContent = "D+" + days + " · " + (start - days) + "일 남음";
+      } else if (days <= peak) {
         st.className = "deg-state ready";
         st.textContent = "D+" + days + " · 마시기 좋음";
+      } else {
+        st.className = "deg-state ready";
+        st.textContent = "D+" + days + " · 피크 지남";
       }
       top.append(nm, st);
       item.appendChild(top);
+
+      const rg = document.createElement("div");
+      rg.className = "deg-range";
+      rg.textContent = "좋은 구간 D+" + start + " ~ D+" + peak;
+      item.appendChild(rg);
 
       const fields = document.createElement("div");
       fields.className = "deg-fields";
@@ -3567,11 +3579,17 @@
       item.appendChild(fields);
 
       if (days !== null && days >= 0) {
+        const span = peak;
         const bar = document.createElement("div");
         bar.className = "deg-bar";
         const fill = document.createElement("i");
-        fill.style.width = Math.max(2, Math.min(100, Math.round(days / need * 100))) + "%";
+        fill.style.width = Math.max(2, Math.min(100, Math.round(days / span * 100))) + "%";
         bar.appendChild(fill);
+        [start, peak].forEach(d => {
+          const tick = document.createElement("b");
+          tick.style.left = Math.max(0, Math.min(100, Math.round(d / span * 100))) + "%";
+          bar.appendChild(tick);
+        });
         item.appendChild(bar);
       }
       host.appendChild(item);
