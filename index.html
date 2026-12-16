@@ -2731,7 +2731,7 @@
             <span class="hint" id="dripPickHint">하리오 스위치</span>
           </div>
           <div class="grinder-chips" id="dripperChips"></div>
-          <p class="grinder-note">여러 개를 같이 골라도 됩니다. 고른 드리퍼 레시피만 아래에 나옵니다.</p>
+          <p class="grinder-note">사용할 드리퍼를 하나 고르면 아래에 그 레시피가 나옵니다.</p>
         </div>
 
         <div class="grinder-box">
@@ -3170,9 +3170,9 @@
   let dripperSel = (function () {
     let raw = "";
     try { raw = localStorage.getItem("brew:dripper") || "switch"; } catch (e) { raw = "switch"; }
-    if (raw === "all") return DRIP_ORDER.slice();
+    if (raw === "all") return ["switch"];
     const arr = raw.split(",").map(x => x.trim()).filter(k => DRIP_ORDER.indexOf(k) >= 0);
-    return arr.length ? DRIP_ORDER.filter(k => arr.indexOf(k) >= 0) : ["switch"];
+    return arr.length ? [arr[0]] : ["switch"];
   })();
   function saveDripper() {
     try { localStorage.setItem("brew:dripper", dripperSel.join(",")); } catch (e) {}
@@ -4176,11 +4176,18 @@
     });
   });
   const dripChips = document.querySelectorAll("#dripperBar .drip-chip");
-  dripChips.forEach(c => {
-    c.classList.add("readonly");
-    c.setAttribute("aria-disabled", "true");
-    c.tabIndex = -1;
-  });
+  const dripBarEl = document.getElementById("dripperBar");
+  if (dripBarEl) {
+    dripBarEl.addEventListener("click", ev => {
+      const btn = ev.target.closest(".drip-chip");
+      if (!btn) return;
+      const id = btn.dataset.drip;
+      if (DRIP_ORDER.indexOf(id) < 0) return;
+      dripperSel = [id];
+      saveDripper();
+      renderBrewPanels();
+    });
+  }
 
   const BREW_RECIPES = {
     hot: [
@@ -4632,12 +4639,7 @@
   })();
   function toggleDripper(id) {
     if (DRIP_ORDER.indexOf(id) < 0) return;
-    if (dripperSel.indexOf(id) >= 0) {
-      if (dripperSel.length === 1) return;
-      dripperSel = dripperSel.filter(k => k !== id);
-    } else {
-      dripperSel = DRIP_ORDER.filter(k => k === id || dripperSel.indexOf(k) >= 0);
-    }
+    dripperSel = [id];
     saveDripper();
     renderBrewPanels();
   }
