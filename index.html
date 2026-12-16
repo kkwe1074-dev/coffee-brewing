@@ -3088,6 +3088,11 @@
       <button class="drip-chip" data-drip="switch" type="button">하리오 스위치</button>
       <button class="drip-chip" data-drip="tri" type="button">트리콜레이트</button>
       <button class="drip-chip" data-drip="kalita" type="button">칼리타 웨이브</button>
+      <button class="drip-chip" data-drip="origami" type="button">오리가미</button>
+      <button class="drip-chip" data-drip="chemex" type="button">케멕스</button>
+      <button class="drip-chip" data-drip="aeropress" type="button">에어로프레스</button>
+      <button class="drip-chip" data-drip="clever" type="button">클레버</button>
+      <button class="drip-chip" data-drip="kono" type="button">코노</button>
       <button class="drip-more-btn" id="dripMoreBtn" type="button" aria-expanded="false">전체 ▾</button>
     </div>
     <div class="drip-all-panel hide" id="dripAllPanel" role="group" aria-label="전체 드리퍼 목록"></div>
@@ -3185,7 +3190,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.0</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.1</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -3330,6 +3335,11 @@
             <option value="v60">하리오 V60</option>
             <option value="tri">트리콜레이트</option>
             <option value="kalita">칼리타 웨이브</option>
+            <option value="origami">오리가미</option>
+            <option value="chemex">케멕스</option>
+            <option value="aeropress">에어로프레스</option>
+            <option value="clever">클레버</option>
+            <option value="kono">코노</option>
           </select>
         </div>
         <div class="bf-field">
@@ -3559,7 +3569,7 @@
   const TEA_TIP = "90~92°C · 표준보다 분쇄 2클릭 안팎 굵게 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
   const TEA_NOTE_SWAPS = [["가볍게 스월링", "스월링 없이 얌전히"], ["스월링 후 대기", "살짝만 흔들고 대기"], ["서버 스월", "서버 살짝 흔들기"]];
 
-  const GRIND_ORDER = ["v60", "switch", "tri", "kalita"];
+  const GRIND_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
   const GRIND = {
     v60: {
       name: "하리오 V60",
@@ -3591,8 +3601,8 @@
   let dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(storedNum("brew:grams", 15) * 2) / 2));
   let currentRatio = RATIOS.indexOf(storedNum("brew:ratio", 15)) >= 0 ? storedNum("brew:ratio", 15) : 15;
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
-  const DRIP_ORDER = ["v60", "switch", "tri", "kalita"];
-  const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+  const DRIP_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
+  const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
   let dripperSel = (function () {
     let raw = "";
     try { raw = localStorage.getItem("brew:dripper") || "switch"; } catch (e) { raw = "switch"; }
@@ -3606,7 +3616,7 @@
   function dripperAll() { return dripperSel.length === DRIP_ORDER.length; }
   function dripperPrimary() { return dripperSel[0] || "switch"; }
   function dripperLabel() {
-    if (dripperAll()) return "4종";
+    if (dripperAll()) return DRIP_ORDER.length + "종";
     return dripperSel.map(k => DRIP_LABELS[k]).join(" · ");
   }
   let currentRoast = localStorage.getItem("brew:roast") || "light";
@@ -3634,7 +3644,7 @@
   /* ── 내 레시피: 직접 만든 레시피를 저장하고 그대로 추출에 씁니다 ── */
   const MYREC_KEY = "brew:myrecipes";
   const MYREC_ACTIVE = "brew:activeMyrecipe";
-  const DRIP_LABEL = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+  const DRIP_LABEL = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
   DRIP_LABEL.tri = "트리콜레이트";
   function loadMyRecipes() {
     try {
@@ -4030,7 +4040,7 @@
     const t = brewTotals();
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     const rec = lastRec || {};
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
     let temp = "", grind = "";
     const card = bsRecipeSlot ? bsRecipeSlot.querySelector(".rcp") : null;
     if (card) {
@@ -4844,6 +4854,61 @@
           { t: "~2:50", done: true, note: "서버 흔들어 얼음 급랭" }
         ],
         tip: "플랫 베드는 아이스도 맑게 떨어져 산미가 또렷하게 남는다. 굵게 갈아 짧게 끝내 주세요."
+      },
+      {
+        id: "orii", dripper: "origami", name: "오리가미 아이스", badge: "선명한 산미",
+        temp: "93~95°C", time: "약 2분",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 35초" },
+          { t: "0:35", pct: 45, note: "1차 · 빠르고 굵게" },
+          { t: "1:10", pct: 35, note: "2차 · 중심 위주 마무리" },
+          { t: "~2:00", done: true, note: "서버 스월로 급랭" }
+        ],
+        tip: "시원하게 빠지는 구조라 아이스 추출에서 화사한 과일 산미가 아주 선명하게 살아납니다."
+      },
+      {
+        id: "chxi", dripper: "chemex", name: "케멕스 아이스", badge: "투명한 클린컵",
+        temp: "93~95°C", time: "약 3분",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초" },
+          { t: "0:40", pct: 45, note: "1차 · 중심 서클 푸어" },
+          { t: "1:35", pct: 35, note: "2차 · 가늘게 마무리" },
+          { t: "~3:00", done: true, note: "얼음 녹여 급랭" }
+        ],
+        tip: "전용 필터 덕분에 얼음이 녹아도 텁텁함 없이 투명한 아이스 커피가 됩니다."
+      },
+      {
+        id: "aeri", dripper: "aeropress", name: "에어로프레스 아이스", badge: "진한 밸런스",
+        temp: "91~93°C", time: "약 1분 50초",
+        steps: [
+          { t: "0:00", pct: 100, note: "전량 붓고 5번 젓기" },
+          { t: "0:20", note: "1분 침출" },
+          { t: "1:20", label: "프레스", note: "얼음 위 서버로 30초 천천히 누르기" },
+          { t: "~1:50", done: true, note: "스월링 후 완료" }
+        ],
+        tip: "가압 추출이라 얼음 위에 바로 내려도 묽어지지 않고 단단한 바디감이 유지됩니다."
+      },
+      {
+        id: "clvi", dripper: "clever", name: "클레버 아이스", badge: "깔끔·균일",
+        temp: "93~95°C", time: "약 2분 40초",
+        steps: [
+          { t: "0:00", pct: 100, valve: "closed", note: "전량 붓기 · 3번 저어 주기" },
+          { t: "0:20", valve: "closed", note: "1분 30초 침출" },
+          { t: "1:50", label: "서버 올리기", valve: "open", note: "얼음 서버 위에 올려 50초 추출" },
+          { t: "~2:40", done: true, note: "서버 흔들어 급랭" }
+        ],
+        tip: "얼음을 서버에 미리 담아 두고, 침출 후 올려놓기만 하면 균일한 아이스 커피가 완성됩니다."
+      },
+      {
+        id: "koni", dripper: "kono", name: "코노 아이스", badge: "단맛·바디감",
+        temp: "90~92°C", time: "약 2분 25초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초" },
+          { t: "0:40", pct: 45, note: "1차 · 중심 위주 천천히" },
+          { t: "1:30", pct: 35, note: "2차 · 수위 유지" },
+          { t: "~2:25", done: true, note: "얼음 급랭" }
+        ],
+        tip: "아이스에서도 코노 특유의 진득한 단맛이 남도록 90~92°C로 조금 낮춰 내리는 걸 추천해요."
       }
     ]
   };
@@ -4936,6 +5001,56 @@
           { t: "~2:20", done: true, note: "얼음에 바로 부어 급랭" }
         ],
         tip: "게샤 아이스는 짧게 끝내는 게 좋습니다. 굵게 갈아 2분 20초 안에 마무리하세요."
+      },
+      {
+        id: "gorii", dripper: "origami", name: "게샤 오리가미 아이스", badge: "화사·급랭",
+        temp: "92~93°C", time: "약 1분 55초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 35초" },
+          { t: "0:35", pct: 80, note: "한 번에 천천히" },
+          { t: "~1:55", done: true, note: "얼음 급랭" }
+        ],
+        tip: "빠르게 끝내면 아이스에서도 게샤 향이 선명합니다."
+      },
+      {
+        id: "gchxi", dripper: "chemex", name: "게샤 케멕스 아이스", badge: "맑은 여운",
+        temp: "92~93°C", time: "약 2분 50초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초" },
+          { t: "0:40", pct: 80, note: "중앙 유지" },
+          { t: "~2:50", done: true, note: "얼음 급랭" }
+        ],
+        tip: "투명한 질감의 아이스 게샤를 원할 때 최고입니다."
+      },
+      {
+        id: "gaeri", dripper: "aeropress", name: "게샤 에어로프레스 아이스", badge: "저교반",
+        temp: "91°C", time: "약 1분 50초",
+        steps: [
+          { t: "0:00", pct: 100, note: "전량 붓고 젓지 않기" },
+          { t: "1:20", label: "프레스", note: "30초 천천히 누르기" },
+          { t: "~1:50", done: true, note: "완료" }
+        ],
+        tip: "얼음 위에 천천히 눌러 내리면 향이 날아가지 않습니다."
+      },
+      {
+        id: "gclvi", dripper: "clever", name: "게샤 클레버 아이스", badge: "향 보존",
+        temp: "92°C", time: "약 2분 30초",
+        steps: [
+          { t: "0:00", pct: 100, valve: "closed", note: "전량 붓고 대기" },
+          { t: "1:35", label: "서버 올리기", valve: "open", note: "얼음 서버로 드로다운" },
+          { t: "~2:30", done: true, note: "완료" }
+        ],
+        tip: "짧은 침출로 게샤 향만 쏙 빼세요."
+      },
+      {
+        id: "gkoni", dripper: "kono", name: "게샤 코노 아이스", badge: "단맛·향",
+        temp: "91~92°C", time: "약 2분 20초",
+        steps: [
+          { t: "0:00", pct: 20, note: "뜸 · 40초" },
+          { t: "0:40", pct: 80, note: "가늘게 한 번에" },
+          { t: "~2:20", done: true, note: "얼음 급랭" }
+        ],
+        tip: "교반을 줄여 깔끔하게 마무리하세요."
       }
     ]
   };
@@ -4943,6 +5058,16 @@
     return (currentRoast === "gesha" && GESHA_RECIPES[mode]) ? GESHA_RECIPES[mode] : BREW_RECIPES[mode];
   }
 
+  const DRIP_SHIFT = {
+    switch: { c40: 1, ode: 0.3 },
+    tri: { c40: 1, ode: 0.3 },
+    kalita: { c40: 1, ode: 0.4 },
+    origami: { c40: -1, ode: -0.2 },
+    chemex: { c40: 3, ode: 0.7 },
+    aeropress: { c40: -3, ode: -0.8 },
+    clever: { c40: 1, ode: 0.3 },
+    kono: { c40: 1, ode: 0.2 }
+  };
   function shiftGrind(v, delta, dec) {
     if (v === undefined || v === null || v === "") return v;
     return String(v).replace(/(\d+(?:\.\d+)?)/g, (m) => {
@@ -4975,7 +5100,7 @@
     }
 
     const h = document.createElement("h3");
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
     h.textContent = rec.title || ((DRIP_NAMES[rec.dripper] || rec.name) + " 맞춤 레시피");
 
     const sub = document.createElement("div");
@@ -5017,9 +5142,9 @@
     let c40Val = isTeaLike() ? g.c40.pick : ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (rb.c40 || rpGrind.c40));
     let odeVal = isTeaLike() ? g.ode.pick : ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (rb.ode || rpGrind.ode));
     // 칼리타는 평탄 베드라 물 빠짐이 느려 한 단계 굵게 잡는다 (티라이크는 이미 반영됨)
-    if (rec.dripper === "kalita" && !isTeaLike()) {
-      c40Val = shiftGrind(c40Val, 1, 0);
-      odeVal = shiftGrind(odeVal, 0.4, 1);
+    if (DRIP_SHIFT[rec.dripper] && !isTeaLike()) {
+      c40Val = shiftGrind(c40Val, DRIP_SHIFT[rec.dripper].c40, 0);
+      odeVal = shiftGrind(odeVal, DRIP_SHIFT[rec.dripper].ode, 1);
     }
 
     const chips = document.createElement("div");
@@ -5492,7 +5617,7 @@
     const qgEl = document.getElementById("consoleQuickGrind");
     if (qgEl) {
       const activeD = dripperPrimary();
-      const dName = ({ switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" })[activeD] || "하리오 스위치";
+      const dName = ({ switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" })[activeD] || "하리오 스위치";
       const sb = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
       const pr = sb ? inferBeanProfile(sb) : null;
       const rb2 = roastBase(currentRoast, brewMode);
@@ -5502,7 +5627,7 @@
       const rpG = rpM[activeD] || rpM.v60;
       let c40v = isTeaLike() ? gg.c40.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].c40 : (rb2.c40 || rpG.c40));
       let odev = isTeaLike() ? gg.ode.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].ode : (rb2.ode || rpG.ode));
-      if (activeD === "kalita" && !isTeaLike()) { c40v = shiftGrind(c40v, 1, 0); odev = shiftGrind(odev, 0.4, 1); }
+      if (DRIP_SHIFT[activeD] && !isTeaLike()) { c40v = shiftGrind(c40v, DRIP_SHIFT[activeD].c40, 0); odev = shiftGrind(odev, DRIP_SHIFT[activeD].ode, 1); }
       const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + c40v + "클릭" : "오드2 " + odev).join(" · ");
       qgEl.innerHTML = "<span>" + dName + " · " + tVal + "</span><b>" + pGr + "</b>";
     }
@@ -5531,7 +5656,7 @@
     const head = document.createElement("div");
     head.className = "group-title";
     const gh = document.createElement("h3");
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     if (champList.length) {
       gh.textContent = "🏆 " + champActive.year + " " + champActive.name + " · 챔피언 레시피";
@@ -5889,7 +6014,7 @@
   function renderBrewSession() {
     if (!brewSession) return;
     const t = brewTotals();
-    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" };
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
     const activeDrip = dripperPrimary();
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     bsTitle.textContent = curBean
