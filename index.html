@@ -2815,7 +2815,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.2</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -3780,6 +3780,29 @@
         item.appendChild(m);
       }
 
+      const memoBox = document.createElement("div");
+      memoBox.style.cssText = "display:flex;gap:6px;margin-top:8px;";
+      const memoInp = document.createElement("input");
+      memoInp.type = "text";
+      memoInp.value = L.memo || "";
+      memoInp.placeholder = "나중에 메모 남기기 (맛, 바꿀 점)";
+      memoInp.style.cssText = "flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12px;";
+      const memoSave = document.createElement("button");
+      memoSave.type = "button";
+      memoSave.className = "tm-btn";
+      memoSave.style.cssText = "padding:6px 10px;font-size:11.5px;";
+      memoSave.textContent = "메모 저장";
+      memoSave.addEventListener("click", () => {
+        const cur = loadLog(L.id);
+        if (!cur) return;
+        cur.memo = memoInp.value.trim();
+        saveLog(cur);
+        renderLog();
+      });
+      memoBox.appendChild(memoInp);
+      memoBox.appendChild(memoSave);
+      item.appendChild(memoBox);
+
       const del = document.createElement("button");
       del.type = "button";
       del.className = "bean-del-btn log-del" + (armedLogDelId === L.id ? " arm" : "");
@@ -3801,16 +3824,23 @@
   const bsLogSummary = document.getElementById("bsLogSummary");
   if (bsDoneBtn) {
     bsDoneBtn.addEventListener("click", () => {
-      pendingLog = brewLogSnapshot();
-      if (bsLogSummary) {
-        bsLogSummary.textContent = [pendingLog.dripper, pendingLog.temp, "1:" + pendingLog.ratio,
-          "실제 " + fmtClock(pendingLog.elapsed)].filter(Boolean).join(" · ");
+      const snap = brewLogSnapshot();
+      snap.id = "log-" + Date.now();
+      snap.at = new Date().toISOString();
+      snap.memo = "";
+      snap.taste = [];
+      snap.fix = [];
+      saveLog(snap);
+      pendingLog = null;
+      if (bsLog) bsLog.classList.add("hide");
+      renderLog();
+      if (brewSession) brewSession.classList.remove("open");
+      resetTimerAll();
+      if (timerSub) {
+        const prev = timerSub.textContent;
+        timerSub.textContent = "✓ 추출 일지에 기록했어요 (평가는 일지 탭에서)";
+        setTimeout(() => { if (timerSub.textContent.indexOf("기록했어요") >= 0) timerSub.textContent = prev; }, 3200);
       }
-      if (bsLogMemo) bsLogMemo.value = "";
-      pendingTaste = [];
-      renderSaveTaste();
-      if (bsLog) bsLog.classList.remove("hide");
-      if (bsLogMemo) bsLogMemo.focus();
     });
   }
   const bsLogCancelBtn = document.getElementById("bsLogCancel");
