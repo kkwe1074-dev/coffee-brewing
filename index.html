@@ -2828,6 +2828,12 @@
 <body>
   <div class="auth-gate on" id="authGate">
     <div class="auth-card">
+      <div id="brewKakaoWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:12px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
+        <div style="font-weight:800;color:#fbbf24;margin-bottom:4px">⚠️ 카카오톡 안에서 열렸어요!</div>
+        카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있어요.<br>
+        <b>아이폰:</b> 오른쪽 아래 <b>⋯</b> → <b>Safari로 열기</b><br>
+        <b>안드로이드:</b> 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>
+      </div>
       <div class="auth-brand">BREWING GUIDE</div>
       <p class="auth-sub">허용된 계정으로만 열 수 있어요.<br>구글 계정이나 이메일로 로그인해 주세요.</p>
       <button class="auth-btn subtle" id="authSignIn" type="button">Google 계정으로 시작하기</button>
@@ -2847,6 +2853,12 @@
   <script>
     /* 한 번 허용 확인을 받은 기기는 재실행 시 로그인 화면이 다시 뜨지 않게 바로 엽니다. */
     (function(){
+      try {
+        if (/KAKAOTALK/i.test(navigator.userAgent || "")) {
+          var kw = document.getElementById("brewKakaoWarn");
+          if (kw) kw.style.display = "block";
+        }
+      } catch (e) {}
       var saved = "";
       try { saved = String(localStorage.getItem("brew:allow") || "").toLowerCase(); } catch (e) {}
       if (saved) {
@@ -2869,6 +2881,32 @@
       appId: "1:637618100784:web:3df86a6b211de48ffb6bf5"
     };
 
+    window.brewConfirmModal = function(opts){
+      const old = document.getElementById("brewConfirmModal");
+      if (old) old.remove();
+      const ov = document.createElement("div");
+      ov.id = "brewConfirmModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)";
+      const box = document.createElement("div");
+      box.style.cssText = "width:100%;max-width:350px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)";
+      box.innerHTML = ''
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+        +   '<div style="font-size:15px;font-weight:800;color:' + (opts.color || 'var(--ink)') + '">' + opts.title + '</div>'
+        +   '<button type="button" id="bcClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
+        + '</div>'
+        + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);padding:11px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:14px">' + opts.bodyHtml + '</div>'
+        + '<div style="display:flex;gap:8px">'
+        +   '<button type="button" id="bcNo" class="tm-btn" style="flex:1;padding:10px">취소</button>'
+        +   '<button type="button" id="bcOk" class="tm-btn pri" style="flex:1;padding:10px">' + (opts.okLabel || '확인') + '</button>'
+        + '</div>';
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      const close = () => ov.remove();
+      ov.addEventListener("click", e => { if (e.target === ov) close(); });
+      box.querySelector("#bcClose").addEventListener("click", close);
+      box.querySelector("#bcNo").addEventListener("click", close);
+      box.querySelector("#bcOk").addEventListener("click", () => { close(); if (opts.onOk) opts.onOk(); });
+    };
     const fbApp = initializeApp(firebaseConfig);
     const auth = getAuth(fbApp);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -3024,16 +3062,25 @@
           lk.type = "button";
           lk.textContent = paused ? "해제" : "잠금";
           lk.style.cssText = paused ? "color:#4ade80;border-color:rgba(74,222,128,.45)" : "color:#fca5a5;border-color:rgba(248,113,113,.4)";
-          lk.addEventListener("click", async () => {
-            lk.disabled = true;
-            try {
-              await setDoc(doc(db, "allowed", email), { paused: !paused, updatedAt: new Date().toISOString() }, { merge: true });
-              admSay(paused ? email + " 일시잠금을 해제했어요." : email + " 일시잠금 처리했어요.");
-              renderAllow();
-            } catch (err) {
-              lk.disabled = false;
-              admSay("처리 실패 (" + ((err && err.code) || "") + ")");
-            }
+          lk.addEventListener("click", () => {
+            const who = (nm ? nm + " (" + email + ")" : email);
+            window.brewConfirmModal({
+              title: paused ? "🔓 일시잠금 해제" : "🔒 계정 일시잠금",
+              color: paused ? "#4ade80" : "#fca5a5",
+              bodyHtml: "<b>" + who + "</b> 님의 계정을 " + (paused ? "다시 사용 가능하게 해제할까요?" : "일시잠금 처리할까요?"),
+              okLabel: paused ? "해제하기" : "잠그기",
+              onOk: async () => {
+                lk.disabled = true;
+                try {
+                  await setDoc(doc(db, "allowed", email), { paused: !paused, updatedAt: new Date().toISOString() }, { merge: true });
+                  admSay(paused ? email + " 일시잠금을 해제했어요." : email + " 일시잠금 처리했어요.");
+                  renderAllow();
+                } catch (err) {
+                  lk.disabled = false;
+                  admSay("처리 실패 (" + ((err && err.code) || "") + ")");
+                }
+              }
+            });
           });
           const ed = document.createElement("button");
           ed.type = "button";
@@ -3073,11 +3120,18 @@
           const del = document.createElement("button");
           del.type = "button";
           del.textContent = "삭제";
-          let armed = false;
-          del.addEventListener("click", async () => {
-            if (!armed) { armed = true; del.textContent = "한 번 더"; return; }
-            try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했어요."); }
-            catch (e) { admSay("삭제 실패 (" + ((e && e.code) || "") + ")"); }
+          del.addEventListener("click", () => {
+            const who = (nm ? nm + " (" + email + ")" : email);
+            window.brewConfirmModal({
+              title: "🗑️ 허용 명단 삭제",
+              color: "#fca5a5",
+              bodyHtml: "<b>" + who + "</b> 님을 허용 명단에서 완전히 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제 후에는 앱 접속이 차단됩니다.</span>",
+              okLabel: "삭제하기",
+              onOk: async () => {
+                try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했어요."); }
+                catch (e) { admSay("삭제 실패 (" + ((e && e.code) || "") + ")"); }
+              }
+            });
           });
           btns.appendChild(lk);
           btns.appendChild(ed);
@@ -3739,7 +3793,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.5</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.6</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -4081,6 +4135,7 @@
           <b>추출 기록</b>
           <span id="bsLogSummary">-</span>
         </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45">💡 맛 진단(시다·쓰다·밍밍)을 선택하면 다음 추출을 위한 교정 팁이 일지에 자동 기록돼요.</div>
         <div class="taste-row" id="bsLogTaste" role="group" aria-label="맛 진단"></div>
         <textarea id="bsLogMemo" rows="2" placeholder="간단 메모 (맛, 다음에 바꿀 점)"></textarea>
         <div class="bs-log-actions">
@@ -4838,13 +4893,19 @@
 
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "bean-del-btn log-del" + (armedLogDelId === L.id ? " arm" : "");
-      del.textContent = armedLogDelId === L.id ? "한 번 더 누르면 삭제" : "삭제";
+      del.className = "bean-del-btn log-del";
+      del.textContent = "삭제";
       del.addEventListener("click", () => {
-        if (armedLogDelId !== L.id) { armedLogDelId = L.id; renderLog(); return; }
-        armedLogDelId = null;
-        deleteLog(L.id);
-        renderLog();
+        window.brewConfirmModal({
+          title: "🗑️ 추출 기록 삭제",
+          color: "#fca5a5",
+          bodyHtml: "<b>" + (L.beanName || "추출 기록") + "</b> 기록을 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
+          okLabel: "삭제하기",
+          onOk: () => {
+            deleteLog(L.id);
+            renderLog();
+          }
+        });
       });
       item.appendChild(del);
       host.appendChild(item);
@@ -7134,23 +7195,25 @@
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "bean-del-btn" + (armedDelId === b.id ? " arm" : "");
-    delBtn.textContent = armedDelId === b.id ? "한 번 더 누르면 삭제" : "삭제";
+    delBtn.className = "bean-del-btn";
+    delBtn.textContent = "삭제";
     delBtn.addEventListener("click", () => {
-      if (armedDelId !== b.id) {
-        armedDelId = b.id;
-        renderBeans();
-        return;
-      }
-      armedDelId = null;
-      saveBeanPatch(b.id, b, { deleted: true });
-      if (selectedBeanId === b.id) {
-        selectedBeanId = "";
-        localStorage.removeItem("brew:bean_id");
-      }
-      renderBeans();
-      renderBeanPickBar();
-      renderActiveBean();
+      window.brewConfirmModal({
+        title: "🗑️ 원두 삭제",
+        color: "#fca5a5",
+        bodyHtml: "<b>" + (b.name || "선택한 원두") + "</b> 원두를 목록에서 삭제할까요?",
+        okLabel: "삭제하기",
+        onOk: () => {
+          saveBeanPatch(b.id, b, { deleted: true });
+          if (selectedBeanId === b.id) {
+            selectedBeanId = "";
+            localStorage.removeItem("brew:bean_id");
+          }
+          renderBeans();
+          renderBeanPickBar();
+          renderActiveBean();
+        }
+      });
     });
 
     foot.append(footL, delBtn);
@@ -7591,7 +7654,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.5.5";
+    const CUR = "1.5.6";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
