@@ -2636,6 +2636,7 @@
     color: var(--ink); font-size: 14px; font-family: inherit;
   }
   .auth-btn.ghost { background: transparent; color: var(--accent); }
+  .auth-btn.subtle { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
   .acct-row {
     display: flex;
     align-items: center;
@@ -2829,7 +2830,7 @@
     <div class="auth-card">
       <div class="auth-brand">BREWING GUIDE</div>
       <p class="auth-sub">허용된 계정으로만 열 수 있어요.<br>구글 계정이나 이메일로 로그인해 주세요.</p>
-      <button class="auth-btn" id="authSignIn" type="button">Google 계정으로 시작하기</button>
+      <button class="auth-btn subtle" id="authSignIn" type="button">Google 계정으로 시작하기</button>
       <div class="auth-or">또는</div>
       <div class="auth-mail">
         <input id="authEmailInput" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
@@ -3169,7 +3170,7 @@
 
     getRedirectResult(auth).catch(() => {});
 
-    signInBtn && signInBtn.addEventListener("click", async () => {
+    async function doBrewGoogleLogin(){
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       setMsg("로그인 창을 여는 중…");
@@ -3183,6 +3184,11 @@
         if (code === "auth/popup-closed-by-user") { setMsg(""); return; }
         setMsg("로그인에 실패했어요 (" + code + ")");
       }
+    }
+    signInBtn && signInBtn.addEventListener("click", () => {
+      showBrewPopup("이메일 사전 등록 확인", "관리자에게 Google 이메일 주소를 미리 등록하셨나요?", doBrewGoogleLogin, "네, 등록했어요", "아직이요", () => {
+        setMsg("관리자에게 이메일 등록 후 이용해 주세요.");
+      });
     });
 
     acctOut && acctOut.addEventListener("click", async () => {
@@ -3227,7 +3233,7 @@
       }
     });
 
-    function showBrewPopup(title, body, onConfirm){
+    function showBrewPopup(title, body, onConfirm, confirmLabel, cancelLabel, onCancel){
       try {
         let dm = document.getElementById("brewDenyModal");
         if (!dm) {
@@ -3243,8 +3249,9 @@
         document.getElementById("brewDenyTxt").textContent = body || "";
         if (onConfirm) {
           cb.style.display = "block";
-          ob.textContent = "보내기";
-          cb.onclick = () => { dm.style.display = "none"; };
+          cb.textContent = cancelLabel || "취소";
+          ob.textContent = confirmLabel || "보내기";
+          cb.onclick = () => { dm.style.display = "none"; if (onCancel) onCancel(); };
           ob.onclick = () => { dm.style.display = "none"; onConfirm(); };
         } else {
           cb.style.display = "none";
@@ -3484,7 +3491,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.5</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.6</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7336,7 +7343,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.4.5";
+    const CUR = "1.4.6";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
