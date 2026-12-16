@@ -1799,6 +1799,15 @@
     font-size: 15.5px;
   }
   .bs-cue.hide { display: none; }
+  .bs-cue-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .bs-cue.soon .bs-cue-sub { color: var(--accent); opacity: 0.88; }
   #bsRecipeSlot .rcp-head,
   #bsRecipeSlot .rcp-meta,
   #bsRecipeSlot .rcp-tip,
@@ -2845,7 +2854,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.6</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.7</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -5324,18 +5333,30 @@
         if (/교반|스틱|저어|젓/.test(dTxt)) acts.push("교반");
         if (/뜸|블루밍/.test(dTxt)) acts.push("뜸 들이기");
         const actLabel = acts.length ? "[" + acts.join(" · ") + "] " : "";
+        const noteTxt = dEl ? dEl.textContent.trim() : "";
         return {
           sec: Number(el.dataset.sec || 0),
           tTxt,
+          noteTxt,
           targetTxt: actLabel + (cumTxt ? (cumTxt + " 까지" + (pourTxt ? " " + pourTxt : "")) : (pourTxt || "완료"))
         };
+      };
+
+      const setCue = (mainTxt, subTxt) => {
+        bsCue.textContent = mainTxt;
+        if (subTxt) {
+          const sub = document.createElement("span");
+          sub.className = "bs-cue-sub";
+          sub.textContent = subTxt;
+          bsCue.appendChild(sub);
+        }
       };
 
       if (tmPrepLeft > 0) {
         const first = getStepInfo(steps[0]);
         bsCue.classList.remove("hide");
         bsCue.classList.add("soon");
-        bsCue.textContent = "⏱ " + tmPrepLeft + "초 뒤 시작 → " + first.targetTxt;
+        setCue("⏱ " + tmPrepLeft + "초 뒤 시작 → " + first.targetTxt, first.noteTxt);
         return;
       }
 
@@ -5350,7 +5371,7 @@
         if (diff > 0 && diff <= 10) {
           bsCue.classList.remove("hide");
           bsCue.classList.add("soon");
-          bsCue.textContent = "⏱ " + diff + "초 뒤 (" + nextInfo.tTxt + ") → " + nextInfo.targetTxt;
+          setCue("⏱ " + diff + "초 뒤 (" + nextInfo.tTxt + ") → " + nextInfo.targetTxt, nextInfo.noteTxt);
           return;
         }
       }
@@ -5358,9 +5379,9 @@
         const curInfo = getStepInfo(steps[curIdx]);
         bsCue.classList.remove("hide", "soon");
         if (nextStep) {
-          bsCue.textContent = "💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt;
+          setCue("💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt, curInfo.noteTxt);
         } else {
-          bsCue.textContent = "✨ 마무리 · " + curInfo.targetTxt;
+          setCue("✨ 마무리 · " + curInfo.targetTxt, curInfo.noteTxt);
         }
       } else {
         bsCue.classList.add("hide");
