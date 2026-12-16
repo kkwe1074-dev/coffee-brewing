@@ -2837,7 +2837,8 @@
         <input id="authPassInput" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password" style="margin-top:8px">
         <p style="margin:6px 0 10px;font-size:11px;line-height:1.4;color:#d99a2b;font-weight:700;text-align:center">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
         <button class="auth-btn ghost" id="authEmailSend" type="button">이메일로 시작 / 로그인</button>
-        <button type="button" id="authPassReset" style="width:100%;margin-top:2px;padding:10px 16px;background:transparent;border:0;color:#8e867b;font-size:12px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
+        <button type="button" id="authPassReset" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#8e867b;font-size:12px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
+        <button type="button" id="authReqOpen" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#f4f4f6;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;touch-action:manipulation">명단 등록 요청하기</button>
       </div>
       <p class="auth-msg" id="authMsg"></p>
       <p style="margin:12px 0 0;font-size:11.5px;line-height:1.5;color:#8e867b;text-align:center">입력하신 이메일은 허용 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
@@ -2891,13 +2892,76 @@
       if (box) {
         const admin = ADMIN_EMAILS.indexOf(email) >= 0;
         box.classList.toggle("hide", !admin);
-        if (admin) renderAllow();
+        if (admin) { renderAllow(); renderBrewRequests(); }
       }
     };
 
     function admSay(t) {
       const m = document.getElementById("admMsg");
       if (m) m.textContent = t || "";
+    }
+
+    async function renderBrewRequests() {
+      const rlist = document.getElementById("admReqList");
+      if (!rlist) return;
+      rlist.innerHTML = "<p class='rbase-note'>요청 불러오는 중…</p>";
+      try {
+        const snap = await getDocs(collection(db, "brewing_requests"));
+        const rows = [];
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          if ((data.status || "pending") !== "pending") return;
+          rows.push({ id: d.id, name: data.name || "", email: data.email || "", createdAt: data.createdAt || 0 });
+        });
+        rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!rows.length) { rlist.innerHTML = "<p class='rbase-note'>대기 중인 요청이 없어요.</p>"; return; }
+        rlist.innerHTML = "";
+        rows.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "acct-row";
+          const left = document.createElement("span");
+          left.className = "acct-email";
+          left.textContent = item.name ? item.name + " · " + item.email : item.email;
+          const btns = document.createElement("span");
+          btns.style.cssText = "display:flex;gap:6px;flex-shrink:0";
+          const okb = document.createElement("button");
+          okb.type = "button"; okb.textContent = "승인";
+          okb.style.cssText = "background:#d99a2b;color:#111;border-color:#d99a2b;font-weight:800";
+          const nob = document.createElement("button");
+          nob.type = "button"; nob.textContent = "거절";
+          okb.addEventListener("click", async () => {
+            okb.disabled = true; nob.disabled = true; okb.textContent = "처리 중";
+            try {
+              await setDoc(doc(db, "allowed", item.email), { name: item.name || "", addedAt: Date.now() });
+              await updateDoc(doc(db, "brewing_requests", item.id), { status: "approved", handledAt: Date.now() });
+              admSay((item.name || item.email) + " 승인 완료!");
+              renderBrewRequests();
+              renderAllow();
+            } catch (e) {
+              admSay("승인 실패 (" + ((e && e.code) || "") + ")");
+              okb.disabled = false; nob.disabled = false; okb.textContent = "승인";
+            }
+          });
+          nob.addEventListener("click", async () => {
+            okb.disabled = true; nob.disabled = true; okb.textContent = "처리 중";
+            try {
+              await updateDoc(doc(db, "brewing_requests", item.id), { status: "rejected", handledAt: Date.now() });
+              admSay("요청을 거절했어요.");
+              renderBrewRequests();
+            } catch (e) {
+              admSay("처리 실패 (" + ((e && e.code) || "") + ")");
+              okb.disabled = false; nob.disabled = false; okb.textContent = "거절";
+            }
+          });
+          btns.appendChild(okb);
+          btns.appendChild(nob);
+          row.appendChild(left);
+          row.appendChild(btns);
+          rlist.appendChild(row);
+        });
+      } catch (e) {
+        rlist.innerHTML = "<p class='rbase-note'>요청을 불러오지 못했어요 (" + ((e && e.code) || "") + ")</p>";
+      }
     }
 
     async function renderAllow() {
@@ -3185,9 +3249,48 @@
         setMsg("로그인에 실패했어요 (" + code + ")");
       }
     }
+    function openBrewReqModal(){
+      try {
+        let rm = document.getElementById("brewReqModal");
+        if (!rm) {
+          rm = document.createElement("div");
+          rm.id = "brewReqModal";
+          rm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
+          rm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">명단 등록 요청</div><p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#b8bec9;text-align:center">성함과 로그인하실 이메일을 입력해 주세요.<br>확인 후 승인되면 바로 로그인하실 수 있어요.</p><input id="brewReqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:8px"><input id="brewReqEmail" type="email" inputmode="email" placeholder="이메일 주소 (예: name@gmail.com)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" id="brewReqCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewReqSend" style="flex:1;height:44px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">요청 보내기</button></div></div>';
+          document.body.appendChild(rm);
+          document.getElementById("brewReqCancel").onclick = () => { rm.style.display = "none"; };
+          document.getElementById("brewReqSend").onclick = async () => {
+            const nm = String(document.getElementById("brewReqName").value || "").trim();
+            const em = String(document.getElementById("brewReqEmail").value || "").trim().toLowerCase();
+            if (!nm) { showBrewPopup("성함 입력 필요", "성함을 입력해 주세요."); return; }
+            if (!em || em.indexOf("@") < 0) { showBrewPopup("이메일 입력 필요", "이메일 주소를 정확히 입력해 주세요."); return; }
+            const sb = document.getElementById("brewReqSend");
+            sb.disabled = true; sb.textContent = "전송 중…";
+            try {
+              await addDoc(collection(db, "brewing_requests"), {
+                name: nm, email: em, status: "pending", createdAt: Date.now()
+              });
+              rm.style.display = "none";
+              document.getElementById("brewReqName").value = "";
+              showBrewPopup("요청 완료", em + " 계정으로 명단 등록 요청을 보냈어요. 승인 후 바로 로그인하실 수 있어요.");
+            } catch (e) {
+              showBrewPopup("전송 실패", "요청을 보내지 못했어요 (" + ((e && e.code) || "") + ")");
+            } finally {
+              sb.disabled = false; sb.textContent = "요청 보내기";
+            }
+          };
+        }
+        const curEmail = String((authEmailInput && authEmailInput.value) || "").trim();
+        if (curEmail) document.getElementById("brewReqEmail").value = curEmail;
+        rm.style.display = "flex";
+      } catch(_) {}
+    }
+    const authReqOpen = document.getElementById("authReqOpen");
+    authReqOpen && authReqOpen.addEventListener("click", openBrewReqModal);
+
     signInBtn && signInBtn.addEventListener("click", () => {
       showBrewPopup("이메일 사전 등록 확인", "관리자에게 Google 이메일 주소를 미리 등록하셨나요?", doBrewGoogleLogin, "네, 등록했어요", "아직이요", () => {
-        setMsg("관리자에게 이메일 등록 후 이용해 주세요.");
+        openBrewReqModal();
       });
     });
 
@@ -3464,6 +3567,8 @@
           </div>
         </details>
         <div class="adm-box hide" id="admBox">
+          <h3>📩 대기 중인 등록 요청</h3>
+          <div id="admReqList" style="margin-bottom:12px"></div>
           <h3>🔐 허용 명단</h3>
           <p class="rbase-note">여기 넣은 구글 계정만 이 앱을 열 수 있어요.</p>
           <div class="adm-form">
@@ -3491,7 +3596,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.6</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.7</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7343,7 +7448,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.4.6";
+    const CUR = "1.4.7";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
