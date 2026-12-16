@@ -2836,7 +2836,7 @@
         <p style="margin:8px 0 4px;font-size:11.5px;line-height:1.45;color:#d99a2b;font-weight:700;text-align:left">※ 실제 메일 비밀번호가 아닙니다! 이 앱에서 쓸 비밀번호를 새로(6자 이상) 정해 주세요.</p>
         <input id="authPassInput" type="password" placeholder="앱 전용 비밀번호 설정 (6자 이상)" autocomplete="current-password">
         <button class="auth-btn ghost" id="authEmailSend" type="button" style="margin-top:8px">이메일로 시작 / 로그인</button>
-        <button type="button" id="authPassReset" style="width:100%;margin-top:6px;background:transparent;border:0;color:#8e867b;font-size:11.5px;cursor:pointer;text-decoration:underline">비밀번호를 잊으셨나요?</button>
+        <button type="button" id="authPassReset" style="width:100%;margin-top:4px;padding:12px 16px;background:transparent;border:0;color:#b8b3aa;font-size:12.5px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
       </div>
       <p class="auth-msg" id="authMsg"></p>
       <p style="margin:12px 0 0;font-size:11.5px;line-height:1.5;color:#8e867b;text-align:center">입력하신 이메일은 허용 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
@@ -3231,14 +3231,40 @@
       }
     });
 
+    function showBrewPopup(title, body){
+      try {
+        let dm = document.getElementById("brewDenyModal");
+        if (!dm) {
+          dm = document.createElement("div");
+          dm.id = "brewDenyModal";
+          dm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
+          dm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;text-align:center;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div id="brewDenyTitle" style="font-size:16px;font-weight:800;margin-bottom:8px"></div><p id="brewDenyTxt" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cfd3dc"></p><button type="button" id="brewDenyOk" style="width:100%;height:44px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">확인</button></div>';
+          document.body.appendChild(dm);
+          document.getElementById("brewDenyOk").onclick = () => { dm.style.display = "none"; };
+        }
+        document.getElementById("brewDenyTitle").textContent = title || "안내";
+        document.getElementById("brewDenyTxt").textContent = body || "";
+        dm.style.display = "flex";
+      } catch(_) {}
+    }
     authPassReset && authPassReset.addEventListener("click", async () => {
       const email = String((authEmailInput && authEmailInput.value) || "").trim().toLowerCase();
-      if (!email || email.indexOf("@") < 0) { setMsg("먼저 위 칸에 이메일 주소를 적어 주세요."); return; }
+      if (!email || email.indexOf("@") < 0) {
+        setMsg("먼저 위 칸에 이메일 주소를 적어 주세요.");
+        showBrewPopup("이메일 입력 필요", "먼저 위 칸에 비밀번호를 재설정할 이메일 주소를 적어 주세요.");
+        try { authEmailInput && authEmailInput.focus(); } catch(_) {}
+        return;
+      }
+      setMsg("재설정 메일 보내는 중…");
       try {
         await sendPasswordResetEmail(auth, email);
-        setMsg(email + " 메일함으로 비밀번호 재설정 링크를 보냈어요.");
+        const okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈어요. (스팸함도 확인해 주세요)";
+        setMsg(okMsg);
+        showBrewPopup("재설정 메일 발송", okMsg);
       } catch (e) {
-        setMsg("재설정 메일을 보내지 못했어요 (" + ((e && e.code) || "") + ")");
+        const errMsg = "재설정 메일을 보내지 못했어요 (" + ((e && e.code) || "") + ")";
+        setMsg(errMsg);
+        showBrewPopup("발송 실패", errMsg);
       }
     });
 
@@ -3449,7 +3475,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.2</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7301,7 +7327,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.4.1";
+    const CUR = "1.4.2";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
