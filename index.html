@@ -1736,45 +1736,64 @@
   .bs-timer-card.run .bs-timer-status { color: var(--accent); }
   .bs-clock {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 52px;
+    font-size: 56px;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: 0.04em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
     line-height: 1.05;
-    margin-bottom: 14px;
+    margin: 4px 0 16px;
   }
   .bs-timer-card.prep .bs-clock { color: var(--tea); }
   .bs-timer-card.run .bs-clock { color: var(--accent); }
   .bs-timer-actions {
     display: flex;
-    gap: 8px;
+    gap: 10px;
+    width: 100%;
     justify-content: center;
   }
   .bs-cue {
-    margin: 0 0 12px;
-    padding: 9px 12px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
     border-radius: 12px;
     background: var(--surface-2);
     border: 1px solid var(--line);
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 800;
+    letter-spacing: 0.01em;
     color: var(--ink);
-    line-height: 1.4;
+    line-height: 1.5;
+    word-break: keep-all;
   }
   .bs-cue.soon {
     background: var(--accent-soft);
     border-color: var(--accent);
     color: var(--accent);
-    font-size: 14.5px;
+    font-size: 15.5px;
   }
   .bs-cue.hide { display: none; }
+  #bsRecipeSlot .rcp-head,
+  #bsRecipeSlot .rcp-meta,
+  #bsRecipeSlot .rcp-tip,
+  #bsRecipeSlot .rcp-note,
+  #bsRecipeSlot .champ-back-btn { display: none !important; }
+  #bsRecipeSlot .rcp { padding: 10px 12px; }
+  #bsRecipeSlot .steps { margin-top: 0; }
   .bs-timer-actions .tm-btn {
-    padding: 11px 20px;
-    font-size: 14px;
+    padding: 13px 16px;
+    font-size: 14.5px;
+    letter-spacing: 0.01em;
   }
-  .bs-timer-actions .tm-btn.pri {
-    min-width: 140px;
+  #bsResetBtn {
+    flex: 0 0 92px;
+  }
+  #bsToggleBtn {
+    flex: 1;
+  }
+  #bsDoneBtn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 13.5px;
   }
 
   /* 📋 참고 메뉴 + 시트 */
@@ -2796,7 +2815,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.0</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.1</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -5176,13 +5195,24 @@
         const tEl = el.querySelector(".t");
         const cumEl = el.querySelector(".cum");
         const pourEl = el.querySelector(".pour");
+        const dEl = el.querySelector(".d");
         const tTxt = tEl ? tEl.textContent : "";
         const cumTxt = cumEl ? cumEl.textContent : "";
         const pourTxt = pourEl ? pourEl.textContent : "";
+        const dTxt = dEl ? dEl.textContent : "";
+        const acts = [];
+        if (/센터\s*푸어|중앙|가운데/.test(dTxt)) acts.push("센터 푸어");
+        if (/서클\s*푸어|원형|바깥/.test(dTxt)) acts.push("서클 푸어");
+        if (/스월링|스월|가볍게\s*흔/.test(dTxt)) acts.push("스월링");
+        if (/스위치\s*열|레버\s*열|열어/.test(dTxt)) acts.push("스위치 열기");
+        if (/스위치\s*닫|레버\s*닫|닫고|닫은/.test(dTxt)) acts.push("스위치 닫기");
+        if (/교반|스틱|저어/.test(dTxt)) acts.push("스틱 교반");
+        if (/뜸|블루밍/.test(dTxt)) acts.push("뜸 들이기");
+        const actLabel = acts.length ? "[" + acts.join(" · ") + "] " : "";
         return {
           sec: Number(el.dataset.sec || 0),
           tTxt,
-          targetTxt: cumTxt ? (cumTxt + " 까지" + (pourTxt ? " " + pourTxt : "")) : (pourTxt || "완료")
+          targetTxt: actLabel + (cumTxt ? (cumTxt + " 까지" + (pourTxt ? " (" + pourTxt + ")" : "")) : (pourTxt || "완료"))
         };
       };
 
@@ -5213,9 +5243,7 @@
         const curInfo = getStepInfo(steps[curIdx]);
         bsCue.classList.remove("hide", "soon");
         if (nextStep) {
-          const nextInfo = getStepInfo(nextStep);
-          const diff = Math.max(0, nextInfo.sec - sec);
-          bsCue.textContent = "💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt + " · 다음 " + diff + "초";
+          bsCue.textContent = "💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt;
         } else {
           bsCue.textContent = "✨ 마무리 · " + curInfo.targetTxt;
         }
@@ -5270,7 +5298,16 @@
         ? myRecipeToCard(actMy)
         : (recipeSet(brewMode).find(r => r.dripper === activeDrip) || recipeSet(brewMode)[0]));
     const base = brewMode === "hot" ? t.total : t.water;
-    bsRecipeSlot.appendChild(buildRecipeCard(rec, base, t));
+    const cardEl = buildRecipeCard(rec, base, t);
+    bsRecipeSlot.appendChild(cardEl);
+    const metaTemp = rec.temp ? (rec.temp + "°C") : "";
+    const metaGrind = rec.grind ? rec.grind : "";
+    bsSub.textContent = [
+      (brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio,
+      DRIP_NAMES[activeDrip] || "하리오 스위치",
+      metaTemp,
+      metaGrind
+    ].filter(Boolean).join(" · ");
     lastRec = rec;
     applyBrewSteps();
     syncRecipeTimerHighlight(currentTimerSec());
