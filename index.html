@@ -3054,6 +3054,10 @@
     tri: {
       hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.1" } },
       ice: { c40: { pick: "20~21", range: "19~22" }, ode: { pick: "3.2~4.0", range: "3.1~4.1" } }
+    },
+    kalita: {
+      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" } },
+      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" } }
     }
   };
   const TEA_TIP = "90~92°C · 표준보다 분쇄 2클릭 안팎 굵게 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
@@ -4365,12 +4369,12 @@
     badge.textContent = rec.badge || (rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name));
     top.append(left, badge);
 
-    const g = isTeaLike() ? TEA_GRIND[rec.dripper][brewMode] : GRIND[rec.dripper][brewMode];
+    const g = isTeaLike() ? (TEA_GRIND[rec.dripper] || TEA_GRIND.v60)[brewMode] : (GRIND[rec.dripper] || GRIND.v60)[brewMode];
     const rpGrind = rpMode[rec.dripper] || rpMode.v60;
-    let c40Val = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (isTeaLike() ? g.c40.pick : (rb.c40 || rpGrind.c40));
-    let odeVal = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (isTeaLike() ? g.ode.pick : (rb.ode || rpGrind.ode));
-    // 칼리타는 평탄 베드라 물 빠짐이 느려 한 단계 굵게 잡는다
-    if (rec.dripper === "kalita") {
+    let c40Val = isTeaLike() ? g.c40.pick : ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (rb.c40 || rpGrind.c40));
+    let odeVal = isTeaLike() ? g.ode.pick : ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (rb.ode || rpGrind.ode));
+    // 칼리타는 평탄 베드라 물 빠짐이 느려 한 단계 굵게 잡는다 (티라이크는 이미 반영됨)
+    if (rec.dripper === "kalita" && !isTeaLike()) {
       c40Val = shiftGrind(c40Val, 1, 0);
       odeVal = shiftGrind(odeVal, 0.4, 1);
     }
@@ -5142,10 +5146,13 @@
       : "추출 " + t.water + "g + 얼음 " + t.ice + "g";
 
     bsRecipeSlot.innerHTML = "";
+    const champActive = activeChampRecipe();
     const actMy = activeMyRecipe();
-    const rec = (actMy && actMy.mode === brewMode)
-      ? myRecipeToCard(actMy)
-      : (recipeSet(brewMode).find(r => r.dripper === activeDrip) || recipeSet(brewMode)[0]);
+    const rec = (champActive && brewMode === "hot" && dripperSel.indexOf(champActive.drip) >= 0)
+      ? champToCard(champActive)
+      : ((actMy && actMy.mode === brewMode)
+        ? myRecipeToCard(actMy)
+        : (recipeSet(brewMode).find(r => r.dripper === activeDrip) || recipeSet(brewMode)[0]));
     const base = brewMode === "hot" ? t.total : t.water;
     bsRecipeSlot.appendChild(buildRecipeCard(rec, base, t));
     lastRec = rec;
