@@ -2567,6 +2567,10 @@
   }
   .rbase-note { margin: 4px 0 10px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
   .rguide-list { display: flex; flex-direction: column; gap: 9px; }
+  .manual-list { display: flex; flex-direction: column; gap: 8px; }
+  .manual-step { border: 1px solid var(--line); border-radius: 3px; padding: 9px 11px; background: var(--surface-2); }
+  .manual-step b { display: block; font-size: 12px; color: var(--ink); margin-bottom: 3px; }
+  .manual-step p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
   .rguide-card { border: 1px solid var(--line); border-radius: 2px; padding: 11px 12px; }
   .rguide-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
   .rguide-head strong { font-size: 12.5px; letter-spacing: -0.01em; }
@@ -2738,6 +2742,37 @@
           <div class="grinder-chips" id="grinderChips"></div>
           <p class="grinder-note">고른 그라인더만큼 표와 레시피 값이 맞춰집니다. 둘 다 누르면 나란히 비교됩니다.</p>
         </div>
+
+        <details class="acc" id="appGuideAcc">
+          <summary>
+            <h3>📘 앱 사용 설명서</h3>
+            <span class="hint">한눈에 보기</span>
+          </summary>
+          <div class="acc-body">
+            <div class="manual-list">
+              <div class="manual-step">
+                <b>1. 장비 고르기 (처음 한 번만)</b>
+                <p>위에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타)와 그라인더(C40·오드2)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다.</p>
+              </div>
+              <div class="manual-step">
+                <b>2. 오늘 추출 맞추기</b>
+                <p>원두량(±0.5g), HOT/ICE, 비율(1:14~1:16.5 티라이크), 배전도(LIGHT·MEDIUM·DARK·GEISHA)를 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다.</p>
+              </div>
+              <div class="manual-step">
+                <b>3. 원두 등록 · 디개싱 관리</b>
+                <p>원두 관리 탭에서 내 원두(로스팅일·배전도)를 추가해 선택하면 원두 맞춤 레시피가 적용되고, 필터 기준 디개싱 적기도 자동 계산됩니다.</p>
+              </div>
+              <div class="manual-step">
+                <b>4. 집중 추출 · 맛 진단 · 일지</b>
+                <p>추출 시작하기를 눌러 타이머·단계 가이드를 보며 내리고, 완료 후 맛 진단(시다·쓰다·밍밍·딱 좋다)을 남기면 추출 일지에 기록과 교정 팁이 쌓입니다.</p>
+              </div>
+              <div class="manual-step">
+                <b>5. 챔피언 · 내 레시피 & 개인 저장</b>
+                <p>챔피언 레시피는 내 그라인더 클릭으로 자동 환산되고, 나만의 레시피도 저장할 수 있어요. 모든 기록은 각자 기기에만 따로 저장됩니다.</p>
+              </div>
+            </div>
+          </div>
+        </details>
 
         <details class="acc" id="roastBaseAcc">
           <summary>
