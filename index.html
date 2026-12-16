@@ -2651,6 +2651,32 @@
     font-family: inherit;
     cursor: pointer;
   }
+  .adm-box { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .adm-box.hide { display: none; }
+  .adm-box h3 { margin: 14px 0 4px; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .adm-form { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .adm-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .adm-form button {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
   .app-ver-foot { margin-top: 10px; padding: 8px 0 2px; text-align: center; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; opacity: 0.8; }
   @media (hover: hover) {
     .hdr-refresh-btn:hover { background: var(--surface-2); border-color: var(--ink); color: var(--ink); }
@@ -2801,7 +2827,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
@@ -2821,13 +2847,86 @@
     const acctEmail = document.getElementById("acctEmail");
     const acctOut = document.getElementById("acctSignOut");
 
+    const ADMIN_EMAILS = ["kkwe1074@gmail.com"];
     const setMsg = (t) => { if (msg) msg.textContent = t || ""; };
     const lock = (t) => { if (gate) gate.classList.add("on"); setMsg(t); };
     const unlock = (u) => {
       if (gate) gate.classList.remove("on");
       if (acctEmail) acctEmail.textContent = u.email || "";
       setMsg("");
+      const email = String(u.email || "").toLowerCase();
+      const box = document.getElementById("admBox");
+      if (box) {
+        const admin = ADMIN_EMAILS.indexOf(email) >= 0;
+        box.classList.toggle("hide", !admin);
+        if (admin) renderAllow();
+      }
     };
+
+    function admSay(t) {
+      const m = document.getElementById("admMsg");
+      if (m) m.textContent = t || "";
+    }
+
+    async function renderAllow() {
+      const list = document.getElementById("admList");
+      if (!list) return;
+      list.innerHTML = "<p class='rbase-note'>불러오는 중…</p>";
+      try {
+        const snap = await getDocs(collection(db, "allowed"));
+        if (snap.empty) {
+          list.innerHTML = "<p class='rbase-note'>아직 등록된 계정이 없어요.</p>";
+          return;
+        }
+        list.innerHTML = "";
+        snap.forEach((d) => {
+          const email = d.id;
+          const nm = (d.data() && d.data().name) || "";
+          const row = document.createElement("div");
+          row.className = "acct-row";
+          const left = document.createElement("span");
+          left.className = "acct-email";
+          left.textContent = nm ? email + " · " + nm : email;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.textContent = "삭제";
+          let armed = false;
+          del.addEventListener("click", async () => {
+            if (!armed) { armed = true; del.textContent = "한 번 더"; return; }
+            try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했어요."); }
+            catch (e) { admSay("삭제 실패 (" + ((e && e.code) || "") + ")"); }
+          });
+          row.appendChild(left);
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      } catch (e) {
+        list.innerHTML = "<p class='rbase-note'>명단을 불러오지 못했어요. 규칙 설정을 확인해 주세요.</p>";
+      }
+    }
+
+    const admAddBtn = document.getElementById("admAdd");
+    if (admAddBtn) {
+      admAddBtn.addEventListener("click", async () => {
+        const eEl = document.getElementById("admEmail");
+        const nEl = document.getElementById("admName");
+        const email = String((eEl && eEl.value) || "").trim().toLowerCase();
+        if (!email || email.indexOf("@") < 0) { admSay("이메일을 정확히 적어 주세요."); return; }
+        admSay("저장 중…");
+        try {
+          await setDoc(doc(db, "allowed", email), {
+            name: String((nEl && nEl.value) || "").trim(),
+            addedAt: new Date().toISOString()
+          });
+          if (eEl) eEl.value = "";
+          if (nEl) nEl.value = "";
+          admSay(email + " 추가했어요.");
+          renderAllow();
+        } catch (e) {
+          admSay("추가 실패 (" + ((e && e.code) || "") + ")");
+        }
+      });
+    }
 
     const BUILTIN_ALLOW = ["kkwe1074@gmail.com"];
 
@@ -3022,11 +3121,22 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
+        <div class="adm-box hide" id="admBox">
+          <h3>🔐 허용 명단</h3>
+          <p class="rbase-note">여기 넣은 구글 계정만 이 앱을 열 수 있어요.</p>
+          <div class="adm-form">
+            <input id="admEmail" type="email" inputmode="email" placeholder="이메일 (예: hong@gmail.com)" autocomplete="off">
+            <input id="admName" type="text" placeholder="이름 (선택)" autocomplete="off">
+            <button id="admAdd" type="button">명단에 추가</button>
+          </div>
+          <p class="auth-msg" id="admMsg"></p>
+          <div id="admList"></div>
+        </div>
         <div class="acct-row" id="acctRow">
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.2.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.2.2</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
