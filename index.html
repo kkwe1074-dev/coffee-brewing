@@ -3033,14 +3033,14 @@
     const authEmailInput = document.getElementById("authEmailInput");
     const authEmailSend = document.getElementById("authEmailSend");
     const EMAIL_KEY = "brew:emailForSignIn";
-    const mailAction = () => ({ url: location.origin + location.pathname, handleCodeInApp: true });
+    const mailAction = (email) => ({ url: location.origin + location.pathname + "?em=" + encodeURIComponent(email || ""), handleCodeInApp: true });
 
     authEmailSend && authEmailSend.addEventListener("click", async () => {
       const email = String((authEmailInput && authEmailInput.value) || "").trim().toLowerCase();
       if (!email || email.indexOf("@") < 0) { setMsg("이메일 주소를 정확히 적어 주세요."); return; }
       setMsg("로그인 링크를 보내는 중…");
       try {
-        await sendSignInLinkToEmail(auth, email, mailAction());
+        await sendSignInLinkToEmail(auth, email, mailAction(email));
         try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
         setMsg(email + " 으로 링크를 보냈어요. 메일에서 링크를 눌러 주세요.");
       } catch (e) {
@@ -3051,13 +3051,16 @@
     (async function handleEmailLink() {
       if (!isSignInWithEmailLink(auth, window.location.href)) return;
       let email = "";
-      try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) {}
+      try { email = new URLSearchParams(window.location.search).get("em") || ""; } catch (e) {}
+      if (!email) { try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) {} }
+      email = String(email || "").trim().toLowerCase();
       if (!email) {
-        email = String(window.prompt("링크를 받은 이메일 주소를 적어 주세요") || "").trim().toLowerCase();
+        setMsg("아래 칸에 링크를 받은 이메일을 적고 다시 눌러 주세요.");
+        return;
       }
-      if (!email) return;
       setMsg("로그인 확인 중…");
       try {
+        await setPersistence(auth, browserLocalPersistence).catch(() => {});
         await signInWithEmailLink(auth, email, window.location.href);
         try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
         history.replaceState(null, "", location.origin + location.pathname);
@@ -3238,7 +3241,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.2</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.3</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
