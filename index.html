@@ -3567,6 +3567,7 @@
           </div>
         </details>
         <div class="adm-box hide" id="admBox">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:8px">관리자 전용</div>
           <h3>📩 대기 중인 등록 요청</h3>
           <div id="admReqList" style="margin-bottom:12px"></div>
           <h3>🔐 허용 명단</h3>
@@ -3596,7 +3597,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.7</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.8</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7448,7 +7449,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.4.7";
+    const CUR = "1.4.8";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
