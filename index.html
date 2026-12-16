@@ -2997,25 +2997,44 @@
           return;
         }
         const rows = [];
-        snap.forEach((d) => {
+        rows.forEach((d) => {
           const email = d.id;
-          const nm = (d.data() && d.data().name) || "";
+          const v = d.data() || {};
+          const nm = v.name || "";
+          const paused = !!v.paused;
           if (q && email.indexOf(q) < 0 && nm.toLowerCase().indexOf(q) < 0) return;
-          rows.push({ email, nm });
+          rows.push({ email, nm, paused });
         });
         if (!rows.length) {
           list.innerHTML = "<p class='rbase-note'>검색 결과가 없어요.</p>";
           return;
         }
         list.innerHTML = "";
-        rows.forEach(({ email, nm }) => {
+        rows.forEach(({ email, nm, paused }) => {
           const row = document.createElement("div");
           row.className = "acct-row";
+          if (paused) row.style.opacity = ".72";
           const left = document.createElement("span");
           left.className = "acct-email";
-          left.textContent = nm ? email + " · " + nm : email;
+          left.textContent = (nm ? email + " · " + nm : email) + (paused ? " 🔒 일시잠금" : "");
+          if (paused) left.style.color = "#fca5a5";
           const btns = document.createElement("div");
           btns.style.cssText = "display:flex;gap:6px;flex-shrink:0";
+          const lk = document.createElement("button");
+          lk.type = "button";
+          lk.textContent = paused ? "해제" : "잠금";
+          lk.style.cssText = paused ? "color:#4ade80;border-color:rgba(74,222,128,.45)" : "color:#fca5a5;border-color:rgba(248,113,113,.4)";
+          lk.addEventListener("click", async () => {
+            lk.disabled = true;
+            try {
+              await setDoc(doc(db, "allowed", email), { paused: !paused, updatedAt: new Date().toISOString() }, { merge: true });
+              admSay(paused ? email + " 일시잠금을 해제했어요." : email + " 일시잠금 처리했어요.");
+              renderAllow();
+            } catch (err) {
+              lk.disabled = false;
+              admSay("처리 실패 (" + ((err && err.code) || "") + ")");
+            }
+          });
           const ed = document.createElement("button");
           ed.type = "button";
           ed.textContent = "수정";
@@ -3060,6 +3079,7 @@
             try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했어요."); }
             catch (e) { admSay("삭제 실패 (" + ((e && e.code) || "") + ")"); }
           });
+          btns.appendChild(lk);
           btns.appendChild(ed);
           btns.appendChild(del);
           row.appendChild(left);
@@ -3244,8 +3264,10 @@
       scheduleBrewSync();
     }
 
+    let _brewPausedReason = false;
     async function allowed(user) {
       const email = String(user.email || "").toLowerCase();
+      _brewPausedReason = false;
       if (!email) return false;
       if (BUILTIN_ALLOW.indexOf(email) >= 0) {
         try { localStorage.setItem(ALLOW_KEY, email); } catch (e) {}
@@ -3254,6 +3276,12 @@
       try {
         const snap = await getDoc(doc(db, "allowed", email));
         if (snap.exists()) {
+          const d = snap.data() || {};
+          if (d.paused) {
+            _brewPausedReason = true;
+            try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
+            return false;
+          }
           try { localStorage.setItem(ALLOW_KEY, email); } catch (e) {}
           return true;
         }
@@ -3276,11 +3304,16 @@
         } else {
           const deniedEmail = String(user.email || "").toLowerCase();
           try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
-          const denyMsg = deniedEmail + " 계정은 허용 목록에 없어요. 관리자에게 말씀해 주세요.";
-          lock("");
-          showBrewPopup("허용 명단 확인 필요", denyMsg, () => {
-            openBrewReqModal(deniedEmail);
-          }, "등록 요청하기", "닫기");
+          if (_brewPausedReason) {
+            lock("");
+            showBrewPopup("이용 일시 정지", deniedEmail + " 계정은 현재 일시 잠금 상태예요. 관리자에게 문의해 주세요.", null, "", "확인");
+          } else {
+            const denyMsg = deniedEmail + " 계정은 허용 목록에 없어요. 관리자에게 말씀해 주세요.";
+            lock("");
+            showBrewPopup("허용 명단 확인 필요", denyMsg, () => {
+              openBrewReqModal(deniedEmail);
+            }, "등록 요청하기", "닫기");
+          }
           try { await signOut(auth); } catch (e) {}
         }
       } finally {
@@ -3665,7 +3698,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.2</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7517,7 +7550,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.5.0";
+    const CUR = "1.5.2";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
