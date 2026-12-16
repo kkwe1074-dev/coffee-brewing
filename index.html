@@ -1799,6 +1799,13 @@
     font-size: 15.5px;
   }
   .bs-cue.hide { display: none; }
+  .bs-cue-g {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 0 2px;
+  }
   .bs-cue-sub {
     display: block;
     margin-top: 4px;
@@ -1808,6 +1815,30 @@
     line-height: 1.4;
   }
   .bs-cue.soon .bs-cue-sub { color: var(--accent); opacity: 0.88; }
+  .bs-confirm-bar {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .bs-confirm-bar.hide { display: none; }
+  .bs-confirm-acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .bs-confirm-acts .tm-btn { padding: 7px 12px; font-size: 12px; }
+  #bsRecipeSlot .step.past { opacity: 0.42; }
+  #bsRecipeSlot .step.now {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .bs-timer-card.run .bs-clock { font-size: 62px; margin: 2px 0 12px; }
   #bsRecipeSlot .rcp-head,
   #bsRecipeSlot .rcp-meta,
   #bsRecipeSlot .rcp-tip,
@@ -2854,7 +2885,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.7</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.8</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -3162,9 +3193,14 @@
         <div class="bs-timer-actions">
           <button class="tm-btn" id="bsResetBtn" type="button">↺ 리셋</button>
           <button class="tm-btn pri" id="bsToggleBtn" type="button">▶ 시작</button>
+          <button class="tm-btn pri hide" id="bsDoneBtn" type="button">✓ 추출 완료</button>
         </div>
-        <div class="bs-timer-actions" style="margin-top:8px;">
-          <button class="tm-btn" id="bsDoneBtn" type="button">✓ 추출 완료 · 기록 저장</button>
+        <div class="bs-confirm-bar hide" id="bsDoneConfirm">
+          <span>추출을 마치고 일지에 저장할까요?</span>
+          <div class="bs-confirm-acts">
+            <button class="tm-btn" id="bsDoneNo" type="button">계속 추출</button>
+            <button class="tm-btn pri" id="bsDoneYes" type="button">저장</button>
+          </div>
         </div>
       </div>
 
@@ -3866,11 +3902,24 @@
   }
 
   const bsDoneBtn = document.getElementById("bsDoneBtn");
+  const bsDoneConfirm = document.getElementById("bsDoneConfirm");
+  const bsDoneYes = document.getElementById("bsDoneYes");
+  const bsDoneNo = document.getElementById("bsDoneNo");
   const bsLog = document.getElementById("bsLog");
   const bsLogMemo = document.getElementById("bsLogMemo");
   const bsLogSummary = document.getElementById("bsLogSummary");
   if (bsDoneBtn) {
     bsDoneBtn.addEventListener("click", () => {
+      if (bsDoneConfirm) bsDoneConfirm.classList.remove("hide");
+    });
+  }
+  if (bsDoneNo) {
+    bsDoneNo.addEventListener("click", () => {
+      if (bsDoneConfirm) bsDoneConfirm.classList.add("hide");
+    });
+  }
+  if (bsDoneYes) {
+    bsDoneYes.addEventListener("click", () => {
       const snap = brewLogSnapshot();
       snap.id = "log-" + Date.now();
       snap.at = new Date().toISOString();
@@ -3879,6 +3928,7 @@
       snap.fix = [];
       saveLog(snap);
       pendingLog = null;
+      if (bsDoneConfirm) bsDoneConfirm.classList.add("hide");
       if (bsLog) bsLog.classList.add("hide");
       renderLog();
       if (brewSession) brewSession.classList.remove("open");
@@ -5303,7 +5353,10 @@
           if (sec >= stSec) activeIdx = i;
         }
       }
-      steps.forEach((el, idx) => el.classList.toggle("now", idx === activeIdx));
+      steps.forEach((el, idx) => {
+        el.classList.toggle("now", idx === activeIdx);
+        el.classList.toggle("past", activeIdx >= 0 && idx < activeIdx);
+      });
     });
 
     // 집중 추출 화면: 다음 구간 10초 전 카운트다운 & 누적 물양 안내
@@ -5343,7 +5396,19 @@
       };
 
       const setCue = (mainTxt, subTxt) => {
-        bsCue.textContent = mainTxt;
+        bsCue.textContent = "";
+        const m = String(mainTxt || "").match(/^(.*?)(누적\s*\d+(?:\.\d+)?g)(.*)$/);
+        if (m) {
+          if (m[1]) bsCue.appendChild(document.createTextNode(m[1]));
+          const gSpan = document.createElement("span");
+          gSpan.className = "bs-cue-g";
+          gSpan.textContent = m[2].replace(/^누적\s*/, "");
+          bsCue.appendChild(document.createTextNode("누적 "));
+          bsCue.appendChild(gSpan);
+          if (m[3]) bsCue.appendChild(document.createTextNode(m[3]));
+        } else {
+          bsCue.textContent = mainTxt;
+        }
         if (subTxt) {
           const sub = document.createElement("span");
           sub.className = "bs-cue-sub";
@@ -5511,7 +5576,15 @@
     if (timerSub) timerSub.textContent = tmRunning ? "추출 중" : (sec > 0 ? "일시 정지" : "타이머 대기");
     if (bsClock) bsClock.textContent = clk;
     if (bsTimerCard) bsTimerCard.classList.toggle("run", tmRunning);
-    if (bsToggleBtn) bsToggleBtn.textContent = tmRunning ? "⏸ 일시정지" : (sec > 0 ? "▶ 계속" : "▶ 시작");
+    if (bsToggleBtn) {
+      bsToggleBtn.textContent = tmRunning ? "⏸ 일시정지" : (sec > 0 ? "▶ 계속" : "▶ 시작");
+      bsToggleBtn.classList.toggle("hide", tmRunning);
+    }
+    if (bsDoneBtn) {
+      bsDoneBtn.classList.toggle("hide", !tmRunning && sec === 0);
+      bsDoneBtn.style.flex = "1";
+    }
+    if (bsDoneConfirm && !tmRunning && sec === 0) bsDoneConfirm.classList.add("hide");
     if (bsTimerStatus) bsTimerStatus.textContent = tmRunning ? "추출 진행 중" : (sec > 0 ? "일시 정지" : "시작을 누르면 5초 준비 후 시작합니다");
     syncRecipeTimerHighlight(sec);
   }
