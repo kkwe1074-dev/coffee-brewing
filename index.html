@@ -2837,9 +2837,20 @@
       <p class="auth-msg" id="authMsg"></p>
     </div>
   </div>
+  <script>
+    /* 한 번 허용 확인을 받은 기기는 재실행 시 로그인 화면이 다시 뜨지 않게 바로 엽니다. */
+    (function(){
+      var saved = "";
+      try { saved = String(localStorage.getItem("brew:allow") || "").toLowerCase(); } catch (e) {}
+      if (saved) {
+        var g = document.getElementById("authGate");
+        if (g) g.classList.remove("on");
+      }
+    })();
+  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2853,7 +2864,9 @@
 
     const fbApp = initializeApp(firebaseConfig);
     const auth = getAuth(fbApp);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     const db = getFirestore(fbApp);
+    const ALLOW_KEY = "brew:allow";
     const gate = document.getElementById("authGate");
     const msg = document.getElementById("authMsg");
     const signInBtn = document.getElementById("authSignIn");
@@ -2914,7 +2927,17 @@
           list.appendChild(row);
         });
       } catch (e) {
-        list.innerHTML = "<p class='rbase-note'>명단을 불러오지 못했어요. 규칙 설정을 확인해 주세요.</p>";
+        const code = (e && e.code) || "";
+        list.innerHTML = "<p class='rbase-note'>명단을 불러오지 못했어요. (" + code + ")</p>";
+        if (code === "permission-denied") {
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "auth-btn";
+          rb.style.marginTop = "8px";
+          rb.textContent = "관리자 계정 다시 인증하기";
+          rb.addEventListener("click", () => lock("명단 관리를 위해 한 번만 다시 로그인해 주세요."));
+          list.appendChild(rb);
+        }
       }
     }
 
@@ -2936,7 +2959,12 @@
           admSay(email + " 추가했어요.");
           renderAllow();
         } catch (e) {
-          admSay("추가 실패 (" + ((e && e.code) || "") + ")");
+          const code = (e && e.code) || "";
+          if (code === "permission-denied") {
+            lock("명단 관리를 위해 한 번만 다시 로그인해 주세요.");
+            return;
+          }
+          admSay("추가 실패 (" + code + ")");
         }
       });
     }
@@ -2946,18 +2974,37 @@
     async function allowed(user) {
       const email = String(user.email || "").toLowerCase();
       if (!email) return false;
+      if (BUILTIN_ALLOW.indexOf(email) >= 0) {
+        try { localStorage.setItem(ALLOW_KEY, email); } catch (e) {}
+        return true;
+      }
       try {
         const snap = await getDoc(doc(db, "allowed", email));
-        if (snap.exists()) return true;
-      } catch (e) {}
-      return BUILTIN_ALLOW.indexOf(email) >= 0;
+        if (snap.exists()) {
+          try { localStorage.setItem(ALLOW_KEY, email); } catch (e) {}
+          return true;
+        }
+        return false;
+      } catch (e) {
+        try { if (localStorage.getItem(ALLOW_KEY) === email) return true; } catch (e2) {}
+        return false;
+      }
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { lock(""); return; }
-      setMsg("확인 중…");
+      if (!user) {
+        let saved = "";
+        try { saved = String(localStorage.getItem(ALLOW_KEY) || "").toLowerCase(); } catch (e) {}
+        if (saved) { unlock({ email: saved }); return; }
+        lock("");
+        return;
+      }
+      if (!gate || gate.classList.contains("on")) setMsg("확인 중…");
       if (await allowed(user)) unlock(user);
-      else lock(user.email + " 계정은 허용 목록에 없어요. 형님께 말씀해 주세요.");
+      else {
+        try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
+        lock(user.email + " 계정은 허용 목록에 없어요. 형님께 말씀해 주세요.");
+      }
     });
 
     getRedirectResult(auth).catch(() => {});
@@ -2979,7 +3026,8 @@
     });
 
     acctOut && acctOut.addEventListener("click", async () => {
-      try { await signOut(auth); location.reload(); } catch (e) {}
+      try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
+      try { await signOut(auth); location.reload(); } catch (e) { location.reload(); }
     });
 
     const authEmailInput = document.getElementById("authEmailInput");
@@ -3190,7 +3238,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.2</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
