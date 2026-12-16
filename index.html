@@ -2885,7 +2885,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.9</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.2.0</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -3171,7 +3171,10 @@
           <h2 id="bsTitle">추출 시작</h2>
           <p id="bsSub">HOT · 1:15 · 하리오 스위치</p>
         </div>
-        <button class="bs-close" id="bsCloseBtn" type="button">✕ 닫기</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="bs-close" id="bsSoundBtn" type="button" title="구간 알림음 켜기/끄기">🔔 켜짐</button>
+          <button class="bs-close" id="bsCloseBtn" type="button">✕ 닫기</button>
+        </div>
       </div>
 
       <div class="bs-dose-bar" id="bsDoseBar">
@@ -3416,6 +3419,7 @@
     renderBrewPanels();
     renderBrewSession();
   }
+  let armedMyRecDelId = null;
   function renderMyRecipes() {
     const host = document.getElementById("myRecList");
     const hint = document.getElementById("myRecHint");
@@ -3462,9 +3466,10 @@
       ed.addEventListener("click", () => openMyRecipeEditor(c));
       const dl = document.createElement("button");
       dl.type = "button";
-      dl.textContent = "삭제";
+      dl.textContent = armedMyRecDelId === c.id ? "한 번 더 삭제" : "삭제";
       dl.addEventListener("click", () => {
-        if (!window.confirm("이 레시피를 지울까요?")) return;
+        if (armedMyRecDelId !== c.id) { armedMyRecDelId = c.id; renderMyRecipes(); return; }
+        armedMyRecDelId = null;
         saveMyRecipes(loadMyRecipes().filter(x => x.id !== c.id));
         if (act && act.id === c.id) setActiveMyRecipe("");
         renderMyRecipes();
@@ -3505,8 +3510,12 @@
   }
   function saveMyRecipeFromForm() {
     const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+    const nameEl = document.getElementById("mrName");
     const name = String(val("mrName")).trim();
-    if (!name) { window.alert("레시피 이름을 넣어 주세요."); return; }
+    if (!name) {
+      if (nameEl) { nameEl.placeholder = "레시피 이름을 먼저 적어 주세요"; nameEl.focus(); }
+      return;
+    }
     const item = {
       id: editingMyRecId || ("my-" + Date.now().toString(36)),
       name: name,
@@ -3885,6 +3894,33 @@
       memoBox.appendChild(memoInp);
       memoBox.appendChild(memoSave);
       item.appendChild(memoBox);
+
+      const replayBtn = document.createElement("button");
+      replayBtn.type = "button";
+      replayBtn.className = "tm-btn pri";
+      replayBtn.style.cssText = "padding:6px 11px;font-size:11.5px;margin-top:8px;";
+      replayBtn.textContent = "☕ 이 세팅으로 다시 내리기";
+      replayBtn.addEventListener("click", () => {
+        if (Number.isFinite(Number(L.dose))) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Number(L.dose)));
+        if (Number.isFinite(Number(L.ratio)) && RATIOS.indexOf(Number(L.ratio)) >= 0) currentRatio = Number(L.ratio);
+        if (L.mode === "ice" || L.mode === "hot") brewMode = L.mode;
+        if (L.dripper) {
+          const dk = Object.keys(DRIP_LABELS).find(k => DRIP_LABELS[k] === L.dripper);
+          if (dk) { dripperSel = [dk]; saveDripper(); }
+        }
+        if (L.beanId && loadBeans().some(b => b.id === L.beanId)) {
+          selectedBeanId = L.beanId;
+          try { localStorage.setItem("brew:selected_bean", selectedBeanId); } catch (e) {}
+        }
+        setActiveChamp("");
+        setActiveMyRecipe("");
+        saveBrew();
+        renderBrewPanels();
+        renderActiveBean();
+        const brewTab = document.querySelector('#appTabs [data-tab="brew"]');
+        if (brewTab) brewTab.click();
+      });
+      item.appendChild(replayBtn);
 
       const del = document.createElement("button");
       del.type = "button";
@@ -5359,6 +5395,58 @@
     const s = sec % 60;
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
+  const bsSoundBtn = document.getElementById("bsSoundBtn");
+  let soundOn = (function () { try { return localStorage.getItem("brew:sound") !== "0"; } catch (e) { return true; } })();
+  let audioCtx = null;
+  let lastChimeStepIdx = -1;
+  function updateSoundBtn() {
+    if (!bsSoundBtn) return;
+    bsSoundBtn.textContent = soundOn ? "🔔 켜짐" : "🔕 꺼짐";
+    bsSoundBtn.style.opacity = soundOn ? "1" : "0.65";
+  }
+  function playStepChime(freq) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq || 880, now);
+      osc.frequency.setValueAtTime((freq || 880) * 1.25, now + 0.09);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (e) {}
+  }
+  updateSoundBtn();
+  if (bsSoundBtn) {
+    bsSoundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem("brew:sound", soundOn ? "1" : "0"); } catch (e) {}
+      updateSoundBtn();
+      if (soundOn) playStepChime(880);
+    });
+  }
+  const bsToggleBtnRef = document.getElementById("bsToggleBtn");
+  if (bsToggleBtnRef) {
+    bsToggleBtnRef.addEventListener("click", () => {
+      try {
+        if (!soundOn) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !audioCtx) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    });
+  }
+
   function syncRecipeTimerHighlight(sec) {
     const rcps = document.querySelectorAll("#rcpGrid .rcp, #bsRecipeSlot .rcp");
     rcps.forEach(rcp => {
@@ -5445,6 +5533,12 @@
       let curIdx = -1;
       for (let i = 0; i < steps.length; i++) {
         if (sec >= Number(steps[i].dataset.sec || 0)) curIdx = i;
+      }
+      if (tmRunning && curIdx >= 0 && curIdx !== lastChimeStepIdx) {
+        lastChimeStepIdx = curIdx;
+        playStepChime(curIdx === 0 ? 1046 : 880);
+      } else if (!tmRunning && sec === 0) {
+        lastChimeStepIdx = -1;
       }
       const nextStep = curIdx + 1 < steps.length ? steps[curIdx + 1] : null;
       if (nextStep) {
