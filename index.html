@@ -2490,6 +2490,24 @@
   .hdr-gear-btn:active { transform: scale(0.96); }
   .hdr-refresh-btn { background: transparent; color: var(--ink); border-color: var(--line); box-shadow: none; width: 32px; height: 32px; min-width: 32px; }
   .hdr-refresh-btn svg { width: 16px; height: 16px; }
+  .hdr-guide-btn { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
+  .console-quick-grind {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #f3ede4;
+    font-size: 11.5px;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .console-quick-grind b { color: #fb923c; font-weight: 700; }
+  .gchip { padding: 5px 9px !important; font-size: 12px !important; }
   @media (hover: hover) {
     .hdr-refresh-btn:hover { background: var(--surface-2); border-color: var(--ink); color: var(--ink); }
   }
@@ -2635,6 +2653,7 @@
     </div>
     <div class="hdr-actions">
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
+      <button class="hdr-gear-btn hdr-refresh-btn hdr-guide-btn" id="openGuideBtn" type="button" aria-label="사용 설명서 · 추출 가이드">?</button>
       <button class="hdr-gear-btn hdr-refresh-btn" id="refreshAppBtn" type="button" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
       <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></button>
     </div>
@@ -2660,7 +2679,7 @@
     <div class="active-bean-card hide" id="activeBeanCard"></div>
     <section class="console" aria-label="도징 조절">
       <div class="console-top">
-        <div class="console-title">☕ 원두 도징 <span>10 ~ 40g · 1g씩</span></div>
+        <div class="console-title">☕ 원두 도징 <span>10 ~ 40g · 0.5g씩</span></div>
         <div class="mode-switch" id="modeSwitch" role="group" aria-label="핫 / 아이스">
           <button class="mode-btn on" data-mode="hot" type="button">HOT</button>
           <button class="mode-btn" data-mode="ice" type="button">ICE</button>
@@ -2687,7 +2706,8 @@
         <div class="ro"><span id="roLabel3">이후 물</span><strong id="roIce">180g</strong></div>
         <div class="ro main"><span id="roLabel">총 물양</span><strong id="roTotal">225g</strong></div>
       </div>
-      <p class="brew-scale-note" id="brewScaleNote">핫·아이스 6종 레시피의 물양과 단계가 이 값에 맞춰 바로 바뀝니다.</p>
+      <div class="console-quick-grind" id="consoleQuickGrind">하리오 스위치 · 93°C · C40 23클릭</div>
+      <p class="brew-scale-note" id="brewScaleNote">선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.</p>
     </section>
 
     <div class="dripper-bar" id="dripperBar" role="group" aria-label="드리퍼 선택">
@@ -2743,7 +2763,42 @@
           <p class="grinder-note">고른 그라인더만큼 표와 레시피 값이 맞춰집니다. 둘 다 누르면 나란히 비교됩니다.</p>
         </div>
 
-        <details class="acc" id="appGuideAcc">
+        <details class="acc" id="roastBaseAcc">
+          <summary>
+            <h3>🎚 로스트 기준 세팅</h3>
+            <span class="hint" id="roastBaseHint">기본값</span>
+          </summary>
+          <div class="acc-body">
+            <p class="rbase-note">로스트별 기준값입니다. 고친 값이 레시피 카드와 분쇄도에 그대로 쓰입니다.</p>
+            <div id="roastBaseList"></div>
+            <button class="btn-add-bean" id="roastBaseReset" type="button" style="width:100%">기본값으로 되돌리기</button>
+          </div>
+        </details>
+
+        <details class="acc" id="champAcc">
+          <summary>
+            <h3>🏆 챔피언 레시피</h3>
+            <span class="hint" id="champHint">4개</span>
+          </summary>
+          <div class="acc-body">
+            <div class="champ-list" id="champList"></div>
+          </div>
+        </details>
+
+        <details class="acc" id="myRecAcc">
+          <summary>
+            <h3>🎛 내 레시피</h3>
+            <span class="hint" id="myRecHint">0개</span>
+          </summary>
+          <div class="acc-body">
+            <div class="myrec-list" id="myRecList"></div>
+            <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
+<details class="acc" id="appGuideAcc">
           <summary>
             <h3>📘 앱 사용 설명서</h3>
             <span class="hint">한눈에 보기</span>
@@ -2808,20 +2863,7 @@
             </div>
           </div>
         </details>
-
-        <details class="acc" id="roastBaseAcc">
-          <summary>
-            <h3>🎚 로스트 기준 세팅</h3>
-            <span class="hint" id="roastBaseHint">기본값</span>
-          </summary>
-          <div class="acc-body">
-            <p class="rbase-note">로스트별 기준값입니다. 고친 값이 레시피 카드와 분쇄도에 그대로 쓰입니다.</p>
-            <div id="roastBaseList"></div>
-            <button class="btn-add-bean" id="roastBaseReset" type="button" style="width:100%">기본값으로 되돌리기</button>
-          </div>
-        </details>
-
-        <details class="acc" id="roastGuideAcc">
+<details class="acc" id="roastGuideAcc">
           <summary>
             <h3>📖 로스트 선택 설명서</h3>
             <span class="hint" id="roastGuideHint">4종</span>
@@ -2830,30 +2872,7 @@
             <div class="rguide-list" id="roastGuideList"></div>
           </div>
         </details>
-
-        <details class="acc" id="champAcc">
-          <summary>
-            <h3>🏆 챔피언 레시피</h3>
-            <span class="hint" id="champHint">4개</span>
-          </summary>
-          <div class="acc-body">
-            <div class="champ-list" id="champList"></div>
-          </div>
-        </details>
-
-        <details class="acc" id="myRecAcc">
-          <summary>
-            <h3>🎛 내 레시피</h3>
-            <span class="hint" id="myRecHint">0개</span>
-          </summary>
-          <div class="acc-body">
-            <div class="myrec-list" id="myRecList"></div>
-            <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
-          </div>
-        </details>
-
-
-        <details class="acc">
+<details class="acc">
           <summary>
             <h3>💧 브루잉 물 추천 (경도별)</h3>
             <span class="hint">한국 시판 생수</span>
@@ -4118,7 +4137,7 @@
     if (brewScaleNote) {
       brewScaleNote.textContent = isTeaLike()
         ? "🍵 티라이크 — 물양은 도징량 × 16.5로 잡히고, 레시피 카드의 온도·분쇄도·포인트도 차처럼 맑게 내리는 세팅으로 바뀝니다."
-        : "핫·아이스 6종 레시피의 물양과 단계가 이 값에 맞춰 바로 바뀝니다.";
+        : "선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.";
     }
     if (brewMode === "hot") {
       const bloom = Math.round(t.total * 0.2);
@@ -4923,6 +4942,23 @@
 
   function renderBrewPanels() {
     const t = brewTotals();
+    const qgEl = document.getElementById("consoleQuickGrind");
+    if (qgEl) {
+      const activeD = dripperPrimary();
+      const dName = ({ switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브" })[activeD] || "하리오 스위치";
+      const sb = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
+      const pr = sb ? inferBeanProfile(sb) : null;
+      const rb2 = roastBase(currentRoast, brewMode);
+      const tVal = (sb && pr && pr[brewMode]) ? pr[brewMode].temp : (isTeaLike() ? TEA_TEMP : rb2.temp);
+      const gg = isTeaLike() ? (TEA_GRIND[activeD] || TEA_GRIND.v60)[brewMode] : (GRIND[activeD] || GRIND.v60)[brewMode];
+      const rpM = ROAST_PROFILES[currentRoast][brewMode];
+      const rpG = rpM[activeD] || rpM.v60;
+      let c40v = isTeaLike() ? gg.c40.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].c40 : (rb2.c40 || rpG.c40));
+      let odev = isTeaLike() ? gg.ode.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].ode : (rb2.ode || rpG.ode));
+      if (activeD === "kalita" && !isTeaLike()) { c40v = shiftGrind(c40v, 1, 0); odev = shiftGrind(odev, 0.4, 1); }
+      const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + c40v + "클릭" : "오드2 " + odev).join(" · ");
+      qgEl.innerHTML = "<span>" + dName + " · " + tVal + "</span><b>" + pGr + "</b>";
+    }
     const gridEl = document.getElementById("rcpGrid");
     if (!gridEl) return;
 
@@ -5174,7 +5210,13 @@
       if (curIdx >= 0) {
         const curInfo = getStepInfo(steps[curIdx]);
         bsCue.classList.remove("hide", "soon");
-        bsCue.textContent = "💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt;
+        if (nextStep) {
+          const nextInfo = getStepInfo(nextStep);
+          const diff = Math.max(0, nextInfo.sec - sec);
+          bsCue.textContent = "💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt + " · 다음 " + diff + "초";
+        } else {
+          bsCue.textContent = "✨ 마무리 · " + curInfo.targetTxt;
+        }
       } else {
         bsCue.classList.add("hide");
         bsCue.classList.remove("soon");
@@ -5874,7 +5916,8 @@
   });
   const refPanels = {
     grind: { title: "⚙️ 분쇄도 기준표", el: document.getElementById("refPanelGrind") },
-    gear: { title: "⚙️ 설정 · 보유 장비", el: document.getElementById("refPanelGear") }
+    gear: { title: "⚙️ 설정 · 장비 · 레시피", el: document.getElementById("refPanelGear") },
+    guide: { title: "📘 사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") }
   };
   function openRefSheet(key) {
     Object.keys(refPanels).forEach(k => {
@@ -5887,6 +5930,8 @@
     btn.addEventListener("click", () => openRefSheet(btn.dataset.ref));
   });
   if (openSettingsBtn) openSettingsBtn.addEventListener("click", () => openRefSheet("gear"));
+  const openGuideBtn = document.getElementById("openGuideBtn");
+  if (openGuideBtn) openGuideBtn.addEventListener("click", () => openRefSheet("guide"));
   if (refSheetClose) refSheetClose.addEventListener("click", () => refSheetBg.classList.remove("open"));
   if (refSheetBg) {
     refSheetBg.addEventListener("click", ev => {
