@@ -2488,6 +2488,11 @@
     .hdr-gear-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
   }
   .hdr-gear-btn:active { transform: scale(0.96); }
+  .hdr-refresh-btn { background: transparent; color: var(--ink); border-color: var(--line); box-shadow: none; width: 32px; height: 32px; min-width: 32px; }
+  .hdr-refresh-btn svg { width: 16px; height: 16px; }
+  @media (hover: hover) {
+    .hdr-refresh-btn:hover { background: var(--surface-2); border-color: var(--ink); color: var(--ink); }
+  }
 
 
   /* ===== 드리퍼·그라인더 칩 터치 반응 보강 ===== */
@@ -2626,6 +2631,7 @@
     </div>
     <div class="hdr-actions">
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
+      <button class="hdr-gear-btn hdr-refresh-btn" id="refreshAppBtn" type="button" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
       <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></button>
     </div>
   </header>
@@ -5782,6 +5788,11 @@
   const refSheetTitle = document.getElementById("refSheetTitle");
   const refSheetClose = document.getElementById("refSheetClose");
   const openSettingsBtn = document.getElementById("openSettingsBtn");
+  const refreshAppBtn = document.getElementById("refreshAppBtn");
+  if (refreshAppBtn) refreshAppBtn.addEventListener("click", () => {
+    try { location.replace(location.pathname + "?r=" + Date.now() + (location.hash || "")); }
+    catch(e) { location.reload(); }
+  });
   const refPanels = {
     grind: { title: "⚙️ 분쇄도 기준표", el: document.getElementById("refPanelGrind") },
     gear: { title: "⚙️ 설정 · 보유 장비", el: document.getElementById("refPanelGear") }
