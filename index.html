@@ -1623,8 +1623,9 @@
     overflow-y: auto;
     padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     display: none;
+    pointer-events: none;
   }
-  .brew-session.open { display: block; }
+  .brew-session.open { display: block; pointer-events: auto; }
   .bs-wrap {
     max-width: 640px;
     margin: 0 auto;
@@ -1827,8 +1828,9 @@
     display: none;
     align-items: flex-end;
     justify-content: center;
+    pointer-events: none;
   }
-  .ref-sheet-bg.open { display: flex; }
+  .ref-sheet-bg.open { display: flex; pointer-events: auto; }
   .ref-sheet {
     width: 100%;
     max-width: 640px;
@@ -2405,6 +2407,7 @@
     background: #c2410c;
     transition: transform .24s cubic-bezier(.4, 0, .2, 1), background-color .24s ease;
     z-index: 0;
+    pointer-events: none;
   }
   .mode-switch[data-mode="ice"]::before {
     transform: translateX(100%);
@@ -2428,7 +2431,7 @@
   @media (hover: hover) { .mode-switch .mode-btn:not(.on):hover { background: transparent; color: var(--console-muted); } }
 
 
-  /* ===== 스크롤 성능: 고정 배경 제거 ===== */
+  /* ===== 스크롤/터치 먹통 방지 (iOS Safari) ===== */
   body { background-attachment: scroll; background-image: none; }
   body::before {
     content: "";
@@ -2440,7 +2443,9 @@
     background-repeat: no-repeat;
     will-change: auto;
   }
-  html { overscroll-behavior-y: none; }
+  button, a, summary, input, select, [role="button"] {
+    touch-action: manipulation;
+  }
 
 
   /* ===== 터치 기기에서 hover 색 남는 문제 방지 ===== */
