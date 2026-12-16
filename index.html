@@ -2594,6 +2594,63 @@
   }
   .console-quick-grind b { color: #fb923c; font-weight: 700; }
   .gchip { padding: 5px 9px !important; font-size: 12px !important; }
+  .auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 22px;
+    background: var(--bg);
+  }
+  .auth-gate.on { display: flex; }
+  .auth-card { width: 100%; max-width: 340px; text-align: center; }
+  .auth-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+  .auth-sub { margin: 10px 0 22px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .auth-btn {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .auth-msg { min-height: 18px; margin: 14px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .acct-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .acct-row .acct-email { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acct-row button {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-family: inherit;
+    cursor: pointer;
+  }
   .app-ver-foot { margin-top: 10px; padding: 8px 0 2px; text-align: center; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; opacity: 0.8; }
   @media (hover: hover) {
     .hdr-refresh-btn:hover { background: var(--surface-2); border-color: var(--ink); color: var(--ink); }
@@ -2733,6 +2790,86 @@
 </style>
 </head>
 <body>
+  <div class="auth-gate on" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand">BREWING GUIDE</div>
+      <p class="auth-sub">허용된 계정으로만 열 수 있어요.<br>구글 계정으로 로그인해 주세요.</p>
+      <button class="auth-btn" id="authSignIn" type="button">Google 계정으로 시작하기</button>
+      <p class="auth-msg" id="authMsg"></p>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
+      authDomain: "brewing-guide.firebaseapp.com",
+      projectId: "brewing-guide",
+      storageBucket: "brewing-guide.firebasestorage.app",
+      messagingSenderId: "637618100784",
+      appId: "1:637618100784:web:3df86a6b211de48ffb6bf5"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const auth = getAuth(fbApp);
+    const db = getFirestore(fbApp);
+    const gate = document.getElementById("authGate");
+    const msg = document.getElementById("authMsg");
+    const signInBtn = document.getElementById("authSignIn");
+    const acctEmail = document.getElementById("acctEmail");
+    const acctOut = document.getElementById("acctSignOut");
+
+    const setMsg = (t) => { if (msg) msg.textContent = t || ""; };
+    const lock = (t) => { if (gate) gate.classList.add("on"); setMsg(t); };
+    const unlock = (u) => {
+      if (gate) gate.classList.remove("on");
+      if (acctEmail) acctEmail.textContent = u.email || "";
+      setMsg("");
+    };
+
+    const BUILTIN_ALLOW = ["kkwe1074@gmail.com"];
+
+    async function allowed(user) {
+      const email = String(user.email || "").toLowerCase();
+      if (!email) return false;
+      try {
+        const snap = await getDoc(doc(db, "allowed", email));
+        if (snap.exists()) return true;
+      } catch (e) {}
+      return BUILTIN_ALLOW.indexOf(email) >= 0;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { lock(""); return; }
+      setMsg("확인 중…");
+      if (await allowed(user)) unlock(user);
+      else lock(user.email + " 계정은 허용 목록에 없어요. 형님께 말씀해 주세요.");
+    });
+
+    getRedirectResult(auth).catch(() => {});
+
+    signInBtn && signInBtn.addEventListener("click", async () => {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      setMsg("로그인 창을 여는 중…");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        const code = e && e.code ? e.code : "";
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          try { await signInWithRedirect(auth, provider); return; } catch (_) {}
+        }
+        if (code === "auth/popup-closed-by-user") { setMsg(""); return; }
+        setMsg("로그인에 실패했어요 (" + code + ")");
+      }
+    });
+
+    acctOut && acctOut.addEventListener("click", async () => {
+      try { await signOut(auth); location.reload(); } catch (e) {}
+    });
+  </script>
   <header>
     <div class="title-wrap">
       <h1>BREWING GUIDE</h1>
@@ -2885,7 +3022,11 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.2.0</div>
+        <div class="acct-row" id="acctRow">
+          <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
+          <button id="acctSignOut" type="button">로그아웃</button>
+        </div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.2.1</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
