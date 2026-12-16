@@ -3102,12 +3102,15 @@
         const localNow = collectBrewData();
         const localCnt = Object.keys(localNow).length;
         const remoteCnt = Object.keys(remote.data).length;
-        if (localCnt === 0 && remoteCnt > 0) {
+        const missingCore = (!localNow["brew:beans"] && !!remote.data["brew:beans"]) || (!localNow["brew:logs"] && !!remote.data["brew:logs"]);
+        if ((localCnt === 0 || missingCore) && remoteCnt > 0) {
+          let restored = false;
           Object.keys(remote.data).forEach((k) => {
-            try { localStorage.setItem(k, String(remote.data[k])); } catch (e) {}
+            if (!localNow[k] && remote.data[k] !== null && remote.data[k] !== undefined) {
+              try { localStorage.setItem(k, String(remote.data[k])); restored = true; } catch (e) {}
+            }
           });
-          location.reload();
-          return;
+          if (restored) { location.reload(); return; }
         }
       }
       scheduleBrewSync();
@@ -3400,7 +3403,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.6</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.7</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7252,12 +7255,12 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.3.6";
+    const CUR = "1.3.7";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
         .then(txt => {
-          const m = txt && txt.match(/BREWING GUIDE · v([0-9.]+)/);
+          const m = txt && txt.match(/id="appVerFoot"[^>]*>BREWING GUIDE · v([0-9.]+)/);
           if (m && m[1] && m[1] !== CUR && !document.getElementById("brewUpdBar")) {
             const b = document.createElement("div");
             b.id = "brewUpdBar";
