@@ -2851,7 +2851,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
@@ -2971,6 +2971,40 @@
 
     const BUILTIN_ALLOW = ["kkwe1074@gmail.com"];
 
+    window.BrewReport = {
+      submit: async function(payload){
+        const u = auth.currentUser;
+        const email = (u && u.email) ? String(u.email).trim().toLowerCase() : (function(){ try{return localStorage.getItem(KEY)||"";}catch(e){return "";} })();
+        const ref = await addDoc(collection(db, "brewing_reports"), {
+          category: String((payload && payload.category) || "기타"),
+          message: String((payload && payload.message) || "").trim(),
+          email: email,
+          ver: "1.3.5",
+          drip: String((payload && payload.drip) || ""),
+          createdAt: Date.now(),
+          status: "open"
+        });
+        return ref.id;
+      },
+      list: async function(){
+        const snap = await getDocs(collection(db, "brewing_reports"));
+        const rows = [];
+        snap.forEach(d => {
+          const v = d.data() || {};
+          rows.push({ id: d.id, category: v.category || "기타", message: v.message || "", email: v.email || "", ver: v.ver || "", drip: v.drip || "", status: v.status || "open", createdAt: v.createdAt || 0 });
+        });
+        rows.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+        return rows;
+      },
+      setStatus: async function(id, status){
+        await updateDoc(doc(db, "brewing_reports", id), { status: status });
+      },
+      remove: async function(id){
+        await deleteDoc(doc(db, "brewing_reports", id));
+      }
+    };
+    window.BREW_ADMIN = false;
+
     async function allowed(user) {
       const email = String(user.email || "").toLowerCase();
       if (!email) return false;
@@ -3076,6 +3110,7 @@
     </div>
     <div class="hdr-actions">
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
+      <button type="button" class="beta-badge" id="brewBetaBtn" aria-label="베타 테스트 오류 제보" style="padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#ffb340;background:rgba(255,159,10,.14);border:1px solid rgba(255,159,10,.36);cursor:pointer;white-space:nowrap">BETA TEST</button>
       <button class="hdr-gear-btn hdr-refresh-btn" id="quickScanBtn" type="button" aria-label="라벨 스캔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="hdr-gear-btn hdr-refresh-btn hdr-guide-btn" id="openGuideBtn" type="button" aria-label="사용 설명서 · 추출 가이드">?</button>
       <button class="hdr-gear-btn hdr-refresh-btn" id="refreshAppBtn" type="button" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
@@ -3237,11 +3272,29 @@
           <p class="auth-msg" id="admMsg"></p>
           <div id="admList"></div>
         </div>
+        <div class="adm-box hide" id="admReportBox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h3 style="margin:0">🐞 오류 제보함</h3>
+            <button id="admRepRefresh" type="button" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;font-size:12px;cursor:pointer">새로고침</button>
+          </div>
+          <p class="rbase-note" style="margin-top:6px">회원분들이 베타 배지로 보낸 오류 제보입니다.</p>
+          <div id="admReportList"></div>
+        </div>
         <div class="acct-row" id="acctRow">
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.4</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.5</div>
+      </section>
+
+      <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
+        <div class="adm-box" style="display:block;margin-top:0">
+          <p class="rbase-note" style="margin-top:0">불편하거나 이상한 부분을 적어 주시면 확인 후 바로 고쳐 드립니다.</p>
+          <div id="repCats" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>
+          <textarea id="repMsg" rows="4" placeholder="어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주세요." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:13.5px;line-height:1.5;resize:vertical"></textarea>
+          <p class="auth-msg" id="repStatus"></p>
+          <button id="repSendBtn" type="button" style="width:100%;margin-top:6px;padding:12px;border-radius:11px;border:0;background:#c8874b;color:#111;font-weight:800;font-size:14px;cursor:pointer">제보 보내기</button>
+        </div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -6927,7 +6980,8 @@
   const refPanels = {
     grind: { title: "⚙️ 분쇄도 기준표", el: document.getElementById("refPanelGrind") },
     gear: { title: "⚙️ 설정 · 장비 · 레시피", el: document.getElementById("refPanelGear") },
-    guide: { title: "📘 사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") }
+    guide: { title: "📘 사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") },
+    report: { title: "🐞 베타 테스트 오류 제보", el: document.getElementById("refPanelReport") }
   };
   function openRefSheet(key) {
     Object.keys(refPanels).forEach(k => {
@@ -6939,9 +6993,101 @@
   document.querySelectorAll(".ref-btn").forEach(btn => {
     btn.addEventListener("click", () => openRefSheet(btn.dataset.ref));
   });
-  if (openSettingsBtn) openSettingsBtn.addEventListener("click", () => openRefSheet("gear"));
+  if (openSettingsBtn) openSettingsBtn.addEventListener("click", () => { openRefSheet("gear"); if (typeof window.drawBrewReports === "function") window.drawBrewReports(); });
   const openGuideBtn = document.getElementById("openGuideBtn");
   if (openGuideBtn) openGuideBtn.addEventListener("click", () => openRefSheet("guide"));
+  const brewBetaBtn = document.getElementById("brewBetaBtn");
+  if (brewBetaBtn) brewBetaBtn.addEventListener("click", () => {
+    let ov = document.getElementById("brewBetaModal");
+    if (ov) { ov.style.display = "flex"; return; }
+    ov = document.createElement("div");
+    ov.id = "brewBetaModal";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px";
+    const card = document.createElement("div");
+    card.style.cssText = "width:100%;max-width:320px;background:#1b1917;color:#f5f0e8;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px";
+    card.innerHTML = '<div style="font-size:15.5px;font-weight:800;margin-bottom:6px">베타 테스트</div><div style="font-size:13.5px;color:#b8b0a4;margin-bottom:16px">오류 제보로 이동할까요?</div><div style="display:flex;gap:8px"><button type="button" id="bbNo" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#f5f0e8;font-weight:700;cursor:pointer">취소</button><button type="button" id="bbGo" style="flex:1;padding:10px;border-radius:10px;border:0;background:#c8874b;color:#111;font-weight:800;cursor:pointer">이동하기</button></div>';
+    ov.appendChild(card);
+    ov.addEventListener("click", e => { if (e.target === ov) ov.style.display = "none"; });
+    document.body.appendChild(ov);
+    document.getElementById("bbNo").onclick = () => { ov.style.display = "none"; };
+    document.getElementById("bbGo").onclick = () => { ov.style.display = "none"; openRefSheet("report"); };
+  });
+  (function initBrewReportUI(){
+    const catsWrap = document.getElementById("repCats");
+    const msgEl = document.getElementById("repMsg");
+    const statusEl = document.getElementById("repStatus");
+    const sendBtn = document.getElementById("repSendBtn");
+    if (!catsWrap || !sendBtn) return;
+    const cats = ["화면 · 버튼", "레시피 · 분쇄도", "로그인 · 명단", "기타"];
+    let selCat = cats[0];
+    cats.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = c;
+      b.style.cssText = "padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.16);" + (i === 0 ? "background:#c8874b;color:#111;border-color:#c8874b" : "background:transparent;color:inherit");
+      b.onclick = () => {
+        selCat = c;
+        Array.from(catsWrap.children).forEach(ch => { ch.style.background = "transparent"; ch.style.color = "inherit"; ch.style.borderColor = "rgba(255,255,255,.16)"; });
+        b.style.background = "#c8874b"; b.style.color = "#111"; b.style.borderColor = "#c8874b";
+      };
+      catsWrap.appendChild(b);
+    });
+    sendBtn.onclick = async () => {
+      const m = String((msgEl && msgEl.value) || "").trim();
+      if (!m) { if (statusEl) statusEl.textContent = "내용을 적어 주세요."; return; }
+      if (!window.BrewReport) { if (statusEl) statusEl.textContent = "연결을 확인하는 중입니다."; return; }
+      sendBtn.disabled = true; sendBtn.textContent = "보내는 중…";
+      try {
+        await window.BrewReport.submit({ category: selCat, message: m, drip: (typeof state !== "undefined" && state.drip) ? state.drip : "" });
+        if (msgEl) msgEl.value = "";
+        if (statusEl) statusEl.textContent = "오류 제보가 전달되었습니다. 감사합니다!";
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "전송 실패 (" + ((e && e.code) || "오류") + ")";
+      }
+      sendBtn.disabled = false; sendBtn.textContent = "제보 보내기";
+    };
+    const admBox = document.getElementById("admBox");
+    const repBox = document.getElementById("admReportBox");
+    const repList = document.getElementById("admReportList");
+    const repRef = document.getElementById("admRepRefresh");
+    window.drawBrewReports = async function(){
+      if (!repBox || !repList) return;
+      if (admBox && admBox.classList.contains("hide")) { repBox.classList.add("hide"); return; }
+      repBox.classList.remove("hide");
+      repList.innerHTML = '<div style="font-size:12px;opacity:.7;padding:6px 0">불러오는 중…</div>';
+      try {
+        const rows = await window.BrewReport.list();
+        repList.innerHTML = "";
+        if (!rows.length) { repList.innerHTML = '<div style="font-size:12px;opacity:.7;padding:6px 0">아직 들어온 오류 제보가 없습니다.</div>'; return; }
+        rows.forEach(r => {
+          const item = document.createElement("div");
+          item.style.cssText = "border-top:1px solid rgba(255,255,255,.08);padding:10px 0";
+          const dt = r.createdAt ? new Date(r.createdAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+          const badge = (r.status === "done" ? "해결됨 · " : "접수 · ") + r.category;
+          item.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:.75;margin-bottom:4px"><span>${badge}</span><span>${dt}</span></div><div style="font-size:13px;line-height:1.45;white-space:pre-wrap;margin-bottom:5px"></div><div style="font-size:11.5px;opacity:.65;margin-bottom:6px">${r.email||"이메일없음"} · v${r.ver||"?"}${r.drip?" · "+r.drip:""}</div>`;
+          item.children[1].textContent = r.message;
+          const act = document.createElement("div");
+          act.style.cssText = "display:flex;gap:6px";
+          const b1 = document.createElement("button");
+          b1.type = "button";
+          b1.textContent = r.status === "done" ? "다시 열기" : "해결 처리";
+          b1.style.cssText = "padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font-size:11.5px;cursor:pointer";
+          b1.onclick = () => window.BrewReport.setStatus(r.id, r.status === "done" ? "open" : "done").then(window.drawBrewReports);
+          const b2 = document.createElement("button");
+          b2.type = "button";
+          b2.textContent = "삭제";
+          b2.style.cssText = "padding:5px 9px;border-radius:7px;border:1px solid rgba(255,80,80,.35);background:transparent;color:#ff7b7b;font-size:11.5px;cursor:pointer";
+          b2.onclick = () => { b2.textContent = "확인"; b2.onclick = () => window.BrewReport.remove(r.id).then(window.drawBrewReports); };
+          act.appendChild(b1); act.appendChild(b2);
+          item.appendChild(act);
+          repList.appendChild(item);
+        });
+      } catch (e) {
+        repList.innerHTML = '<div style="font-size:12px;color:#ff7b7b;padding:6px 0">불러오기 실패 (' + ((e&&e.code)||"") + ')</div>';
+      }
+    };
+    if (repRef) repRef.onclick = window.drawBrewReports;
+  })();
   if (refSheetClose) refSheetClose.addEventListener("click", () => refSheetBg.classList.remove("open"));
   if (refSheetBg) {
     refSheetBg.addEventListener("click", ev => {
