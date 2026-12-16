@@ -3793,7 +3793,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.6</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.7</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -5827,7 +5827,7 @@
       n.className = "gname";
       n.textContent = gname;
       const val = document.createElement("b");
-      val.textContent = v;
+      val.textContent = unit ? String(v || "").replace(/클릭+$/, "") : v;
       c.append(n, val, document.createTextNode(unit));
       chips.appendChild(c);
     });
@@ -6293,7 +6293,7 @@
       let c40v = isTeaLike() ? gg.c40.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].c40 : (rb2.c40 || rpG.c40));
       let odev = isTeaLike() ? gg.ode.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].ode : (rb2.ode || rpG.ode));
       if (DRIP_SHIFT[activeD] && !isTeaLike()) { c40v = shiftGrind(c40v, DRIP_SHIFT[activeD].c40, 0); odev = shiftGrind(odev, DRIP_SHIFT[activeD].ode, 1); }
-      const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + c40v + "클릭" : "오드2 " + odev).join(" · ");
+      const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + String(c40v || "").replace(/클릭+$/, "") + "클릭" : "오드2 " + odev).join(" · ");
       qgEl.innerHTML = "<span>" + dName + " · " + tVal + "</span><b>" + pGr + "</b>";
     }
     const gridEl = document.getElementById("rcpGrid");
@@ -7654,7 +7654,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.5.6";
+    const CUR = "1.5.7";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
