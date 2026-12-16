@@ -772,6 +772,29 @@
     margin: 0 0 12px;
   }
   .dripper-bar::-webkit-scrollbar { display: none; }
+  .drip-more-btn {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px dashed var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .drip-all-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    margin: -6px 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .drip-all-panel.hide { display: none; }
   .drip-chip.readonly {
     cursor: default;
     opacity: 0.45;
@@ -2736,7 +2759,9 @@
       <button class="drip-chip" data-drip="switch" type="button">하리오 스위치</button>
       <button class="drip-chip" data-drip="tri" type="button">트리콜레이트</button>
       <button class="drip-chip" data-drip="kalita" type="button">칼리타 웨이브</button>
+      <button class="drip-more-btn" id="dripMoreBtn" type="button" aria-expanded="false">전체 ▾</button>
     </div>
+    <div class="drip-all-panel hide" id="dripAllPanel" role="group" aria-label="전체 드리퍼 목록"></div>
 
     <div class="myrec-active" id="myRecActive" hidden>
       <span id="myRecActiveText"></span>
@@ -2816,7 +2841,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.4</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.5</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -4254,8 +4279,54 @@
       renderActiveBean();
     });
   });
-  const dripChips = document.querySelectorAll("#dripperBar .drip-chip");
   const dripBarEl = document.getElementById("dripperBar");
+  const dripMoreBtn = document.getElementById("dripMoreBtn");
+  const dripAllPanel = document.getElementById("dripAllPanel");
+  function renderDripBar() {
+    if (!dripBarEl) return;
+    const primary = dripperPrimary();
+    let top4 = DRIP_ORDER.slice(0, 4);
+    if (top4.indexOf(primary) < 0) top4 = DRIP_ORDER.slice(0, 3).concat([primary]);
+    Array.from(dripBarEl.querySelectorAll(".drip-chip")).forEach(el => el.remove());
+    top4.forEach(id => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "drip-chip" + (dripperSel.indexOf(id) >= 0 ? " on" : "");
+      b.dataset.drip = id;
+      b.textContent = DRIP_LABELS[id] || id;
+      dripBarEl.insertBefore(b, dripMoreBtn || null);
+    });
+    if (dripAllPanel) {
+      dripAllPanel.innerHTML = "";
+      DRIP_ORDER.forEach(id => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "drip-chip" + (dripperSel.indexOf(id) >= 0 ? " on" : "");
+        b.dataset.drip = id;
+        b.textContent = DRIP_LABELS[id] || id;
+        dripAllPanel.appendChild(b);
+      });
+    }
+  }
+  if (dripMoreBtn && dripAllPanel) {
+    dripMoreBtn.addEventListener("click", () => {
+      const open = dripAllPanel.classList.toggle("hide");
+      dripMoreBtn.setAttribute("aria-expanded", open ? "false" : "true");
+      dripMoreBtn.textContent = open ? "전체 ▾" : "접기 ▴";
+    });
+    dripAllPanel.addEventListener("click", ev => {
+      const btn = ev.target.closest(".drip-chip");
+      if (!btn) return;
+      const id = btn.dataset.drip;
+      if (DRIP_ORDER.indexOf(id) < 0) return;
+      dripperSel = [id];
+      saveDripper();
+      dripAllPanel.classList.add("hide");
+      dripMoreBtn.setAttribute("aria-expanded", "false");
+      dripMoreBtn.textContent = "전체 ▾";
+      renderBrewPanels();
+    });
+  }
   if (dripBarEl) {
     dripBarEl.addEventListener("click", ev => {
       const btn = ev.target.closest(".drip-chip");
@@ -5028,7 +5099,7 @@
     renderGrind();
 
     gridEl.innerHTML = "";
-    dripChips.forEach(c => c.classList.toggle("on", dripperSel.indexOf(c.dataset.drip) >= 0));
+    renderDripBar();
     renderDripperPicker();
     const list = recipeSet(brewMode).filter(r => dripperSel.indexOf(r.dripper) >= 0);
     const myList = loadMyRecipes()
