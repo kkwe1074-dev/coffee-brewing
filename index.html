@@ -2627,6 +2627,14 @@
     cursor: pointer;
   }
   .auth-msg { min-height: 18px; margin: 14px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .auth-or { margin: 16px 0 12px; font-size: 11.5px; letter-spacing: 0.1em; color: var(--muted); }
+  .auth-mail { display: flex; flex-direction: column; gap: 8px; }
+  .auth-mail input {
+    width: 100%; padding: 12px 14px; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); font-size: 14px; font-family: inherit;
+  }
+  .auth-btn.ghost { background: transparent; color: var(--accent); }
   .acct-row {
     display: flex;
     align-items: center;
@@ -2819,14 +2827,19 @@
   <div class="auth-gate on" id="authGate">
     <div class="auth-card">
       <div class="auth-brand">BREWING GUIDE</div>
-      <p class="auth-sub">허용된 계정으로만 열 수 있어요.<br>구글 계정으로 로그인해 주세요.</p>
+      <p class="auth-sub">허용된 계정으로만 열 수 있어요.<br>구글 계정이나 이메일로 로그인해 주세요.</p>
       <button class="auth-btn" id="authSignIn" type="button">Google 계정으로 시작하기</button>
+      <div class="auth-or">또는</div>
+      <div class="auth-mail">
+        <input id="authEmailInput" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
+        <button class="auth-btn ghost" id="authEmailSend" type="button">이메일로 로그인 링크 받기</button>
+      </div>
       <p class="auth-msg" id="authMsg"></p>
     </div>
   </div>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, isSignInWithEmailLink, sendSignInLinkToEmail, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2968,6 +2981,42 @@
     acctOut && acctOut.addEventListener("click", async () => {
       try { await signOut(auth); location.reload(); } catch (e) {}
     });
+
+    const authEmailInput = document.getElementById("authEmailInput");
+    const authEmailSend = document.getElementById("authEmailSend");
+    const EMAIL_KEY = "brew:emailForSignIn";
+    const mailAction = () => ({ url: location.origin + location.pathname, handleCodeInApp: true });
+
+    authEmailSend && authEmailSend.addEventListener("click", async () => {
+      const email = String((authEmailInput && authEmailInput.value) || "").trim().toLowerCase();
+      if (!email || email.indexOf("@") < 0) { setMsg("이메일 주소를 정확히 적어 주세요."); return; }
+      setMsg("로그인 링크를 보내는 중…");
+      try {
+        await sendSignInLinkToEmail(auth, email, mailAction());
+        try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+        setMsg(email + " 으로 링크를 보냈어요. 메일에서 링크를 눌러 주세요.");
+      } catch (e) {
+        setMsg("링크 발송에 실패했어요 (" + ((e && e.code) || "") + ")");
+      }
+    });
+
+    (async function handleEmailLink() {
+      if (!isSignInWithEmailLink(auth, window.location.href)) return;
+      let email = "";
+      try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) {}
+      if (!email) {
+        email = String(window.prompt("링크를 받은 이메일 주소를 적어 주세요") || "").trim().toLowerCase();
+      }
+      if (!email) return;
+      setMsg("로그인 확인 중…");
+      try {
+        await signInWithEmailLink(auth, email, window.location.href);
+        try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
+        history.replaceState(null, "", location.origin + location.pathname);
+      } catch (e) {
+        setMsg("링크 확인에 실패했어요 (" + ((e && e.code) || "") + ")");
+      }
+    })();
   </script>
   <header>
     <div class="title-wrap">
@@ -3136,7 +3185,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.2.2</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.3.0</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
