@@ -3014,6 +3014,43 @@
           const left = document.createElement("span");
           left.className = "acct-email";
           left.textContent = nm ? email + " · " + nm : email;
+          const btns = document.createElement("div");
+          btns.style.cssText = "display:flex;gap:6px;flex-shrink:0";
+          const ed = document.createElement("button");
+          ed.type = "button";
+          ed.textContent = "수정";
+          ed.addEventListener("click", () => {
+            row.innerHTML = "";
+            row.style.cssText = "flex-direction:column;align-items:stretch;gap:8px;padding:10px";
+            const inN = document.createElement("input");
+            inN.type = "text"; inN.value = nm || ""; inN.placeholder = "이름 (선택)";
+            inN.style.cssText = "width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px";
+            const inE = document.createElement("input");
+            inE.type = "email"; inE.value = email || ""; inE.placeholder = "이메일 주소";
+            inE.style.cssText = "width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px";
+            const act = document.createElement("div");
+            act.style.cssText = "display:flex;gap:8px";
+            const bCan = document.createElement("button"); bCan.type = "button"; bCan.textContent = "취소"; bCan.style.flex = "1";
+            const bSave = document.createElement("button"); bSave.type = "button"; bSave.textContent = "저장"; bSave.style.flex = "1";
+            bCan.addEventListener("click", () => renderAllow());
+            bSave.addEventListener("click", async () => {
+              const ne = String(inE.value || "").trim().toLowerCase();
+              const nn = String(inN.value || "").trim();
+              if (!ne || ne.indexOf("@") < 0) { admSay("올바른 이메일을 입력해 주세요."); return; }
+              bSave.disabled = true;
+              try {
+                await setDoc(doc(db, "allowed", ne), { name: nn, updatedAt: new Date().toISOString() }, { merge: true });
+                if (ne !== email) await deleteDoc(doc(db, "allowed", email));
+                admSay("명단을 수정했어요.");
+                renderAllow();
+              } catch (err) {
+                bSave.disabled = false;
+                admSay("수정 실패 (" + ((err && err.code) || "") + ")");
+              }
+            });
+            act.appendChild(bCan); act.appendChild(bSave);
+            row.appendChild(inN); row.appendChild(inE); row.appendChild(act);
+          });
           const del = document.createElement("button");
           del.type = "button";
           del.textContent = "삭제";
@@ -3023,8 +3060,10 @@
             try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했어요."); }
             catch (e) { admSay("삭제 실패 (" + ((e && e.code) || "") + ")"); }
           });
+          btns.appendChild(ed);
+          btns.appendChild(del);
           row.appendChild(left);
-          row.appendChild(del);
+          row.appendChild(btns);
           list.appendChild(row);
         });
       } catch (e) {
@@ -3626,7 +3665,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.0</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.1</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
