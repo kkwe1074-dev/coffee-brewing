@@ -2885,7 +2885,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.8</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.9</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -3908,14 +3908,31 @@
   const bsLog = document.getElementById("bsLog");
   const bsLogMemo = document.getElementById("bsLogMemo");
   const bsLogSummary = document.getElementById("bsLogSummary");
+  let pausedForConfirm = false;
   if (bsDoneBtn) {
     bsDoneBtn.addEventListener("click", () => {
+      if (tmRunning) {
+        tmBaseMs += Date.now() - tmStartTs;
+        tmRunning = false;
+        if (tmInt) { clearInterval(tmInt); tmInt = null; }
+        pausedForConfirm = true;
+        renderTimer();
+      } else {
+        pausedForConfirm = false;
+      }
       if (bsDoneConfirm) bsDoneConfirm.classList.remove("hide");
     });
   }
   if (bsDoneNo) {
     bsDoneNo.addEventListener("click", () => {
       if (bsDoneConfirm) bsDoneConfirm.classList.add("hide");
+      if (pausedForConfirm && !tmRunning) {
+        pausedForConfirm = false;
+        tmStartTs = Date.now();
+        tmRunning = true;
+        tmInt = setInterval(renderTimer, 200);
+        renderTimer();
+      }
     });
   }
   if (bsDoneYes) {
