@@ -3205,18 +3205,27 @@
       }
     }
 
+    let _brewAuthBusy = false;
     async function handleBrewUser(user) {
-      if (!user) return;
-      if (!gate || gate.classList.contains("on")) setMsg("확인 중…");
-      if (await allowed(user)) {
-        unlock(user);
-        syncBrewCloudOnUnlock().catch(() => {});
-      } else {
-        try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
-        const denyMsg = user.email + " 계정은 허용 목록에 없어요. 관리자에게 말씀해 주세요.";
-        lock("");
-        showBrewPopup("허용 명단 확인 필요", denyMsg);
-        try { await signOut(auth); } catch (e) {}
+      if (!user || _brewAuthBusy) return;
+      _brewAuthBusy = true;
+      try {
+        if (!gate || gate.classList.contains("on")) setMsg("확인 중…");
+        if (await allowed(user)) {
+          unlock(user);
+          syncBrewCloudOnUnlock().catch(() => {});
+        } else {
+          const deniedEmail = String(user.email || "").toLowerCase();
+          try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
+          const denyMsg = deniedEmail + " 계정은 허용 목록에 없어요. 관리자에게 말씀해 주세요.";
+          lock("");
+          showBrewPopup("허용 명단 확인 필요", denyMsg, () => {
+            openBrewReqModal(deniedEmail);
+          }, "등록 요청하기", "닫기");
+          try { await signOut(auth); } catch (e) {}
+        }
+      } finally {
+        _brewAuthBusy = false;
       }
     }
 
@@ -3249,7 +3258,7 @@
         setMsg("로그인에 실패했어요 (" + code + ")");
       }
     }
-    function openBrewReqModal(){
+    function openBrewReqModal(prefillEmail){
       try {
         let rm = document.getElementById("brewReqModal");
         if (!rm) {
@@ -3280,17 +3289,17 @@
             }
           };
         }
-        const curEmail = String((authEmailInput && authEmailInput.value) || "").trim();
+        const curEmail = String(prefillEmail || (authEmailInput && authEmailInput.value) || "").trim();
         if (curEmail) document.getElementById("brewReqEmail").value = curEmail;
         rm.style.display = "flex";
       } catch(_) {}
     }
     const authReqOpen = document.getElementById("authReqOpen");
-    authReqOpen && authReqOpen.addEventListener("click", openBrewReqModal);
+    authReqOpen && authReqOpen.addEventListener("click", () => openBrewReqModal(""));
 
     signInBtn && signInBtn.addEventListener("click", () => {
       showBrewPopup("이메일 사전 등록 확인", "관리자에게 Google 이메일 주소를 미리 등록하셨나요?", doBrewGoogleLogin, "네, 등록했어요", "아직이요", () => {
-        openBrewReqModal();
+        openBrewReqModal("");
       });
     });
 
@@ -3342,7 +3351,7 @@
         if (!dm) {
           dm = document.createElement("div");
           dm.id = "brewDenyModal";
-          dm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
+          dm.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px";
           dm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;text-align:center;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div id="brewDenyTitle" style="font-size:16px;font-weight:800;margin-bottom:8px"></div><p id="brewDenyTxt" style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cfd3dc"></p><div style="display:flex;gap:8px"><button type="button" id="brewDenyCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer;display:none">취소</button><button type="button" id="brewDenyOk" style="flex:1;height:44px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">확인</button></div></div>';
           document.body.appendChild(dm);
         }
@@ -3597,7 +3606,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.8</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.9</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7449,7 +7458,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.4.8";
+    const CUR = "1.4.9";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
