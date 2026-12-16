@@ -1740,6 +1740,10 @@
     color: var(--coffee);
   }
   .bs-timer-card {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 8px;
+    z-index: 15;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
@@ -2841,7 +2845,7 @@
             <button class="btn-add-bean" id="myRecNew" type="button" style="width:100%">+ 새 레시피 만들기</button>
           </div>
         </details>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.5</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.1.6</div>
       </section>
 
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
@@ -5305,24 +5309,25 @@
         const tEl = el.querySelector(".t");
         const cumEl = el.querySelector(".cum");
         const pourEl = el.querySelector(".pour");
-        const dEl = el.querySelector(".d");
+        const dEl = el.querySelector(".note");
+        const vEl = el.querySelector(".valve");
         const tTxt = tEl ? tEl.textContent : "";
         const cumTxt = cumEl ? cumEl.textContent : "";
         const pourTxt = pourEl ? pourEl.textContent : "";
-        const dTxt = dEl ? dEl.textContent : "";
+        const dTxt = [vEl ? vEl.textContent : "", dEl ? dEl.textContent : ""].join(" ");
         const acts = [];
-        if (/센터\s*푸어|중앙|가운데/.test(dTxt)) acts.push("센터 푸어");
-        if (/서클\s*푸어|원형|바깥/.test(dTxt)) acts.push("서클 푸어");
-        if (/스월링|스월|가볍게\s*흔/.test(dTxt)) acts.push("스월링");
-        if (/스위치\s*열|레버\s*열|열어/.test(dTxt)) acts.push("스위치 열기");
-        if (/스위치\s*닫|레버\s*닫|닫고|닫은/.test(dTxt)) acts.push("스위치 닫기");
-        if (/교반|스틱|저어/.test(dTxt)) acts.push("스틱 교반");
+        if (/센터|중앙|가운데/.test(dTxt)) acts.push("센터 푸어");
+        if (/서클|원형|바깥|나선/.test(dTxt)) acts.push("서클 푸어");
+        if (/스월|흔들|돌려/.test(dTxt)) acts.push("스월링");
+        if (/밸브\s*열|스위치\s*열|레버\s*열|열어|열림/.test(dTxt)) acts.push("스위치 열기");
+        if (/밸브\s*닫|스위치\s*닫|레버\s*닫|닫고|닫은|닫음/.test(dTxt)) acts.push("스위치 닫기");
+        if (/교반|스틱|저어|젓/.test(dTxt)) acts.push("교반");
         if (/뜸|블루밍/.test(dTxt)) acts.push("뜸 들이기");
         const actLabel = acts.length ? "[" + acts.join(" · ") + "] " : "";
         return {
           sec: Number(el.dataset.sec || 0),
           tTxt,
-          targetTxt: actLabel + (cumTxt ? (cumTxt + " 까지" + (pourTxt ? " (" + pourTxt + ")" : "")) : (pourTxt || "완료"))
+          targetTxt: actLabel + (cumTxt ? (cumTxt + " 까지" + (pourTxt ? " " + pourTxt : "")) : (pourTxt || "완료"))
         };
       };
 
