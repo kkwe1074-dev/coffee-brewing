@@ -2903,17 +2903,33 @@
 
     async function renderBrewRequests() {
       const rlist = document.getElementById("admReqList");
+      const rtitle = document.getElementById("admReqTitle");
       if (!rlist) return;
       rlist.innerHTML = "<p class='rbase-note'>요청 불러오는 중…</p>";
       try {
         const snap = await getDocs(collection(db, "brewing_requests"));
-        const rows = [];
+        const byEmail = {};
         snap.forEach((d) => {
           const data = d.data() || {};
           if ((data.status || "pending") !== "pending") return;
-          rows.push({ id: d.id, name: data.name || "", email: data.email || "", createdAt: data.createdAt || 0 });
+          const em = String(data.email || "").trim().toLowerCase();
+          if (!em) return;
+          const ts = data.createdAt || 0;
+          if (!byEmail[em]) {
+            byEmail[em] = { id: d.id, ids: [d.id], name: data.name || "", email: em, createdAt: ts };
+          } else {
+            byEmail[em].ids.push(d.id);
+            if (ts >= byEmail[em].createdAt) {
+              byEmail[em].id = d.id;
+              byEmail[em].name = data.name || byEmail[em].name;
+              byEmail[em].createdAt = ts;
+            }
+          }
         });
+        const rows = Object.keys(byEmail).map((k) => byEmail[k]);
         rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (rtitle) rtitle.innerHTML = rows.length ? ("📩 대기 중인 등록 요청 <span style='color:#d99a2b'>(" + rows.length + "건)</span>") : "📩 대기 중인 등록 요청";
+        if (acctBtn) acctBtn.textContent = rows.length ? ("계정 · 요청 " + rows.length) : "계정";
         if (!rows.length) { rlist.innerHTML = "<p class='rbase-note'>대기 중인 요청이 없어요.</p>"; return; }
         rlist.innerHTML = "";
         rows.forEach((item) => {
@@ -2933,7 +2949,9 @@
             okb.disabled = true; nob.disabled = true; okb.textContent = "처리 중";
             try {
               await setDoc(doc(db, "allowed", item.email), { name: item.name || "", addedAt: Date.now() });
-              await updateDoc(doc(db, "brewing_requests", item.id), { status: "approved", handledAt: Date.now() });
+              for (let i = 0; i < item.ids.length; i++) {
+                await updateDoc(doc(db, "brewing_requests", item.ids[i]), { status: "approved", handledAt: Date.now() });
+              }
               admSay((item.name || item.email) + " 승인 완료!");
               renderBrewRequests();
               renderAllow();
@@ -2945,7 +2963,9 @@
           nob.addEventListener("click", async () => {
             okb.disabled = true; nob.disabled = true; okb.textContent = "처리 중";
             try {
-              await updateDoc(doc(db, "brewing_requests", item.id), { status: "rejected", handledAt: Date.now() });
+              for (let i = 0; i < item.ids.length; i++) {
+                await updateDoc(doc(db, "brewing_requests", item.ids[i]), { status: "rejected", handledAt: Date.now() });
+              }
               admSay("요청을 거절했어요.");
               renderBrewRequests();
             } catch (e) {
@@ -3577,7 +3597,7 @@
         </details>
         <div class="adm-box hide" id="admBox">
           <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:8px">관리자 전용</div>
-          <h3>📩 대기 중인 등록 요청</h3>
+          <h3 id="admReqTitle">📩 대기 중인 등록 요청</h3>
           <div id="admReqList" style="margin-bottom:12px"></div>
           <h3>🔐 허용 명단</h3>
           <p class="rbase-note">여기 넣은 구글 계정만 이 앱을 열 수 있어요.</p>
@@ -3606,7 +3626,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.4.9</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.0</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7458,7 +7478,7 @@
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
-    const CUR = "1.4.9";
+    const CUR = "1.5.0";
     setTimeout(() => {
       fetch("./index.html?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.text() : "")
