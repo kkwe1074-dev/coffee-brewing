@@ -3839,7 +3839,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.7.0</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.7.1</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -6870,7 +6870,7 @@
     const base = brewMode === "hot" ? t.total : t.water;
     const cardEl = buildRecipeCard(rec, base, t);
     bsRecipeSlot.appendChild(cardEl);
-    const metaTemp = rec.temp ? (rec.temp + "°C") : "";
+    const metaTemp = rec.temp ? (/°C\s*$/.test(String(rec.temp)) ? String(rec.temp) : (rec.temp + "°C")) : "";
     const metaGrind = rec.grind ? rec.grind : "";
     bsSub.textContent = [
       (brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio,
