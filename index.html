@@ -3838,7 +3838,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.6</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.7</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -5948,24 +5948,37 @@
     const baseOde = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (rb.ode || rpGrind.ode);
     let c40Val = baseC40;
     let odeVal = baseOde;
+    const doseShift = dose >= 30 ? 2 : (dose >= 20 ? 1 : 0);
     if (isTeaLike()) {
-      const shiftedC40 = shiftGrind(baseC40, 2, 0);
-      const shiftedOde = shiftGrind(baseOde, 2, 1);
-      c40Val = (parseFloat(shiftedC40) >= parseFloat(g.c40.pick)) ? shiftedC40 : g.c40.pick;
-      odeVal = (parseFloat(shiftedOde) >= parseFloat(g.ode.pick)) ? shiftedOde : g.ode.pick;
-    } else if (DRIP_SHIFT[rec.dripper]) {
-      c40Val = shiftGrind(c40Val, DRIP_SHIFT[rec.dripper].c40, 0);
-      odeVal = shiftGrind(odeVal, DRIP_SHIFT[rec.dripper].ode, 1);
+      const shiftedC40 = shiftGrind(baseC40, 2 + doseShift, 0);
+      const shiftedOde = shiftGrind(baseOde, 2 + doseShift, 1);
+      const minC40 = shiftGrind(g.c40.pick, doseShift, 0);
+      const minOde = shiftGrind(g.ode.pick, doseShift, 1);
+      c40Val = (parseFloat(shiftedC40) >= parseFloat(minC40)) ? shiftedC40 : minC40;
+      odeVal = (parseFloat(shiftedOde) >= parseFloat(minOde)) ? shiftedOde : minOde;
+    } else {
+      if (DRIP_SHIFT[rec.dripper]) {
+        c40Val = shiftGrind(c40Val, DRIP_SHIFT[rec.dripper].c40, 0);
+        odeVal = shiftGrind(odeVal, DRIP_SHIFT[rec.dripper].ode, 1);
+      }
+      if (doseShift > 0) {
+        c40Val = shiftGrind(c40Val, doseShift, 0);
+        odeVal = shiftGrind(odeVal, doseShift, 1);
+      }
     }
 
     const chips = document.createElement("div");
     chips.className = "grind-chips";
     const picked = selectedGrinders();
     const soloPick = picked.length === 1 ? picked[0].id : "";
+    const extraShift = (isTeaLike() ? 2 : 0) + doseShift;
+    const chipTag = (isTeaLike() && doseShift > 0)
+      ? " (티라이크·대용량 적용됨)"
+      : (isTeaLike() ? " (티라이크용 적용됨)" : (doseShift > 0 ? " (20g+ 적용됨)" : ""));
     picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "",
       (rec.grinds && rec.grinds[gr.id])
-        ? (isTeaLike() ? shiftGrind(rec.grinds[gr.id], 2, gr.id === "c40" ? 0 : 1) : rec.grinds[gr.id])
-        : ((rec.custom && rec.grind && gr.id === soloPick) ? (isTeaLike() ? shiftGrind(rec.grind, 2, gr.id === "c40" ? 0 : 1) : rec.grind) : (gr.id === "c40" ? c40Val : odeVal))
+        ? (extraShift > 0 ? shiftGrind(rec.grinds[gr.id], extraShift, gr.id === "c40" ? 0 : 1) : rec.grinds[gr.id])
+        : ((rec.custom && rec.grind && gr.id === soloPick) ? (extraShift > 0 ? shiftGrind(rec.grind, extraShift, gr.id === "c40" ? 0 : 1) : rec.grind) : (gr.id === "c40" ? c40Val : odeVal))
     ]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
@@ -5974,13 +5987,13 @@
       n.textContent = gname;
       const val = document.createElement("b");
       val.textContent = unit ? String(v || "").replace(/클릭+$/, "") : v;
-      c.append(n, val, document.createTextNode(unit + (isTeaLike() ? " (티라이크용)" : "")));
+      c.append(n, val, document.createTextNode(unit + chipTag));
       chips.appendChild(c);
     });
-    if (dose >= 20) {
+    if (doseShift > 0) {
       const al = document.createElement("span");
       al.className = "grind-alert";
-      al.textContent = "20g+ · 1~2클릭 풀기";
+      al.textContent = (dose >= 30 ? "30g+" : "20g+") + " · +" + doseShift + "클릭(눈금) 적용됨";
       chips.appendChild(al);
     }
     if (isTeaLike()) {
