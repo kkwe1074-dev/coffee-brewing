@@ -3627,22 +3627,26 @@
 
   <main id="brewGuide" aria-label="브루잉 가이드">
     <div class="bean-pick-bar hide" id="beanPickBar" aria-label="즐겨찾기 원두 빠른 선택"></div>
-    <div class="roast-bar" id="roastBar" role="group" aria-label="Roast Level">
-      <span class="roast-label">ROAST</span>
-      <div class="roast-seg">
-        <button class="roast-chip" data-roast="light" type="button"><span class="roast-dot"></span>LIGHT</button>
-        <button class="roast-chip" data-roast="medium" type="button"><span class="roast-dot"></span>MEDIUM</button>
-        <button class="roast-chip" data-roast="dark" type="button"><span class="roast-dot"></span>DARK</button>
-        <button class="roast-chip" data-roast="gesha" type="button"><span class="roast-dot"></span>GEISHA</button>
-      </div>
-    </div>
     <div class="active-bean-card hide" id="activeBeanCard"></div>
-    <section class="console" aria-label="도징 조절">
-      <div class="console-top">
-        <div class="console-title">☕ 원두 도징 <span>10 ~ 85g · 0.5g씩</span></div>
-        <div class="mode-switch" id="modeSwitch" role="group" aria-label="핫 / 아이스">
-          <button class="mode-btn on" data-mode="hot" type="button">HOT</button>
-          <button class="mode-btn" data-mode="ice" type="button">ICE</button>
+    <section class="console" aria-label="추출 세팅">
+      <div class="console-top" id="consoleToggleHead" style="cursor:pointer;gap:8px">
+        <div class="console-title" style="min-width:0">☕ 추출 세팅 <span id="consoleSummary">10 ~ 85g · 0.5g씩</span></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <div class="mode-switch" id="modeSwitch" role="group" aria-label="핫 / 아이스">
+            <button class="mode-btn on" data-mode="hot" type="button">HOT</button>
+            <button class="mode-btn" data-mode="ice" type="button">ICE</button>
+          </div>
+          <button type="button" id="consoleFoldBtn" aria-expanded="true" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">▴ 접기</button>
+        </div>
+      </div>
+      <div id="consoleBody">
+      <div class="roast-bar" id="roastBar" role="group" aria-label="Roast Level" style="margin:8px 0 10px">
+        <span class="roast-label">ROAST</span>
+        <div class="roast-seg">
+          <button class="roast-chip" data-roast="light" type="button"><span class="roast-dot"></span>LIGHT</button>
+          <button class="roast-chip" data-roast="medium" type="button"><span class="roast-dot"></span>MEDIUM</button>
+          <button class="roast-chip" data-roast="dark" type="button"><span class="roast-dot"></span>DARK</button>
+          <button class="roast-chip" data-roast="gesha" type="button"><span class="roast-dot"></span>GEISHA</button>
         </div>
       </div>
       <div id="servingsWrap" style="margin:8px 0 10px;padding:10px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)">
@@ -3692,6 +3696,7 @@
       </div>
       <div class="console-quick-grind" id="consoleQuickGrind">하리오 스위치 · 93°C · C40 23클릭</div>
       <p class="brew-scale-note" id="brewScaleNote">선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.</p>
+      </div>
     </section>
 
     <div class="dripper-bar" id="dripperBar" role="group" aria-label="드리퍼 선택">
@@ -3817,7 +3822,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.9</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.0</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -5356,6 +5361,13 @@
     modeBtns.forEach(b => b.classList.toggle("on", b.dataset.mode === brewMode));
     const msEl = document.getElementById("modeSwitch");
     if (msEl) msEl.dataset.mode = brewMode;
+    const sumEl = document.getElementById("consoleSummary");
+    if (sumEl) {
+      const rLab = String(currentRoast || "light").toUpperCase();
+      sumEl.textContent = rLab + " · " + (brewMode === "hot" ? "HOT" : "ICE")
+        + (servings > 1 ? (" · " + servings + "인(" + (servings * cupMl) + "ml)") : "")
+        + " · " + dose + "g · 1:" + currentRatio;
+    }
     if (brewScaleNote) {
       if (servings > 1) {
         brewScaleNote.textContent = "👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) — 원두가 물을 머금는 양(×2)까지 계산해 원두 " + dose + "g · 총 물양 " + t.total + "g으로 세팅했습니다."
@@ -5452,12 +5464,34 @@
     });
   });
   modeBtns.forEach(b => {
-    b.addEventListener("click", () => {
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
       brewMode = b.dataset.mode;
       saveBrew();
       renderActiveBean();
     });
   });
+  (function initConsoleFold(){
+    const head = document.getElementById("consoleToggleHead");
+    const body = document.getElementById("consoleBody");
+    const fBtn = document.getElementById("consoleFoldBtn");
+    if (!head || !body || !fBtn) return;
+    let folded = localStorage.getItem("brew:console_folded") === "1";
+    function applyFold(){
+      body.style.display = folded ? "none" : "";
+      fBtn.textContent = folded ? "▾ 펼치기" : "▴ 접기";
+      fBtn.setAttribute("aria-expanded", folded ? "false" : "true");
+    }
+    applyFold();
+    function toggleFold(ev){
+      if (ev && ev.target && ev.target.closest && ev.target.closest("#modeSwitch")) return;
+      folded = !folded;
+      localStorage.setItem("brew:console_folded", folded ? "1" : "0");
+      applyFold();
+    }
+    fBtn.addEventListener("click", (ev) => { ev.stopPropagation(); toggleFold(); });
+    head.addEventListener("click", toggleFold);
+  })();
   const dripBarEl = document.getElementById("dripperBar");
   const dripMoreBtn = document.getElementById("dripMoreBtn");
   const dripAllPanel = document.getElementById("dripAllPanel");
