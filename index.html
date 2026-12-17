@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>html,body,button,a,input,select,textarea{touch-action:manipulation}</style>
 <title>Brewing Guide</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1542,10 +1542,12 @@
     right: 0;
     bottom: 0;
     z-index: 40;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
     background: var(--surface);
     border-top: 1px solid var(--line);
     box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
-    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     display: flex;
     justify-content: center;
   }
@@ -3837,7 +3839,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.8</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.9</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
