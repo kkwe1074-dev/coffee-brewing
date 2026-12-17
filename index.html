@@ -3642,7 +3642,6 @@
             <button class="mode-btn on" data-mode="hot" type="button">HOT</button>
             <button class="mode-btn" data-mode="ice" type="button">ICE</button>
           </div>
-          <button type="button" id="consoleFoldBtn" aria-expanded="true" style="display:none;padding:7px 12px;border-radius:10px;border:1.5px solid rgba(224,169,79,.65);background:rgba(224,169,79,.18);color:#E0A94F;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap">▾ 펼치기</button>
         </div>
       </div>
       <div id="consoleBody">
@@ -3710,9 +3709,9 @@
           </div>
           <div class="console-quick-grind" id="consoleQuickGrind">하리오 스위치 · 93°C · C40 23클릭</div>
           <p class="brew-scale-note" id="brewScaleNote">선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.</p>
-          <button type="button" id="consoleFoldBottomBtn" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(224,169,79,.55);background:rgba(224,169,79,.14);color:#E0A94F;font-size:12.5px;font-weight:900;cursor:pointer;letter-spacing:.02em">▴ 추출 세팅 접기</button>
         </div>
       </div>
+      <button type="button" id="consoleFoldBottomBtn" aria-expanded="true" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(224,169,79,.55);background:rgba(224,169,79,.14);color:#E0A94F;font-size:12.5px;font-weight:900;cursor:pointer;letter-spacing:.02em">▴ 추출 세팅 접기</button>
     </section>
 
     <div class="dripper-bar" id="dripperBar" role="group" aria-label="드리퍼 선택">
@@ -3838,7 +3837,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.7</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.8</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -5490,14 +5489,13 @@
   (function initConsoleFold(){
     const head = document.getElementById("consoleToggleHead");
     const body = document.getElementById("consoleBody");
-    const fBtn = document.getElementById("consoleFoldBtn");
     const bBtn = document.getElementById("consoleFoldBottomBtn");
-    if (!head || !body || !fBtn) return;
+    if (!head || !body || !bBtn) return;
     let folded = localStorage.getItem("brew:console_folded") === "1";
     function applyFold(){
       body.style.display = folded ? "none" : "";
-      fBtn.style.display = folded ? "" : "none";
-      fBtn.setAttribute("aria-expanded", folded ? "false" : "true");
+      bBtn.textContent = folded ? "▾ 추출 세팅 펼치기" : "▴ 추출 세팅 접기";
+      bBtn.setAttribute("aria-expanded", folded ? "false" : "true");
     }
     applyFold();
     function toggleFold(ev){
@@ -5506,8 +5504,7 @@
       localStorage.setItem("brew:console_folded", folded ? "1" : "0");
       applyFold();
     }
-    fBtn.addEventListener("click", (ev) => { ev.stopPropagation(); toggleFold(); });
-    if (bBtn) bBtn.addEventListener("click", (ev) => { ev.stopPropagation(); toggleFold(); });
+    bBtn.addEventListener("click", (ev) => { ev.stopPropagation(); toggleFold(); });
     head.addEventListener("click", toggleFold);
   })();
   const dripBarEl = document.getElementById("dripperBar");
