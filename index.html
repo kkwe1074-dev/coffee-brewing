@@ -3839,7 +3839,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.6.9</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.7.0</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -7833,8 +7833,8 @@
           if (m && m[1] && m[1] !== CUR && !document.getElementById("brewUpdBar")) {
             const b = document.createElement("div");
             b.id = "brewUpdBar";
-            b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#1f1c18;border:1px solid rgba(200,135,75,.55);color:#f5f0e8;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.45)";
-            b.innerHTML = '<span>새 버전(v' + m[1] + ')이 업데이트됐어요.</span><button type="button" style="border:0;background:#c8874b;color:#111;font-weight:800;font-size:12px;padding:6px 11px;border-radius:8px;cursor:pointer">새로고침</button>';
+            b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:#1f1c18;border:1px solid rgba(200,135,75,.55);color:#f5f0e8;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.45)";
+            b.innerHTML = '<div style="min-width:0;line-height:1.45"><div style="font-weight:800">새 버전(v' + m[1] + ')이 업데이트됐어요.</div><div style="font-size:11px;color:#b8afa4;margin-top:2px">새로고침만 누르면 바로 적용돼요. (아이콘·화면이 안 바뀔 때만 홈 화면에 다시 추가)</div></div><button type="button" style="flex-shrink:0;border:0;background:#c8874b;color:#111;font-weight:800;font-size:12px;padding:8px 12px;border-radius:8px;cursor:pointer">새로고침</button>';
             b.querySelector("button").onclick = () => {
               location.replace(location.pathname + "?v=" + Date.now());
             };
