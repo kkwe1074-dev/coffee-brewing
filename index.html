@@ -3639,17 +3639,41 @@
     <div class="active-bean-card hide" id="activeBeanCard"></div>
     <section class="console" aria-label="도징 조절">
       <div class="console-top">
-        <div class="console-title">☕ 원두 도징 <span>10 ~ 40g · 0.5g씩</span></div>
+        <div class="console-title">☕ 원두 도징 <span>10 ~ 85g · 0.5g씩</span></div>
         <div class="mode-switch" id="modeSwitch" role="group" aria-label="핫 / 아이스">
           <button class="mode-btn on" data-mode="hot" type="button">HOT</button>
           <button class="mode-btn" data-mode="ice" type="button">ICE</button>
+        </div>
+      </div>
+      <div id="servingsWrap" style="margin:8px 0 10px;padding:10px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;font-weight:800;color:var(--muted)">👥 인원</span>
+          <div id="servingsBtns" style="display:flex;gap:5px">
+            <button type="button" class="ratio-pill active" data-srv="1">1인분</button>
+            <button type="button" class="ratio-pill" data-srv="2">2인분</button>
+            <button type="button" class="ratio-pill" data-srv="3">3인분</button>
+            <button type="button" class="ratio-pill" data-srv="4">4인분</button>
+          </div>
+        </div>
+        <div id="cupMlRow" style="display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span style="font-size:11.5px;font-weight:800;color:var(--muted)">1인당 음료량</span>
+            <div style="display:flex;align-items:center;gap:5px">
+              <button type="button" class="ratio-pill cup-pre" data-ml="150">150</button>
+              <button type="button" class="ratio-pill cup-pre active" data-ml="200">200</button>
+              <button type="button" class="ratio-pill cup-pre" data-ml="250">250</button>
+              <input type="number" id="cupMlInput" value="200" min="80" max="450" step="10" inputmode="numeric" aria-label="1인당 음료량 ml" style="width:58px;padding:5px 6px;border-radius:8px;border:1px solid rgba(224,169,79,.45);background:rgba(0,0,0,.28);color:#fff;font-size:12px;font-weight:800;text-align:center">
+              <span style="font-size:11.5px;color:var(--muted);font-weight:700">ml</span>
+            </div>
+          </div>
+          <div id="cupMlSummary" style="font-size:11px;color:#E0A94F;font-weight:700;margin-top:6px;text-align:right"></div>
         </div>
       </div>
       <div class="console-mid">
         <div class="dose-stepper">
           <button class="dose-btn" data-dose="-0.5" type="button" aria-label="도징 0.5g 줄이기">−</button>
           <label class="dose-field">
-            <input type="number" id="beanGrams" value="15" min="10" max="40" step="0.5" inputmode="decimal" aria-label="원두 도징량 그램">
+            <input type="number" id="beanGrams" value="15" min="10" max="85" step="0.5" inputmode="decimal" aria-label="원두 도징량 그램">
             <span>g</span>
           </label>
           <button class="dose-btn" data-dose="0.5" type="button" aria-label="도징 0.5g 늘리기">+</button>
@@ -3793,7 +3817,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.8</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.9</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -4156,7 +4180,7 @@
 
 <script>
 (function() {
-  const DOSE_MIN = 10, DOSE_MAX = 40;
+  const DOSE_MIN = 10, DOSE_MAX = 85;
   const RATIOS = [14, 15, 16, 16.5];
   const RATIO_LABEL = { 14: "진하게", 15: "표준", 16: "깔끔하게", 16.5: "티라이크" };
 
@@ -5303,17 +5327,44 @@
     return { total: total, water: total - ice, ice: ice };
   }
 
+  let servings = Math.max(1, Math.min(4, Number(localStorage.getItem("brew:servings") || 1) || 1));
+  let cupMl = Math.max(80, Math.min(450, Number(localStorage.getItem("brew:cupml") || 200) || 200));
+
+  function applyServingsDose() {
+    if (servings <= 1) return;
+    const targetDrink = servings * cupMl;
+    const effRatio = Math.max(10, currentRatio - 2);
+    const calc = Math.round((targetDrink / effRatio) * 2) / 2;
+    dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, calc));
+  }
+
   function syncConsole(opts) {
     const t = brewTotals();
     if (!(opts && opts.skipDose)) doseInput.value = String(dose);
+    const srvBtns = document.querySelectorAll("#servingsBtns [data-srv]");
+    srvBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.srv) === servings));
+    const cupRow = document.getElementById("cupMlRow");
+    const cupIn = document.getElementById("cupMlInput");
+    const cupSum = document.getElementById("cupMlSummary");
+    if (cupRow) cupRow.style.display = servings > 1 ? "" : "none";
+    if (cupIn && !(opts && opts.skipCupIn)) cupIn.value = String(cupMl);
+    document.querySelectorAll(".cup-pre").forEach(b => b.classList.toggle("active", Number(b.dataset.ml) === cupMl));
+    if (cupSum && servings > 1) {
+      cupSum.textContent = servings + "인분 × " + cupMl + "ml = 총 " + (servings * cupMl) + "ml 목표 · 원두 " + dose + "g 자동 세팅";
+    }
     ratioPills.forEach(p => p.classList.toggle("active", Number(p.dataset.ratio) === currentRatio));
     modeBtns.forEach(b => b.classList.toggle("on", b.dataset.mode === brewMode));
     const msEl = document.getElementById("modeSwitch");
     if (msEl) msEl.dataset.mode = brewMode;
     if (brewScaleNote) {
-      brewScaleNote.textContent = isTeaLike()
-        ? "🍵 티라이크 — 물양은 도징량 × 16.5로 잡히고, 레시피 카드의 온도·분쇄도·포인트도 차처럼 맑게 내리는 세팅으로 바뀝니다."
-        : "선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.";
+      if (servings > 1) {
+        brewScaleNote.textContent = "👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) — 원두가 물을 머금는 양(×2)까지 계산해 원두 " + dose + "g · 총 물양 " + t.total + "g으로 세팅했습니다."
+          + (dose >= 35 ? " (30g 이상 대용량이라 분쇄도를 2~3클릭 풀어 주세요!)" : "");
+      } else {
+        brewScaleNote.textContent = isTeaLike()
+          ? "🍵 티라이크 — 물양은 도징량 × 16.5로 잡히고, 레시피 카드의 온도·분쇄도·포인트도 차처럼 맑게 내리는 세팅으로 바뀝니다."
+          : "선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.";
+      }
     }
     if (brewMode === "hot") {
       const bloom = Math.round(t.total * 0.2);
@@ -5337,8 +5388,44 @@
     localStorage.setItem("brew:grams", String(dose));
     localStorage.setItem("brew:ratio", String(currentRatio));
     localStorage.setItem("brew:mode", brewMode);
+    localStorage.setItem("brew:servings", String(servings));
+    localStorage.setItem("brew:cupml", String(cupMl));
     syncConsole(opts);
     renderBrewPanels();
+  }
+
+  document.querySelectorAll("#servingsBtns [data-srv]").forEach(b => {
+    b.addEventListener("click", () => {
+      const prevSrv = servings;
+      servings = Math.max(1, Math.min(4, Number(b.dataset.srv) || 1));
+      if (servings > 1) {
+        applyServingsDose();
+      } else if (prevSrv > 1) {
+        dose = 15;
+      }
+      saveBrew();
+      renderActiveBean();
+    });
+  });
+  document.querySelectorAll(".cup-pre").forEach(b => {
+    b.addEventListener("click", () => {
+      cupMl = Number(b.dataset.ml) || 200;
+      applyServingsDose();
+      saveBrew();
+      renderActiveBean();
+    });
+  });
+  const cupMlInputEl = document.getElementById("cupMlInput");
+  if (cupMlInputEl) {
+    cupMlInputEl.addEventListener("input", () => {
+      const v = parseInt(cupMlInputEl.value, 10);
+      if (!Number.isFinite(v)) return;
+      cupMl = Math.max(80, Math.min(450, v));
+      applyServingsDose();
+      saveBrew({ skipCupIn: true });
+      renderActiveBean();
+    });
+    cupMlInputEl.addEventListener("change", () => { cupMlInputEl.value = String(cupMl); });
   }
 
   document.querySelectorAll(".dose-btn").forEach(b => {
@@ -5359,6 +5446,7 @@
   ratioPills.forEach(p => {
     p.addEventListener("click", () => {
       currentRatio = Number(p.dataset.ratio);
+      if (servings > 1) applyServingsDose();
       saveBrew();
       renderActiveBean();
     });
