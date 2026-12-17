@@ -3793,7 +3793,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.7</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.5.8</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -4200,7 +4200,7 @@
       ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" } }
     }
   };
-  const TEA_TIP = "90~92°C · 표준보다 분쇄 2클릭 안팎 굵게 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
+  const TEA_TIP = "90~92°C · 표준보다 +2클릭(오드2 +2눈금) 굵게 자동 반영됨 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
   const TEA_NOTE_SWAPS = [["가볍게 스월링", "스월링 없이 얌전히"], ["스월링 후 대기", "살짝만 흔들고 대기"], ["서버 스월", "서버 살짝 흔들기"]];
 
   const GRIND_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
@@ -5804,10 +5804,16 @@
 
     const g = isTeaLike() ? (TEA_GRIND[rec.dripper] || TEA_GRIND.v60)[brewMode] : (GRIND[rec.dripper] || GRIND.v60)[brewMode];
     const rpGrind = rpMode[rec.dripper] || rpMode.v60;
-    let c40Val = isTeaLike() ? g.c40.pick : ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (rb.c40 || rpGrind.c40));
-    let odeVal = isTeaLike() ? g.ode.pick : ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (rb.ode || rpGrind.ode));
-    // 칼리타는 평탄 베드라 물 빠짐이 느려 한 단계 굵게 잡는다 (티라이크는 이미 반영됨)
-    if (DRIP_SHIFT[rec.dripper] && !isTeaLike()) {
+    const baseC40 = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (rb.c40 || rpGrind.c40);
+    const baseOde = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (rb.ode || rpGrind.ode);
+    let c40Val = baseC40;
+    let odeVal = baseOde;
+    if (isTeaLike()) {
+      const shiftedC40 = shiftGrind(baseC40, 2, 0);
+      const shiftedOde = shiftGrind(baseOde, 2, 1);
+      c40Val = (parseFloat(shiftedC40) >= parseFloat(g.c40.pick)) ? shiftedC40 : g.c40.pick;
+      odeVal = (parseFloat(shiftedOde) >= parseFloat(g.ode.pick)) ? shiftedOde : g.ode.pick;
+    } else if (DRIP_SHIFT[rec.dripper]) {
       c40Val = shiftGrind(c40Val, DRIP_SHIFT[rec.dripper].c40, 0);
       odeVal = shiftGrind(odeVal, DRIP_SHIFT[rec.dripper].ode, 1);
     }
@@ -5818,8 +5824,8 @@
     const soloPick = picked.length === 1 ? picked[0].id : "";
     picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "",
       (rec.grinds && rec.grinds[gr.id])
-        ? rec.grinds[gr.id]
-        : ((rec.custom && rec.grind && gr.id === soloPick) ? rec.grind : (gr.id === "c40" ? c40Val : odeVal))
+        ? (isTeaLike() ? shiftGrind(rec.grinds[gr.id], 2, gr.id === "c40" ? 0 : 1) : rec.grinds[gr.id])
+        : ((rec.custom && rec.grind && gr.id === soloPick) ? (isTeaLike() ? shiftGrind(rec.grind, 2, gr.id === "c40" ? 0 : 1) : rec.grind) : (gr.id === "c40" ? c40Val : odeVal))
     ]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
@@ -5828,7 +5834,7 @@
       n.textContent = gname;
       const val = document.createElement("b");
       val.textContent = unit ? String(v || "").replace(/클릭+$/, "") : v;
-      c.append(n, val, document.createTextNode(unit));
+      c.append(n, val, document.createTextNode(unit + (isTeaLike() ? " (티라이크용)" : "")));
       chips.appendChild(c);
     });
     if (dose >= 20) {
@@ -5841,7 +5847,7 @@
       const tea = document.createElement("span");
       tea.className = "gchip tea";
       const tb = document.createElement("b");
-      tb.textContent = "🍵 티라이크 · 2클릭 안팎 굵게";
+      tb.textContent = "🍵 티라이크 · +2클릭(눈금) 자동 반영됨";
       tea.appendChild(tb);
       chips.appendChild(tea);
     }
@@ -6290,10 +6296,20 @@
       const gg = isTeaLike() ? (TEA_GRIND[activeD] || TEA_GRIND.v60)[brewMode] : (GRIND[activeD] || GRIND.v60)[brewMode];
       const rpM = ROAST_PROFILES[currentRoast][brewMode];
       const rpG = rpM[activeD] || rpM.v60;
-      let c40v = isTeaLike() ? gg.c40.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].c40 : (rb2.c40 || rpG.c40));
-      let odev = isTeaLike() ? gg.ode.pick : ((sb && pr && pr[brewMode]) ? pr[brewMode].ode : (rb2.ode || rpG.ode));
-      if (DRIP_SHIFT[activeD] && !isTeaLike()) { c40v = shiftGrind(c40v, DRIP_SHIFT[activeD].c40, 0); odev = shiftGrind(odev, DRIP_SHIFT[activeD].ode, 1); }
-      const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + String(c40v || "").replace(/클릭+$/, "") + "클릭" : "오드2 " + odev).join(" · ");
+      const baseC40v = (sb && pr && pr[brewMode]) ? pr[brewMode].c40 : (rb2.c40 || rpG.c40);
+      const baseOdev = (sb && pr && pr[brewMode]) ? pr[brewMode].ode : (rb2.ode || rpG.ode);
+      let c40v = baseC40v;
+      let odev = baseOdev;
+      if (isTeaLike()) {
+        const sC = shiftGrind(baseC40v, 2, 0), sO = shiftGrind(baseOdev, 2, 1);
+        c40v = (parseFloat(sC) >= parseFloat(gg.c40.pick)) ? sC : gg.c40.pick;
+        odev = (parseFloat(sO) >= parseFloat(gg.ode.pick)) ? sO : gg.ode.pick;
+      } else if (DRIP_SHIFT[activeD]) {
+        c40v = shiftGrind(c40v, DRIP_SHIFT[activeD].c40, 0);
+        odev = shiftGrind(odev, DRIP_SHIFT[activeD].ode, 1);
+      }
+      const teaSuffix = isTeaLike() ? "(티라이크용)" : "";
+      const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + String(c40v || "").replace(/클릭+$/, "") + "클릭" + teaSuffix : "오드2 " + odev + teaSuffix).join(" · ");
       qgEl.innerHTML = "<span>" + dName + " · " + tVal + "</span><b>" + pGr + "</b>";
     }
     const gridEl = document.getElementById("rcpGrid");
