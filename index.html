@@ -3633,7 +3633,7 @@
     </div>
     <div class="hdr-actions">
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
-      <button type="button" class="beta-badge" id="brewBetaBtn" aria-label="베타 테스트 오류 제보" style="padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#ffb340;background:rgba(255,159,10,.14);border:1px solid rgba(255,159,10,.36);cursor:pointer;white-space:nowrap">BETA TEST</button>
+      <button type="button" class="beta-badge" id="brewBetaBtn" aria-label="오류 제보" style="padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.2px;color:#ffb340;background:rgba(255,159,10,.14);border:1px solid rgba(255,159,10,.36);cursor:pointer;white-space:nowrap">오류제보</button>
       <button class="hdr-gear-btn hdr-refresh-btn" id="quickScanBtn" type="button" aria-label="라벨 스캔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="hdr-gear-btn hdr-refresh-btn hdr-guide-btn" id="openGuideBtn" type="button" aria-label="사용 설명서 · 추출 가이드">?</button>
       <button class="hdr-gear-btn hdr-refresh-btn" id="refreshAppBtn" type="button" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
@@ -3934,7 +3934,7 @@
             <h3 style="margin:0">🐞 오류 제보함</h3>
             <button id="admRepRefresh" type="button" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;font-size:12px;cursor:pointer">새로고침</button>
           </div>
-          <p class="rbase-note" style="margin-top:6px">회원분들이 베타 배지로 보낸 오류 제보입니다.</p>
+          <p class="rbase-note" style="margin-top:6px">오류 제보 배지로 보낸 내역입니다.</p>
           <div id="admReportList"></div>
         </div>
         <div class="acct-row" id="acctRow">
@@ -8117,7 +8117,7 @@
     grind: { title: "⚙️ 분쇄도 기준표", el: document.getElementById("refPanelGrind") },
     gear: { title: "⚙️ 설정 · 장비 · 레시피", el: document.getElementById("refPanelGear") },
     guide: { title: "📘 사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") },
-    report: { title: "🐞 베타 테스트 오류 제보", el: document.getElementById("refPanelReport") }
+    report: { title: "🐞 오류 제보", el: document.getElementById("refPanelReport") }
   };
   function openRefSheet(key) {
     const useTeaGuide = (document.body.classList.contains("tea-theme") && (key === "guide" || key === "gear"));
@@ -8139,19 +8139,7 @@
   if (openGuideBtn) openGuideBtn.addEventListener("click", () => openRefSheet("guide"));
   const brewBetaBtn = document.getElementById("brewBetaBtn");
   if (brewBetaBtn) brewBetaBtn.addEventListener("click", () => {
-    let ov = document.getElementById("brewBetaModal");
-    if (ov) { ov.style.display = "flex"; return; }
-    ov = document.createElement("div");
-    ov.id = "brewBetaModal";
-    ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px";
-    const card = document.createElement("div");
-    card.style.cssText = "width:100%;max-width:320px;background:#1b1917;color:#f5f0e8;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px";
-    card.innerHTML = '<div style="font-size:15.5px;font-weight:800;margin-bottom:6px">베타 테스트</div><div style="font-size:13.5px;color:#b8b0a4;margin-bottom:16px">오류 제보로 이동할까요?</div><div style="display:flex;gap:8px"><button type="button" id="bbNo" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#f5f0e8;font-weight:700;cursor:pointer">취소</button><button type="button" id="bbGo" style="flex:1;padding:10px;border-radius:10px;border:0;background:#c8874b;color:#111;font-weight:800;cursor:pointer">이동하기</button></div>';
-    ov.appendChild(card);
-    ov.addEventListener("click", e => { if (e.target === ov) ov.style.display = "none"; });
-    document.body.appendChild(ov);
-    document.getElementById("bbNo").onclick = () => { ov.style.display = "none"; };
-    document.getElementById("bbGo").onclick = () => { ov.style.display = "none"; openRefSheet("report"); };
+    openRefSheet("report");
   });
   (function initBrewReportUI(){
     const catsWrap = document.getElementById("repCats");
