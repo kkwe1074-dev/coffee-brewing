@@ -3015,14 +3015,14 @@
   <div class="auth-gate on" id="authGate">
     <div class="auth-card">
       <div id="brewKakaoWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:12px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
-        <div class="auth-warn-title" data-ico="alert"><span>카카오톡 안에서 열렸어요</span></div>
-        카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있어요.<br>
+        <div class="auth-warn-title" data-ico="alert"><span>카카오톡 안에서 열렸습니다</span></div>
+        카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있습니다.<br>
         <b>아이폰:</b> 오른쪽 아래 <b>⋯</b> → <b>Safari로 열기</b><br>
         <b>안드로이드:</b> 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>
       </div>
       <div class="auth-mark" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2.5M10 2v2.5M14 2v2.5"/></svg></div>
       <div class="auth-brand">BREWING GUIDE</div>
-      <p class="auth-sub">초대받은 분만 열 수 있는 브루잉 노트<br>구글 계정이나 이메일로 로그인해 주세요.</p>
+      <p class="auth-sub">초대받은 분만 열 수 있는 브루잉 노트<br>구글 계정이나 이메일로 로그인해 주십시오.</p>
       <button class="auth-btn subtle" id="authSignIn" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2M12 3.2a14.5 14.5 0 0 1 0 17.6M12 3.2a14.5 14.5 0 0 0 0 17.6"/></svg><span>Google 계정으로 시작하기</span></button>
       <div class="auth-or"><span>또는</span></div>
       <div class="auth-mail">
@@ -3031,7 +3031,7 @@
         <p class="auth-hint">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
         <button class="auth-btn ghost" id="authEmailSend" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>이메일로 시작 / 로그인</span></button>
         <div class="auth-links">
-          <button type="button" id="authPassReset">비밀번호를 잊으셨나요?</button>
+          <button type="button" id="authPassReset">비밀번호를 잊으셨습니까?</button>
           <span class="auth-links-dot">·</span>
           <button type="button" id="authReqOpen">명단 등록 요청하기</button>
         </div>
@@ -3158,7 +3158,7 @@
         rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (rtitle) rtitle.innerHTML = window.svgIcon("inbox", "ico-sm") + " 대기 중인 등록 요청" + (rows.length ? " <span style='color:#d99a2b'>(" + rows.length + "건)</span>" : "");
         if (acctBtn) acctBtn.textContent = rows.length ? ("계정 · 요청 " + rows.length) : "계정";
-        if (!rows.length) { rlist.innerHTML = window.emptyStateHtml("inbox", "대기 중인 요청이 없어요", "", true); return; }
+        if (!rows.length) { rlist.innerHTML = window.emptyStateHtml("inbox", "대기 중인 요청이 없습니다", "", true); return; }
         rlist.innerHTML = "";
         rows.forEach((item) => {
           const row = document.createElement("div");
@@ -3194,7 +3194,7 @@
               for (let i = 0; i < item.ids.length; i++) {
                 await updateDoc(doc(db, "brewing_requests", item.ids[i]), { status: "rejected", handledAt: Date.now() });
               }
-              admSay("요청을 거절했어요.");
+              admSay("요청을 거절했습니다.");
               renderBrewRequests();
             } catch (e) {
               admSay("처리 실패 (" + ((e && e.code) || "") + ")");
@@ -3208,7 +3208,7 @@
           rlist.appendChild(row);
         });
       } catch (e) {
-        rlist.innerHTML = "<p class='rbase-note'>요청을 불러오지 못했어요 (" + ((e && e.code) || "") + ")</p>";
+        rlist.innerHTML = "<p class='rbase-note'>요청을 불러오지 못했습니다 (" + ((e && e.code) || "") + ")</p>";
       }
     }
 
@@ -3221,7 +3221,7 @@
       try {
         const snap = await getDocs(collection(db, "allowed"));
         if (snap.empty) {
-          list.innerHTML = window.emptyStateHtml("users", "아직 등록된 계정이 없어요", "명단에 추가한 계정만 이 앱을 열 수 있어요.", true);
+          list.innerHTML = window.emptyStateHtml("users", "아직 등록된 계정이 없습니다", "명단에 추가한 계정만 이 앱을 열 수 있습니다.", true);
           return;
         }
         const rows = [];
@@ -3234,7 +3234,7 @@
           rows.push({ email, nm, paused });
         });
         if (!rows.length) {
-          list.innerHTML = window.emptyStateHtml("search", "검색 결과가 없어요", "", true);
+          list.innerHTML = window.emptyStateHtml("search", "검색 결과가 없습니다", "", true);
           return;
         }
         list.innerHTML = "";
@@ -3257,13 +3257,13 @@
             window.brewConfirmModal({
               title: paused ? (window.svgIcon("unlock") + " 일시잠금 해제") : (window.svgIcon("lock") + " 계정 일시잠금"),
               color: paused ? "#4ade80" : "#fca5a5",
-              bodyHtml: "<b>" + who + "</b> 님의 계정을 " + (paused ? "다시 사용 가능하게 해제할까요?" : "일시잠금 처리할까요?"),
+              bodyHtml: "<b>" + who + "</b> 님의 계정을 " + (paused ? "다시 사용 가능하게 해제하시겠습니까?" : "일시잠금 처리하시겠습니까?"),
               okLabel: paused ? "해제하기" : "잠그기",
               onOk: async () => {
                 lk.disabled = true;
                 try {
                   await setDoc(doc(db, "allowed", email), { paused: !paused, updatedAt: new Date().toISOString() }, { merge: true });
-                  admSay(paused ? email + " 일시잠금을 해제했어요." : email + " 일시잠금 처리했어요.");
+                  admSay(paused ? email + " 일시잠금을 해제했습니다." : email + " 일시잠금 처리했습니다.");
                   renderAllow();
                 } catch (err) {
                   lk.disabled = false;
@@ -3292,12 +3292,12 @@
             bSave.addEventListener("click", async () => {
               const ne = String(inE.value || "").trim().toLowerCase();
               const nn = String(inN.value || "").trim();
-              if (!ne || ne.indexOf("@") < 0) { admSay("올바른 이메일을 입력해 주세요."); return; }
+              if (!ne || ne.indexOf("@") < 0) { admSay("올바른 이메일을 입력해 주십시오."); return; }
               bSave.disabled = true;
               try {
                 await setDoc(doc(db, "allowed", ne), { name: nn, updatedAt: new Date().toISOString() }, { merge: true });
                 if (ne !== email) await deleteDoc(doc(db, "allowed", email));
-                admSay("명단을 수정했어요.");
+                admSay("명단을 수정했습니다.");
                 renderAllow();
               } catch (err) {
                 bSave.disabled = false;
@@ -3315,10 +3315,10 @@
             window.brewConfirmModal({
               title: window.svgIcon("trash") + " 허용 명단 삭제",
               color: "#fca5a5",
-              bodyHtml: "<b>" + who + "</b> 님을 허용 명단에서 완전히 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제 후에는 앱 접속이 차단됩니다.</span>",
+              bodyHtml: "<b>" + who + "</b> 님을 허용 명단에서 완전히 삭제하시겠습니까?<br><span style='font-size:11.5px;color:var(--muted)'>삭제 후에는 앱 접속이 차단됩니다.</span>",
               okLabel: "삭제하기",
               onOk: async () => {
-                try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했어요."); }
+                try { await deleteDoc(doc(db, "allowed", email)); renderAllow(); admSay(email + " 삭제했습니다."); }
                 catch (e) { admSay("삭제 실패 (" + ((e && e.code) || "") + ")"); }
               }
             });
@@ -3332,14 +3332,14 @@
         });
       } catch (e) {
         const code = (e && e.code) || "";
-        list.innerHTML = "<p class='rbase-note'>명단을 불러오지 못했어요. (" + code + ")</p>";
+        list.innerHTML = "<p class='rbase-note'>명단을 불러오지 못했습니다. (" + code + ")</p>";
         if (code === "permission-denied") {
           const rb = document.createElement("button");
           rb.type = "button";
           rb.className = "auth-btn";
           rb.style.marginTop = "8px";
           rb.textContent = "관리자 계정 다시 인증하기";
-          rb.addEventListener("click", () => lock("명단 관리를 위해 한 번만 다시 로그인해 주세요."));
+          rb.addEventListener("click", () => lock("명단 관리를 위해 한 번만 다시 로그인해 주십시오."));
           list.appendChild(rb);
         }
       }
@@ -3354,14 +3354,14 @@
         const bEl = document.getElementById("admBulk");
         const raw = String((bEl && bEl.value) || "");
         const emails = Array.from(new Set(raw.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(x => x && x.indexOf("@") > 0)));
-        if (!emails.length) { admSay("일괄 추가할 이메일을 적어 주세요."); return; }
+        if (!emails.length) { admSay("일괄 추가할 이메일을 적어 주십시오."); return; }
         admSay(emails.length + "명 저장 중…");
         try {
           for (const em of emails) {
             await setDoc(doc(db, "allowed", em), { name: "", addedAt: new Date().toISOString() });
           }
           if (bEl) bEl.value = "";
-          admSay(emails.length + "명 일괄 추가했어요.");
+          admSay(emails.length + "명 일괄 추가했습니다.");
           renderAllow();
         } catch (e) {
           admSay("일괄 추가 실패 (" + ((e && e.code) || "") + ")");
@@ -3375,7 +3375,7 @@
         const eEl = document.getElementById("admEmail");
         const nEl = document.getElementById("admName");
         const email = String((eEl && eEl.value) || "").trim().toLowerCase();
-        if (!email || email.indexOf("@") < 0) { admSay("이메일을 정확히 적어 주세요."); return; }
+        if (!email || email.indexOf("@") < 0) { admSay("이메일을 정확히 적어 주십시오."); return; }
         admSay("저장 중…");
         try {
           await setDoc(doc(db, "allowed", email), {
@@ -3384,12 +3384,12 @@
           });
           if (eEl) eEl.value = "";
           if (nEl) nEl.value = "";
-          admSay(email + " 추가했어요.");
+          admSay(email + " 추가했습니다.");
           renderAllow();
         } catch (e) {
           const code = (e && e.code) || "";
           if (code === "permission-denied") {
-            lock("명단 관리를 위해 한 번만 다시 로그인해 주세요.");
+            lock("명단 관리를 위해 한 번만 다시 로그인해 주십시오.");
             return;
           }
           admSay("추가 실패 (" + code + ")");
@@ -3550,13 +3550,13 @@
           try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
           if (_brewPausedReason) {
             lock("");
-            showBrewPopup("이용 일시 정지", "현재 이용이 일시 정지된 계정이에요. 관리자에게 문의해 주세요.", () => {
+            showBrewPopup("이용 일시 정지", "현재 이용이 일시 정지된 계정입니다. 관리자에게 문의해 주십시오.", () => {
               openBrewPausedInquiryModal(deniedEmail);
             }, "문의하기", "확인", () => {
               try { signOut(auth); } catch (e) {}
             });
           } else {
-            const denyMsg = deniedEmail + " 계정은 허용 목록에 없어요. 관리자에게 말씀해 주세요.";
+            const denyMsg = deniedEmail + " 계정은 허용 목록에 없습니다. 관리자에게 말씀해 주십시오.";
             lock("");
             showBrewPopup("허용 명단 확인 필요", denyMsg, () => {
               openBrewReqModal(deniedEmail);
@@ -3595,7 +3595,7 @@
           try { await signInWithRedirect(auth, provider); return; } catch (_) {}
         }
         if (code === "auth/popup-closed-by-user") { setMsg(""); return; }
-        setMsg("로그인에 실패했어요 (" + code + ")");
+        setMsg("로그인에 실패했습니다 (" + code + ")");
       }
     }
     function openBrewReqModal(prefillEmail){
@@ -3605,14 +3605,14 @@
           rm = document.createElement("div");
           rm.id = "brewReqModal";
           rm.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
-          rm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">명단 등록 요청</div><p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#b8bec9;text-align:center">성함과 로그인하실 이메일을 입력해 주세요.<br>확인 후 승인되면 바로 로그인하실 수 있어요.</p><input id="brewReqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:8px"><input id="brewReqEmail" type="email" inputmode="email" placeholder="이메일 주소 (예: name@gmail.com)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" id="brewReqCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewReqSend" style="flex:1;height:44px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">요청 보내기</button></div></div>';
+          rm.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px;text-align:center">명단 등록 요청</div><p style="margin:0 0 14px;font-size:12.5px;line-height:1.5;color:#b8bec9;text-align:center">성함과 로그인하실 이메일을 입력해 주십시오.<br>확인 후 승인되면 바로 로그인하실 수 있습니다.</p><input id="brewReqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:8px"><input id="brewReqEmail" type="email" inputmode="email" placeholder="이메일 주소 (예: name@gmail.com)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#101216;color:#f4f4f6;font-size:14px;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" id="brewReqCancel" style="flex:1;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewReqSend" style="flex:1;height:44px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">요청 보내기</button></div></div>';
           document.body.appendChild(rm);
           document.getElementById("brewReqCancel").onclick = () => { rm.style.display = "none"; };
           document.getElementById("brewReqSend").onclick = async () => {
             const nm = String(document.getElementById("brewReqName").value || "").trim();
             const em = String(document.getElementById("brewReqEmail").value || "").trim().toLowerCase();
-            if (!nm) { showBrewPopup("성함 입력 필요", "성함을 입력해 주세요."); return; }
-            if (!em || em.indexOf("@") < 0) { showBrewPopup("이메일 입력 필요", "이메일 주소를 정확히 입력해 주세요."); return; }
+            if (!nm) { showBrewPopup("성함 입력 필요", "성함을 입력해 주십시오."); return; }
+            if (!em || em.indexOf("@") < 0) { showBrewPopup("이메일 입력 필요", "이메일 주소를 정확히 입력해 주십시오."); return; }
             const sb = document.getElementById("brewReqSend");
             sb.disabled = true; sb.textContent = "전송 중…";
             try {
@@ -3621,9 +3621,9 @@
               });
               rm.style.display = "none";
               document.getElementById("brewReqName").value = "";
-              showBrewPopup("요청 완료", em + " 계정으로 명단 등록 요청을 보냈어요. 승인 후 바로 로그인하실 수 있어요.");
+              showBrewPopup("요청 완료", em + " 계정으로 명단 등록 요청을 보냈습니다. 승인 후 바로 로그인하실 수 있습니다.");
             } catch (e) {
-              showBrewPopup("전송 실패", "요청을 보내지 못했어요 (" + ((e && e.code) || "") + ")");
+              showBrewPopup("전송 실패", "요청을 보내지 못했습니다 (" + ((e && e.code) || "") + ")");
             } finally {
               sb.disabled = false; sb.textContent = "요청 보내기";
             }
@@ -3638,7 +3638,7 @@
     authReqOpen && authReqOpen.addEventListener("click", () => openBrewReqModal(""));
 
     signInBtn && signInBtn.addEventListener("click", () => {
-      showBrewPopup("이메일 사전 등록 확인", "관리자에게 Google 이메일 주소를 미리 등록하셨나요?", doBrewGoogleLogin, "네, 등록했어요", "아직이요", () => {
+      showBrewPopup("이메일 사전 등록 확인", "관리자에게 Google 이메일 주소를 미리 등록하셨습니까?", doBrewGoogleLogin, "네, 등록했습니다", "아직입니다", () => {
         openBrewReqModal("");
       });
     });
@@ -3657,8 +3657,8 @@
     authEmailSend && authEmailSend.addEventListener("click", async () => {
       const email = String((authEmailInput && authEmailInput.value) || "").trim().toLowerCase();
       const pass = String((authPassInput && authPassInput.value) || "");
-      if (!email || email.indexOf("@") < 0) { setMsg("이메일 주소를 정확히 적어 주세요."); return; }
-      if (pass.length < 6) { setMsg("비밀번호를 6자 이상 입력해 주세요."); return; }
+      if (!email || email.indexOf("@") < 0) { setMsg("이메일 주소를 정확히 적어 주십시오."); return; }
+      if (pass.length < 6) { setMsg("비밀번호를 6자 이상 입력해 주십시오."); return; }
       setMsg("로그인 확인 중…");
       try {
         const cred = await signInWithEmailAndPassword(auth, email, pass);
@@ -3673,15 +3673,15 @@
           } catch (ce) {
             const cc = (ce && ce.code) || "";
             if (cc === "auth/email-already-in-use") {
-              setMsg("비밀번호가 맞지 않아요. 다시 입력하거나 아래 '비밀번호를 잊으셨나요?'를 눌러 주세요.");
+              setMsg("비밀번호가 맞지 않습니다. 다시 입력하거나 아래 '비밀번호를 잊으셨습니까?'를 눌러 주십시오.");
               return;
             }
-            if (cc === "auth/weak-password") { setMsg("비밀번호는 6자 이상으로 입력해 주세요."); return; }
-            setMsg("로그인에 실패했어요 (" + cc + ")");
+            if (cc === "auth/weak-password") { setMsg("비밀번호는 6자 이상으로 입력해 주십시오."); return; }
+            setMsg("로그인에 실패했습니다 (" + cc + ")");
             return;
           }
         }
-        setMsg("로그인에 실패했어요 (" + code + ")");
+        setMsg("로그인에 실패했습니다 (" + code + ")");
       }
     });
 
@@ -3691,7 +3691,7 @@
         m = document.createElement("div");
         m.id = "brewInqModal";
         m.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
-        m.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px">' + window.svgIcon("message") + ' 이용 문의</div><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#cfd3dc">성함과 문의 내용을 남겨 주시면 관리자 오류·문의함으로 바로 전달돼요.</p><input id="brewInqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;margin-bottom:8px"><textarea id="brewInqMsg" rows="3" placeholder="문의하실 내용을 적어 주세요." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;line-height:1.5;resize:vertical"></textarea><div id="brewInqErr" style="font-size:12px;color:#fca5a5;min-height:16px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="brewInqCancel" style="flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewInqSend" style="flex:1.2;height:42px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">문의 보내기</button></div></div>';
+        m.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px">' + window.svgIcon("message") + ' 이용 문의</div><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#cfd3dc">성함과 문의 내용을 남겨 주시면 관리자 오류·문의함으로 바로 전달됩니다.</p><input id="brewInqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;margin-bottom:8px"><textarea id="brewInqMsg" rows="3" placeholder="문의하실 내용을 적어 주십시오." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;line-height:1.5;resize:vertical"></textarea><div id="brewInqErr" style="font-size:12px;color:#fca5a5;min-height:16px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="brewInqCancel" style="flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewInqSend" style="flex:1.2;height:42px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">문의 보내기</button></div></div>';
         document.body.appendChild(m);
       }
       const nEl = document.getElementById("brewInqName");
@@ -3707,17 +3707,17 @@
       sEl.onclick = async () => {
         const nm = String((nEl && nEl.value) || "").trim();
         const tx = String((tEl && tEl.value) || "").trim();
-        if (!tx) { eEl.textContent = "문의 내용을 입력해 주세요."; return; }
+        if (!tx) { eEl.textContent = "문의 내용을 입력해 주십시오."; return; }
         sEl.disabled = true; sEl.textContent = "보내는 중…";
         try {
           await window.BrewReport.submit({ category: "이용 문의", message: (nm ? ("[" + nm + "] ") : "") + tx });
           m.style.display = "none";
           sEl.disabled = false; sEl.textContent = "문의 보내기";
           try { await signOut(auth); } catch (e) {}
-          showBrewPopup("접수 완료", "문의 내용이 관리자에게 전달되었어요. 확인 후 안내해 드릴게요.");
+          showBrewPopup("접수 완료", "문의 내용이 관리자에게 전달되었습니다. 확인 후 안내해 드리겠습니다.");
         } catch (err) {
           sEl.disabled = false; sEl.textContent = "문의 보내기";
-          eEl.textContent = "전송하지 못했어요 (" + ((err && err.code) || "오류") + ")";
+          eEl.textContent = "전송하지 못했습니다 (" + ((err && err.code) || "오류") + ")";
         }
       };
     }
@@ -3753,20 +3753,20 @@
     authPassReset && authPassReset.addEventListener("click", () => {
       const email = String((authEmailInput && authEmailInput.value) || "").trim().toLowerCase();
       if (!email || email.indexOf("@") < 0) {
-        setMsg("먼저 위 칸에 이메일 주소를 적어 주세요.");
-        showBrewPopup("이메일 입력 필요", "먼저 위 칸에 비밀번호를 재설정할 이메일 주소를 적어 주세요.");
+        setMsg("먼저 위 칸에 이메일 주소를 적어 주십시오.");
+        showBrewPopup("이메일 입력 필요", "먼저 위 칸에 비밀번호를 재설정할 이메일 주소를 적어 주십시오.");
         try { authEmailInput && authEmailInput.focus(); } catch(_) {}
         return;
       }
-      showBrewPopup("재설정 메일 발송", email + " 메일함으로 앱 전용 비밀번호 재설정 링크를 보낼까요?", async () => {
+      showBrewPopup("재설정 메일 발송", email + " 메일함으로 앱 전용 비밀번호 재설정 링크를 보내시겠습니까?", async () => {
         setMsg("재설정 메일 보내는 중…");
         try {
           await sendPasswordResetEmail(auth, email);
-          const okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈어요. (스팸함도 확인해 주세요)";
+          const okMsg = email + " 메일함으로 비밀번호 재설정 링크를 보냈습니다. (스팸함도 확인해 주십시오)";
           setMsg(okMsg);
           showBrewPopup("발송 완료", okMsg);
         } catch (e) {
-          const errMsg = "재설정 메일을 보내지 못했어요 (" + ((e && e.code) || "") + ")";
+          const errMsg = "재설정 메일을 보내지 못했습니다 (" + ((e && e.code) || "") + ")";
           setMsg(errMsg);
           showBrewPopup("발송 실패", errMsg);
         }
@@ -3780,7 +3780,7 @@
       if (!email) { try { email = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) {} }
       email = String(email || "").trim().toLowerCase();
       if (!email) {
-        setMsg("아래 칸에 링크를 받은 이메일을 적고 다시 눌러 주세요.");
+        setMsg("아래 칸에 링크를 받은 이메일을 적고 다시 눌러 주십시오.");
         return;
       }
       setMsg("로그인 확인 중…");
@@ -3790,7 +3790,7 @@
         try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
         history.replaceState(null, "", location.origin + location.pathname);
       } catch (e) {
-        setMsg("링크 확인에 실패했어요 (" + ((e && e.code) || "") + ")");
+        setMsg("링크 확인에 실패했습니다 (" + ((e && e.code) || "") + ")");
       }
     })();
   </script>
@@ -3995,7 +3995,7 @@
             </div>
             <div class="manual-step">
               <b>환경만 좋으면 사실상 영구 보관</b>
-              <p>보이차는 유통기한 개념이 아니라 후발효차입니다. <b>직사광선 차단 · 적당한 통풍 · 이취(음식/향수 냄새) 없는 서늘한 곳 · 습도 55~70%</b> 정도만 지켜 주면 수십 년 이상 묵히며 함께 나이 들 수 있어요.</p>
+              <p>보이차는 유통기한 개념이 아니라 후발효차입니다. <b>직사광선 차단 · 적당한 통풍 · 이취(음식/향수 냄새) 없는 서늘한 곳 · 습도 55~70%</b> 정도만 지켜 주시면 수십 년 이상 묵히며 함께 나이 들 수 있습니다.</p>
             </div>
           </div>
         </div>
@@ -4039,7 +4039,7 @@
             <div class="tea-set-row"><span>차 잎 · 물</span><b id="teaSetLeaf">—</b></div>
             <div class="tea-set-row"><span>비율 · 물 온도</span><b id="teaSetRatio">—</b></div>
           </div>
-          <p class="grinder-note">차 종류·다구·용량·비율은 차 우림 메인 화면에서 바로 바꿀 수 있어요.</p>
+          <p class="grinder-note">차 종류·다구·용량·비율은 차 우림 메인 화면에서 바로 바꿀 수 있습니다.</p>
         </div>
         <div class="grinder-box coffee-only">
           <div class="gb-head">
@@ -4096,7 +4096,7 @@
           <h3 id="admReqTitle" data-ico="inbox">대기 중인 등록 요청</h3>
           <div id="admReqList" style="margin-bottom:12px"></div>
           <h3 data-ico="lock">허용 명단</h3>
-          <p class="rbase-note">여기 넣은 구글 계정만 이 앱을 열 수 있어요.</p>
+          <p class="rbase-note">여기 넣은 구글 계정만 이 앱을 열 수 있습니다.</p>
           <div class="adm-form">
             <input id="admEmail" type="email" inputmode="email" placeholder="이메일 (예: hong@gmail.com)" autocomplete="off">
             <input id="admName" type="text" placeholder="이름 (선택)" autocomplete="off">
@@ -4122,7 +4122,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.11</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.12</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4133,7 +4133,7 @@
         <div class="adm-box" style="display:block;margin-top:0">
           <p class="rbase-note" style="margin-top:0">불편하거나 이상한 부분을 적어 주시면 확인 후 바로 고쳐 드립니다.</p>
           <div id="repCats" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>
-          <textarea id="repMsg" rows="4" placeholder="어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주세요." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:13.5px;line-height:1.5;resize:vertical"></textarea>
+          <textarea id="repMsg" rows="4" placeholder="어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주십시오." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:13.5px;line-height:1.5;resize:vertical"></textarea>
           <p class="auth-msg" id="repStatus"></p>
           <button id="repSendBtn" type="button" style="width:100%;margin-top:6px;padding:12px;border-radius:11px;border:0;background:#c8874b;color:#111;font-weight:800;font-size:14px;cursor:pointer">제보 보내기</button>
         </div>
@@ -4153,7 +4153,7 @@
               </div>
               <div class="manual-step">
                 <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
-                <p>배전도(LIGHT·MEDIUM·DARK·GEISHA), 밸런스·가공, 원두량(±0.5g), HOT/ICE, 비율(1:14~1:16.5 TEA-LIKE)을 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다. 상단 카메라 아이콘으로 원두 봉투를 찍어 자동 입력할 수도 있어요.</p>
+                <p>배전도(LIGHT·MEDIUM·DARK·GEISHA), 밸런스·가공, 원두량(±0.5g), HOT/ICE, 비율(1:14~1:16.5 TEA-LIKE)을 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다. 상단 카메라 아이콘으로 원두 봉투를 찍어 자동 입력할 수도 있습니다.</p>
               </div>
               <div class="manual-step">
                 <b>3. 원두 관리 · 디개싱 적기</b>
@@ -4165,7 +4165,7 @@
               </div>
               <div class="manual-step">
                 <b>5. 챔피언 · 내 레시피 &amp; 차 우림</b>
-                <p>설정에서 챔피언 레시피 자동 환산과 나만의 레시피를 관리할 수 있고, <b>차 우림</b> 모드로 바꾸면 보이차·백차·우롱·홍차·녹차 다구·온도·포수 체크까지 따로 쓸 수 있어요.</p>
+                <p>설정에서 챔피언 레시피 자동 환산과 나만의 레시피를 관리할 수 있고, <b>차 우림</b> 모드로 바꾸면 보이차·백차·우롱·홍차·녹차 다구·온도·포수 체크까지 따로 쓸 수 있습니다.</p>
               </div>
             </div>
           </div>
@@ -4345,7 +4345,7 @@
       <div class="bf-scan-bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:10px;border:1px dashed var(--line);background:var(--surface-2);">
         <div style="min-width:0;">
           <div style="font-size:12.5px;font-weight:800;color:var(--ink);" data-ico="camera">라벨 스캔 자동 입력</div>
-          <div id="bScanStatus" style="font-size:11px;color:var(--muted);margin-top:2px;">라벨 사진을 올리면 글자를 읽어 칸을 채워드려요</div>
+          <div id="bScanStatus" style="font-size:11px;color:var(--muted);margin-top:2px;">라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다</div>
         </div>
         <input type="file" id="bScanInput" accept="image/*" style="display:none;">
         <button class="tm-btn pri" id="bScanBtn" type="button" style="flex-shrink:0;padding:8px 12px;font-size:12px;">사진 선택</button>
@@ -4390,7 +4390,7 @@
       </div>
       <div class="bf-field" style="margin-top:10px;">
         <label>추출 메모</label>
-        <textarea id="bMemo" placeholder="분쇄도, 물 온도, 맛있었던 세팅을 적어 두세요"></textarea>
+        <textarea id="bMemo" placeholder="분쇄도, 물 온도, 맛있었던 세팅을 적어 두십시오"></textarea>
       </div>
       <div class="bf-actions">
         <button class="btn-ghost" id="cancelBeanBtn" type="button">취소</button>
@@ -4551,7 +4551,7 @@
           <button class="tm-btn pri hide" id="bsDoneBtn" type="button">✓ 추출 완료</button>
         </div>
         <div class="bs-confirm-bar hide" id="bsDoneConfirm">
-          <span>추출을 마치고 일지에 저장할까요?</span>
+          <span>추출을 마치고 일지에 저장하시겠습니까?</span>
           <div class="bs-confirm-acts">
             <button class="tm-btn" id="bsDoneNo" type="button">계속 추출</button>
             <button class="tm-btn pri" id="bsDoneYes" type="button">저장</button>
@@ -4564,7 +4564,7 @@
           <b>추출 기록</b>
           <span id="bsLogSummary">-</span>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45" data-ico="bulb">맛 진단(시다·쓰다·밍밍)을 선택하면 다음 추출을 위한 교정 팁이 일지에 자동 기록돼요.</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45" data-ico="bulb">맛 진단(시다·쓰다·밍밍)을 선택하면 다음 추출을 위한 교정 팁이 일지에 자동 기록됩니다.</div>
         <div class="taste-row" id="bsLogTaste" role="group" aria-label="맛 진단"></div>
         <textarea id="bsLogMemo" rows="2" placeholder="간단 메모 (맛, 다음에 바꿀 점)"></textarea>
         <div class="bs-log-actions">
@@ -4913,7 +4913,7 @@
     host.innerHTML = "";
     if (!list.length) {
       const e = document.createElement("div");
-      e.innerHTML = emptyStateHtml("book", "아직 저장한 레시피가 없어요", "아래 '새 레시피 만들기' 버튼으로 나만의 레시피를 만들어 보세요.");
+      e.innerHTML = emptyStateHtml("book", "아직 저장한 레시피가 없습니다", "아래 '새 레시피 만들기' 버튼으로 나만의 레시피를 만들어 보십시오.");
       host.appendChild(e.firstElementChild);
       updateMyRecBanner();
       return;
@@ -4995,7 +4995,7 @@
     const nameEl = document.getElementById("mrName");
     const name = String(val("mrName")).trim();
     if (!name) {
-      if (nameEl) { nameEl.placeholder = "레시피 이름을 먼저 적어 주세요"; nameEl.focus(); }
+      if (nameEl) { nameEl.placeholder = "레시피 이름을 먼저 적어 주십시오"; nameEl.focus(); }
       return;
     }
     const item = {
@@ -5160,17 +5160,17 @@
   function tasteFix(keys) {
     const has = k => keys.indexOf(k) >= 0;
     if (!keys.length) return [];
-    if (has("good") && keys.length === 1) return ["이 세팅을 기준으로 잡으세요. 같은 값으로 한 번 더 내려 보면 재현성이 확인됩니다."];
+    if (has("good") && keys.length === 1) return ["이 세팅을 기준으로 잡으십시오. 같은 값으로 한 번 더 내려 보면 재현성이 확인됩니다."];
     const out = [];
     if (has("sour") && has("bitter")) {
-      out.push("한 번에 하나만 바꾸세요. 먼저 분쇄를 1클릭 곱게 하고 온도는 그대로 두고 다시 봅니다.");
+      out.push("한 번에 하나만 바꾸십시오. 먼저 분쇄를 1클릭 곱게 하고 온도는 그대로 두고 다시 봅니다.");
     } else {
       if (has("sour")) out.push("분쇄 1~2클릭 곱게, 물 온도 2°C 올리기.");
       if (has("bitter")) out.push("분쇄 1~2클릭 굵게, 물 온도 2°C 내리기.");
     }
     if (has("weak")) out.push("비율을 한 단계 진하게(1:16 → 1:15), 도징은 0.5~1g 올리기.");
     if (has("muddy")) out.push("분쇄 1클릭 굵게, 마지막 스월링은 줄이고 드로다운을 짧게.");
-    if (!out.length && has("good")) out.push("좋았던 세팅입니다. 다른 항목도 함께 고른 경우 위 조정만 적용하세요.");
+    if (!out.length && has("good")) out.push("좋았던 세팅입니다. 다른 항목도 함께 고른 경우 위 조정만 적용하십시오.");
     return out;
   }
   function setLogTaste(id, keys) {
@@ -5370,7 +5370,7 @@
       window.brewConfirmModal({
         title: icoText("🗑️ 추출 일지 전체 삭제"),
         color: "#fca5a5",
-        bodyHtml: "저장된 추출 기록 <b>" + logs.length + "건</b>을 모두 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
+        bodyHtml: "저장된 추출 기록 <b>" + logs.length + "건</b>을 모두 삭제하시겠습니까?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
         okLabel: "전체 삭제",
         onOk: () => {
           clearAllLogs();
@@ -5393,7 +5393,7 @@
     host.innerHTML = "";
     if (!logs.length) {
       const e = document.createElement("div");
-      e.innerHTML = emptyStateHtml("journal", "아직 추출 기록이 없어요", "추출 화면에서 '추출 완료'를 누르면 그때의 레시피와 메모가 여기에 차곡차곡 쌓입니다.");
+      e.innerHTML = emptyStateHtml("journal", "아직 추출 기록이 없습니다", "추출 화면에서 '추출 완료'를 누르면 그때의 레시피와 메모가 여기에 차곡차곡 쌓입니다.");
       host.appendChild(e.firstElementChild);
       return;
     }
@@ -5535,7 +5535,7 @@
         window.brewConfirmModal({
           title: icoText("🗑️ 추출 기록 삭제"),
           color: "#fca5a5",
-          bodyHtml: "<b>" + (L.bean || L.beanName || "추출 기록") + "</b> 기록을 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
+          bodyHtml: "<b>" + (L.bean || L.beanName || "추출 기록") + "</b> 기록을 삭제하시겠습니까?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
           okLabel: "삭제하기",
           onOk: () => {
             deleteLog(L.id);
@@ -5600,8 +5600,8 @@
       resetTimerAll();
       if (timerSub) {
         const prev = timerSub.textContent;
-        timerSub.textContent = "✓ 추출 일지에 기록했어요 (평가는 일지 탭에서)";
-        setTimeout(() => { if (timerSub.textContent.indexOf("기록했어요") >= 0) timerSub.textContent = prev; }, 3200);
+        timerSub.textContent = "✓ 추출 일지에 기록했습니다 (평가는 일지 탭에서)";
+        setTimeout(() => { if (timerSub.textContent.indexOf("기록했습니다") >= 0) timerSub.textContent = prev; }, 3200);
       }
     });
   }
@@ -5735,7 +5735,7 @@
     if (hint) hint.textContent = beans.length ? beans.length + "종" : "원두 없음";
     if (!beans.length) {
       const e = document.createElement("div");
-      e.innerHTML = emptyStateHtml("moon", "디개싱 관리할 원두가 없어요", "원두 탭에서 원두를 추가하고 로스팅 날짜를 넣으면 마시기 좋은 시기를 계산해 드려요.", true);
+      e.innerHTML = emptyStateHtml("moon", "디개싱 관리할 원두가 없습니다", "원두 탭에서 원두를 추가하고 로스팅 날짜를 넣으면 마시기 좋은 시기를 계산해 드립니다.", true);
       host.appendChild(e.firstElementChild);
       return;
     }
@@ -5868,7 +5868,7 @@
       when: "게이샤·치로소처럼 향이 주인공인 원두(배전도와 별개 축)",
       taste: "꽃향·복숭아·베르가못 같은 섬세한 향. 흔들면 향이 날아갑니다.",
       set: "91~92°C·1:16·살짝 굵게, 저교반으로 조용히. 물줄기는 가늘게.",
-      watch: "게이샤는 대개 약배전으로 볶으니 LIGHT·MEDIUM 없이 GEISHA만 고르면 됩니다. 다크로 볶은 게이샤는 향이 거의 죽어서 DARK를 고르세요."
+      watch: "게이샤는 대개 약배전으로 볶으니 LIGHT·MEDIUM 없이 GEISHA만 고르면 됩니다. 다크로 볶은 게이샤는 향이 거의 죽어서 DARK를 고르십시오."
     }
   ];
   function renderRoastGuide() {
@@ -5979,7 +5979,7 @@
       if (servings > 1) {
         brewScaleNote.style.display = "";
         brewScaleNote.innerHTML = icoText("👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) · 원두 " + dose + "g / 총 물양 " + t.total + "g"
-          + (dose >= 35 ? " (대용량이라 2~3클릭 풀어 주세요!)" : ""));
+          + (dose >= 35 ? " (대용량이라 2~3클릭 풀어 주십시오!)" : ""));
       } else {
         brewScaleNote.style.display = "none";
       }
@@ -6201,7 +6201,7 @@
           { t: "1:45", pct: 40, note: "2차 · 수위 일정하게 유지" },
           { t: "~3:00", done: true, note: "드로다운 끝나면 완료" }
         ],
-        tip: "평평한 바닥이라 흐름이 고른 대신 수위가 낮아지면 밍밍해진다. 세 번에 나눠 붓고 수위를 지켜 주세요."
+        tip: "평평한 바닥이라 흐름이 고른 대신 수위가 낮아지면 밍밍해진다. 세 번에 나눠 붓고 수위를 지켜 주십시오."
       }
     ],
     ice: [
@@ -6246,7 +6246,7 @@
           { t: "1:40", pct: 35, note: "2차 · 수위 유지" },
           { t: "~2:50", done: true, note: "서버 흔들어 얼음 급랭" }
         ],
-        tip: "플랫 베드는 아이스도 맑게 떨어져 산미가 또렷하게 남는다. 굵게 갈아 짧게 끝내 주세요."
+        tip: "플랫 베드는 아이스도 맑게 떨어져 산미가 또렷하게 남는다. 굵게 갈아 짧게 끝내 주십시오."
       },
       {
         id: "orii", dripper: "origami", name: "오리가미 아이스", badge: "선명한 산미",
@@ -6301,7 +6301,7 @@
           { t: "1:30", pct: 35, note: "2차 · 수위 유지" },
           { t: "~2:25", done: true, note: "얼음 급랭" }
         ],
-        tip: "아이스에서도 코노 특유의 진득한 단맛이 남도록 90~92°C로 조금 낮춰 내리는 걸 추천해요."
+        tip: "아이스에서도 코노 특유의 진득한 단맛이 남도록 90~92°C로 조금 낮춰 내리는 것을 추천합니다."
       }
     ]
   };
@@ -6328,7 +6328,7 @@
           { t: "1:35", label: "물 빼기", valve: "open", note: "밸브 열고 천천히 빼기" },
           { t: "~2:30", done: true, note: "드로다운 끝나면 완료" }
         ],
-        tip: "밸브 침출은 늦은 드로다운을 대신 받아 줍니다. 55초를 넘기면 향이 죽으니 시간을 지키세요."
+        tip: "밸브 침출은 늦은 드로다운을 대신 받아 줍니다. 55초를 넘기면 향이 죽으니 시간을 지키십시오."
       },
       {
         id: "gtrh", dripper: "tri", name: "게샤 트리콜레이트 핫", badge: "저교반",
@@ -6338,7 +6338,7 @@
           { t: "0:45", pct: 80, note: "샤워 스크린 위로 한 번에 천천히" },
           { t: "~2:40", done: true, note: "드로다운 끝나면 완료" }
         ],
-        tip: "바이패스가 없어 늦은 드로다운이 그대로 드러납니다. 위 분쇄도에 이미 한 단계 굵게 반영돼 있으며, 물 빠짐이 느릴 때만 반 클릭 정도 더 굵게 조절해 주세요."
+        tip: "바이패스가 없어 늦은 드로다운이 그대로 드러납니다. 위 분쇄도에 이미 한 단계 굵게 반영돼 있으며, 물 빠짐이 느릴 때만 반 클릭 정도 더 굵게 조절해 주십시오."
       },
       {
         id: "gkalh", dripper: "kalita", name: "게샤 칼리타 웨이브 핫", badge: "저교반·균일",
@@ -6393,7 +6393,7 @@
           { t: "1:30", pct: 35, note: "2차 · 수위 유지" },
           { t: "~2:20", done: true, note: "얼음에 바로 부어 급랭" }
         ],
-        tip: "게샤 아이스는 짧게 끝내는 게 좋습니다. 굵게 갈아 2분 20초 안에 마무리하세요."
+        tip: "게샤 아이스는 짧게 끝내는 게 좋습니다. 굵게 갈아 2분 20초 안에 마무리하십시오."
       },
       {
         id: "gorii", dripper: "origami", name: "게샤 오리가미 아이스", badge: "화사·급랭",
@@ -6433,7 +6433,7 @@
           { t: "1:35", label: "서버 올리기", valve: "open", note: "얼음 서버로 드로다운" },
           { t: "~2:30", done: true, note: "완료" }
         ],
-        tip: "짧은 침출로 게샤 향만 쏙 빼세요."
+        tip: "짧은 침출로 게샤 향만 쏙 빼십시오."
       },
       {
         id: "gkoni", dripper: "kono", name: "게샤 코노 아이스", badge: "단맛·향",
@@ -6443,7 +6443,7 @@
           { t: "0:40", pct: 80, note: "가늘게 한 번에" },
           { t: "~2:20", done: true, note: "얼음 급랭" }
         ],
-        tip: "교반을 줄여 깔끔하게 마무리하세요."
+        tip: "교반을 줄여 깔끔하게 마무리하십시오."
       }
     ]
   };
@@ -7179,7 +7179,7 @@
     if (dose >= 20) {
       const warn = document.createElement("strong");
       warn.className = "grind-warn";
-      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금, EK43·ZP6는 +0.2~0.5)만 풀어 주세요.");
+      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금, EK43·ZP6는 +0.2~0.5)만 풀어 주십시오.");
       grindNote.appendChild(warn);
     }
     grindNote.appendChild(document.createTextNode(
@@ -7820,7 +7820,7 @@
         ctx.drawImage(img, 0, 0, w, h);
         resolve(cv);
       };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("이미지를 읽지 못했어요")); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("이미지를 읽지 못했습니다")); };
       img.src = url;
     });
   }
@@ -7901,11 +7901,11 @@
         if (parsed.taste && tasteEl && !tasteEl.value.trim()) tasteEl.value = parsed.taste;
         if (bScanStatus) {
           bScanStatus.textContent = text.trim()
-            ? "인식 완료! 아래 칸 확인·수정 후 저장하기를 눌러 주세요."
-            : "글자를 찾지 못했어요. 밝은 곳에서 정면으로 다시 찍어 보세요.";
+            ? "인식 완료! 아래 칸 확인·수정 후 저장하기를 눌러 주십시오."
+            : "글자를 찾지 못했습니다. 밝은 곳에서 정면으로 다시 찍어 보십시오.";
         }
       } catch (err) {
-        if (bScanStatus) bScanStatus.textContent = "스캔 실패: " + (err && err.message ? err.message : "다시 시도해 주세요");
+        if (bScanStatus) bScanStatus.textContent = "스캔 실패: " + (err && err.message ? err.message : "다시 시도해 주십시오");
       } finally {
         bScanBtn.disabled = false;
         bScanInput.value = "";
@@ -8055,7 +8055,7 @@
 
     const ta = document.createElement("textarea");
     ta.className = "bean-memo";
-    ta.placeholder = "분쇄도, 물 온도, 맛 메모를 적어 두세요...";
+    ta.placeholder = "분쇄도, 물 온도, 맛 메모를 적어 두십시오...";
     ta.value = b.memo || "";
     let mTimer = null;
     ta.addEventListener("input", () => {
@@ -8109,7 +8109,7 @@
       window.brewConfirmModal({
         title: icoText("🗑️ 원두 삭제"),
         color: "#fca5a5",
-        bodyHtml: "<b>" + (b.name || "선택한 원두") + "</b> 원두를 목록에서 삭제할까요?",
+        bodyHtml: "<b>" + (b.name || "선택한 원두") + "</b> 원두를 목록에서 삭제하시겠습니까?",
         okLabel: "삭제하기",
         onOk: () => {
           saveBeanPatch(b.id, b, { deleted: true });
@@ -8390,10 +8390,10 @@
     }
 
     if (beanFilter === "all" || beanFilter === "stock") {
-      renderGroup("현재 있는 원두", stock, "bean", "보유 중인 원두가 없어요", "오른쪽 위 '+ 새 원두'로 지금 마시는 원두를 등록해 보세요.");
+      renderGroup("현재 있는 원두", stock, "bean", "보유 중인 원두가 없습니다", "오른쪽 위 '+ 새 원두'로 지금 마시는 원두를 등록해 보십시오.");
     }
     if (beanFilter === "all" || beanFilter === "done") {
-      renderGroup("다 먹은 원두", done, "bean", "아직 다 먹은 원두가 없어요", "다 비우면 카드의 '다 먹음'을 눌러 여기로 옮겨 보세요.");
+      renderGroup("다 먹은 원두", done, "bean", "아직 다 먹은 원두가 없습니다", "다 비우면 카드의 '다 먹음'을 눌러 여기로 옮겨 보십시오.");
     }
   }
 
@@ -8476,7 +8476,7 @@
     });
     sendBtn.onclick = async () => {
       const m = String((msgEl && msgEl.value) || "").trim();
-      if (!m) { if (statusEl) statusEl.textContent = "내용을 적어 주세요."; return; }
+      if (!m) { if (statusEl) statusEl.textContent = "내용을 적어 주십시오."; return; }
       if (!window.BrewReport) { if (statusEl) statusEl.textContent = "연결을 확인하는 중입니다."; return; }
       sendBtn.disabled = true; sendBtn.textContent = "보내는 중…";
       try {
@@ -8591,7 +8591,7 @@
             const b = document.createElement("div");
             b.id = "brewUpdBar";
             b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:#1f1c18;border:1px solid rgba(200,135,75,.55);color:#f5f0e8;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.45)";
-            b.innerHTML = '<div style="min-width:0;line-height:1.45"><div style="font-weight:800">새 버전(v' + m[1] + ')이 업데이트됐어요.</div><div style="font-size:11px;color:#b8afa4;margin-top:2px">새로고침만 누르면 바로 적용돼요. (아이콘·화면이 안 바뀔 때만 홈 화면에 다시 추가)</div></div><button type="button" style="flex-shrink:0;border:0;background:#c8874b;color:#111;font-weight:800;font-size:12px;padding:8px 12px;border-radius:8px;cursor:pointer">새로고침</button>';
+            b.innerHTML = '<div style="min-width:0;line-height:1.45"><div style="font-weight:800">새 버전(v' + m[1] + ')이 업데이트되었습니다.</div><div style="font-size:11px;color:#b8afa4;margin-top:2px">새로고침만 누르면 바로 적용됩니다. (아이콘·화면이 안 바뀔 때만 홈 화면에 다시 추가)</div></div><button type="button" style="flex-shrink:0;border:0;background:#c8874b;color:#111;font-weight:800;font-size:12px;padding:8px 12px;border-radius:8px;cursor:pointer">새로고침</button>';
             b.querySelector("button").onclick = () => {
               location.replace(location.pathname + "?v=" + Date.now());
             };
@@ -8622,7 +8622,7 @@
       tip:"솜털이 풍성한 싹차라 세차 없이 85~88℃로 한 김 식힌 물을 벽면으로 천천히 부어야 맑은 감칠맛과 밀향이 살아납니다." },
     { id:"aged_white", name:"노백차", temp:"96~100℃", rinse:"1회 · 5초", recVessel:"yixing",
       infusions:[12,15,20,25,35,45,60,90],
-      tip:"묵은 노백차는 고온에서 약향·대추향이 깊어집니다. 후반부에는 자사호나 주전자에 약불로 살짝 끓여 드셔도 좋아요." },
+      tip:"묵은 노백차는 고온에서 약향·대추향이 깊어집니다. 후반부에는 자사호나 주전자에 약불로 살짝 끓여 드셔도 좋습니다." },
     { id:"oolong_light", name:"청향 우롱", temp:"92~95℃", rinse:"1회 · 5초", recVessel:"gaiwan",
       infusions:[25,20,25,35,45,60,75,90],
       tip:"알이 단단히 말린 청향 우롱은 첫 포에 25초 정도 두어 잎을 충분히 펴 주고, 2포부터 짧게 끊어 향을 살립니다." },
@@ -8631,22 +8631,22 @@
       tip:"벌레 먹은 어린 잎 특유의 꿀향과 잘 익은 과일향이 핵심이라 90℃ 전후로 부드럽게 우리면 단맛이 화사하게 올라옵니다." },
     { id:"oolong_rock", name:"무이암차", temp:"98~100℃", rinse:"1회 · 5초", recVessel:"yixing",
       infusions:[10,12,18,25,35,45,60,80],
-      tip:"배화가 강한 암차는 100℃ 높은 열기로 출수해야 암운과 구운 향이 선명합니다. 뚜껑을 살짝 덮어 뜸을 들이지 마세요." },
+      tip:"배화가 강한 암차는 100℃ 높은 열기로 출수해야 암운과 구운 향이 선명합니다. 뚜껑을 살짝 덮어 뜸을 들이지 마십시오." },
     { id:"black", name:"중국 홍차", temp:"90~93℃", rinse:"생략", recVessel:"gaiwan",
       infusions:[15,15,20,30,40,55,70,90],
       tip:"전홍·정산소종 등 중국 홍차는 고온에서 오래 우리면 떫어지기 쉬워 92℃ 전후로 짧게 여러 포 출수하면 과일향과 단맛이 깔끔합니다." },
     { id:"euro_black", name:"유럽 홍차", temp:"95~98℃", rinse:"생략", recVessel:"pot", western:true,
       infusions:[150,210],
-      tip:"얼그레이·다즐링·잉글리시 브렉퍼스트 등은 티포트에 뚜껑을 덮고 2~3분간 한 번에 우려낸 뒤 찻잎을 모두 건져 내야 떫지 않아요." },
+      tip:"얼그레이·다즐링·잉글리시 브렉퍼스트 등은 티포트에 뚜껑을 덮고 2~3분간 한 번에 우려낸 뒤 찻잎을 모두 건져 내야 떫지 않습니다." },
     { id:"green", name:"녹차", temp:"75~80℃", rinse:"생략", recVessel:"gaiwan",
       infusions:[40,30,45,60,75,90,90,90],
-      tip:"녹차는 높은 온도에서 금방 떫고 써집니다. 75~80℃로 한 김 충분히 식힌 물로 감칠맛을 살려 주세요." }
+      tip:"녹차는 높은 온도에서 금방 떫고 써집니다. 75~80℃로 한 김 충분히 식힌 물로 감칠맛을 살려 주십시오." }
   ];
   const VESSELS = [
-    { id:"gaiwan", name:"개완", note:"향(香氣)을 선명하게 느끼기 좋아요. 손잡이 테두리를 피해 출수하세요." },
+    { id:"gaiwan", name:"개완", note:"향(香氣)을 선명하게 느끼기 좋습니다. 손잡이 테두리를 피해 출수하십시오." },
     { id:"yixing", name:"자사호", note:"보온력이 좋아 노차·숙차·암차의 탕감을 둥글고 묵직하게 모아 줍니다." },
-    { id:"easy", name:"표일배", note:"일정 시간 뒤 버튼으로 한 번에 거를 수 있어 초보자도 농도 실패가 적어요." },
-    { id:"pot", name:"티포트", note:"용량이 크므로 차 잎을 조금 줄이고(1:25~1:30) 1~2분씩 넉넉히 우려내세요." }
+    { id:"easy", name:"표일배", note:"일정 시간 뒤 버튼으로 한 번에 거를 수 있어 초보자도 농도 실패가 적습니다." },
+    { id:"pot", name:"티포트", note:"용량이 크므로 차 잎을 조금 줄이고(1:25~1:30) 1~2분씩 넉넉히 우려내십시오." }
   ];
 
   let startModePref = localStorage.getItem("brew:start_mode") || "last";
@@ -8924,7 +8924,7 @@
     if (!host) return;
     host.innerHTML = "";
     if (!list.length) {
-      host.innerHTML = emptyStateHtml("urn", "아직 찻장에 담긴 차가 없어요", "위 '+ 차 추가'로 내 차를 등록해 보세요.");
+      host.innerHTML = emptyStateHtml("urn", "아직 찻장에 담긴 차가 없습니다", "위 '+ 차 추가'로 내 차를 등록해 보십시오.");
       return;
     }
     list.forEach(c => {
@@ -8973,7 +8973,7 @@
     if (!host) return;
     host.innerHTML = "";
     if (!logs.length) {
-      host.innerHTML = emptyStateHtml("journal", "아직 우림 기록이 없어요", "우림 가이드 아래 '우림 일지에 기록'을 눌러 보세요.");
+      host.innerHTML = emptyStateHtml("journal", "아직 우림 기록이 없습니다", "우림 가이드 아래 '우림 일지에 기록'을 눌러 보십시오.");
       return;
     }
     logs.forEach(L => {
