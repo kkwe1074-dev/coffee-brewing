@@ -3659,7 +3659,7 @@
           </div>
           <div id="tuneBarWrap" style="margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
             <div id="tuneToggleHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer">
-              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">✨ 클린컵 · 가공 기본</span>
+              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🍯 단맛 위주 (기본) · 가공 기본</span>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
                 <span id="tuneToggleChevron" style="font-size:10.5px;font-weight:700;color:var(--muted)">변경 ▾</span>
                 <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
@@ -3667,8 +3667,8 @@
             </div>
             <div id="tuneBody" style="display:none;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">
               <div id="balanceBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="추출 밸런스">
-                <button type="button" class="ratio-pill active" data-bal="clean">✨ 클린컵 (기본)</button>
-                <button type="button" class="ratio-pill" data-bal="sweet">🍯 단맛 위주</button>
+                <button type="button" class="ratio-pill active" data-bal="sweet">🍯 단맛 위주 (기본)</button>
+                <button type="button" class="ratio-pill" data-bal="clean">✨ 클린컵 표준</button>
                 <button type="button" class="ratio-pill" data-bal="bright">🍋 산미 위주</button>
               </div>
               <div id="processBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="원두 가공 방식">
@@ -3858,7 +3858,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.3</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.4</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -6013,7 +6013,15 @@
     clever: { c40: 1, ode: 0.3 },
     kono: { c40: 1, ode: 0.2 }
   };
-  let brewBalance = localStorage.getItem("brew:balance") || "clean";
+  try {
+    if (!localStorage.getItem("brew:bal_def_v2")) {
+      localStorage.setItem("brew:bal_def_v2", "1");
+      if (!localStorage.getItem("brew:balance") || localStorage.getItem("brew:balance") === "clean") {
+        localStorage.setItem("brew:balance", "sweet");
+      }
+    }
+  } catch {}
+  let brewBalance = localStorage.getItem("brew:balance") || "sweet";
   let brewProcess = localStorage.getItem("brew:process") || "none";
   function shiftTemp(str, delta) {
     if (!str || !delta) return str;
@@ -6065,7 +6073,7 @@
         b.classList.toggle("active", b.getAttribute("data-proc") === brewProcess);
       });
       if (sumEl) {
-        const bTxt = brewBalance === "sweet" ? "🍯 단맛 위주" : (brewBalance === "bright" ? "🍋 산미 위주" : "✨ 클린컵");
+        const bTxt = brewBalance === "sweet" ? "🍯 단맛 위주 (기본)" : (brewBalance === "bright" ? "🍋 산미 위주" : "✨ 클린컵 표준");
         const pTxt = brewProcess === "washed" ? "💧 워시드" : (brewProcess === "natural" ? "🍒 내추럴" : "가공 기본");
         sumEl.textContent = bTxt + " · " + pTxt;
       }
