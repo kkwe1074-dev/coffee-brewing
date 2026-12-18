@@ -2845,31 +2845,174 @@
   body.tea-theme .tm-btn.pri { background: linear-gradient(135deg, #52b788, #3b9c71); color: #09120d; border-color: transparent; }
   #refPanelTeaGuide .manual-step p b { display: inline; margin: 0; font-size: inherit; color: var(--ink); }
 
+  /* ===== PREMIUM FINISH · LINE ICONS · AUTH · MOTION (LOCAL) ===== */
+  .ico-svg { display:inline-block; width:1.12em; height:1.12em; vertical-align:-.18em; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; overflow:visible; }
+  .ico-svg.ico-sm { width:1em; height:1em; vertical-align:-.14em; }
+  .ico-svg.ico-lg { width:1.35em; height:1.35em; vertical-align:-.24em; }
+  .ico-svg.ico-xl { width:26px; height:26px; vertical-align:middle; }
+  .ico-svg.ico-fill { fill:currentColor; }
+  [data-ico] > .ico-svg:first-child { margin-right: .3em; }
+  .app-tab > .ico-svg:first-child, .auth-warn-title > .ico-svg:first-child, .start-brew-btn > .ico-svg:first-child { margin-right: 0; }
+  .ico-inline { display:inline-flex; align-items:center; gap:6px; vertical-align:middle; line-height:1.15; }
+  .ico-inline > .ico-svg { width:1.1em; height:1.1em; vertical-align:0; }
+  .ts-sep { opacity:.35; margin:0 5px; }
+
+  /* auth gate — card finish */
+  .auth-gate { background: radial-gradient(120% 55% at 50% -8%, var(--accent-soft), transparent 62%), var(--bg); padding: 24px 18px; }
+  .auth-card { position:relative; max-width: 356px; padding: 30px 20px 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 22px 60px rgba(36,28,22,.12), 0 2px 10px rgba(36,28,22,.05); overflow:hidden; text-align:center; }
+  .auth-card::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; background: linear-gradient(90deg, var(--coffee), var(--accent) 55%, transparent); }
+  .auth-mark { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; display:flex; align-items:center; justify-content:center; background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent); }
+  .auth-mark .ico-svg { width: 26px; height: 26px; vertical-align: middle; }
+  .auth-brand { font-size: 18px; letter-spacing: .2em; }
+  .auth-sub { margin: 8px 0 20px; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+  .auth-btn { height: 48px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-shadow:none; }
+  .auth-btn.subtle { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 8px 20px rgba(36,28,22,.16); }
+  .auth-btn.ghost { background: var(--accent-soft); color: var(--accent); border-color: rgba(139,90,43,.42); }
+  .auth-btn .ico-svg { width: 17px; height: 17px; vertical-align: middle; }
+  .auth-or { display:flex; align-items:center; gap:10px; margin: 14px 2px 12px; font-size: 10.5px; letter-spacing:.18em; color: var(--muted); }
+  .auth-or::before, .auth-or::after { content:""; flex:1; height:1px; background: var(--line); }
+  .auth-mail { gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); text-align:left; }
+  .auth-mail input { height: 44px; padding: 0 13px; border-radius: 11px; background: var(--surface); font-size: 13.5px; }
+  .auth-mail .auth-hint { margin: 0 2px 2px; font-size: 10.5px; line-height: 1.45; color: #b7791f; font-weight: 700; word-break: keep-all; }
+  .auth-sub, .auth-privacy { word-break: keep-all; }
+  .auth-links { display:flex; align-items:center; justify-content:center; gap:8px; margin-top: 4px; }
+  .auth-links button { padding: 7px 4px; border:0; background:none; font-family:inherit; font-size: 11.5px; color: var(--muted); cursor:pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .auth-links button#authReqOpen { color: var(--ink); font-weight: 800; }
+  .auth-links .auth-links-dot { color: var(--muted); opacity:.45; font-size: 10px; }
+  .auth-msg { min-height: 16px; margin: 10px 2px 0; font-size: 12px; font-weight: 700; color: var(--accent); }
+  .auth-privacy { margin: 14px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); opacity:.86; }
+  .auth-warn-title { display:flex; align-items:center; gap:6px; font-weight:800; color:#b45309; margin-bottom:4px; }
+  .auth-warn-title .ico-svg { width:15px; height:15px; }
+
+  /* card rhythm & badge tone */
+  .rcp { border-radius: 16px; padding: 17px 16px 15px; }
+  .bean-card { border-radius: 16px; padding: 16px 15px 14px; }
+  .rcp-badge { border-radius: 999px; padding: 4px 10px; font-size: 9.5px; background: var(--surface-2); letter-spacing:.06em; }
+  .rcp-bean-badge { border-radius: 999px; padding: 4px 10px; }
+  .console { border-radius: 18px; }
+  .app-tab { border-radius: 12px; }
+  .app-tabs { gap: 5px; }
+  .log-item { padding: 14px 0; }
+  .log-item:first-child { padding-top: 4px; }
+  .log-name { font-family:'Pretendard', sans-serif; font-weight: 800; font-size: 14.5px; letter-spacing:-.02em; }
+  .log-bar { margin-bottom: 12px; }
+  .log-when { font-size: 9.5px; letter-spacing:.04em; }
+  .bs-timer-card { border-radius: 20px; box-shadow: 0 10px 30px rgba(36,28,22,.08); }
+  .bs-dose-bar { border-radius: 16px; }
+  .bs-log { border-radius: 14px; padding: 13px; }
+  .taste-chip { border-radius: 999px; padding: 6px 11px; }
+  .ref-sheet-head h3 { display:flex; align-items:center; gap:7px; }
+  .bean-fav-btn .ico-svg { width: 20px; height: 20px; vertical-align: middle; }
+  .score-box .star .ico-svg { width: 13px; height: 13px; vertical-align:-.12em; }
+
+  /* modals & sheets motion */
+  @keyframes brewFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes brewSheetUp { from { transform: translateY(22px); opacity: .55; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes brewModalPop { from { transform: translateY(12px) scale(.985); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  .ref-sheet-bg.open { animation: brewFadeIn .2s ease both; }
+  .ref-sheet-bg.open .ref-sheet { animation: brewSheetUp .28s cubic-bezier(.22,.8,.3,1) both; }
+  .brew-session.open { animation: brewFadeIn .22s ease both; }
+  .brew-session.open .bs-wrap { animation: brewSheetUp .3s cubic-bezier(.22,.8,.3,1) both; }
+  #brewConfirmModal, #brewLogEditModal, #teaLogEditModal, #teaLogSaveModal, #tuneHelpModal, #brewReqModal, #brewInqModal, #brewDenyModal { animation: brewFadeIn .18s ease both; }
+  #brewConfirmModal > div, #brewLogEditModal > div, #teaLogEditModal > div, #teaLogSaveModal > div, #tuneHelpModal > div, #brewReqModal > div, #brewInqModal > div, #brewDenyModal > div { animation: brewModalPop .24s cubic-bezier(.22,.8,.3,1) both; }
+  .bs-confirm-bar { animation: brewFadeIn .18s ease both; }
+  @media (prefers-reduced-motion: reduce) {
+    .ref-sheet-bg.open, .ref-sheet-bg.open .ref-sheet, .brew-session.open, .brew-session.open .bs-wrap,
+    #brewConfirmModal, #brewConfirmModal > div, #brewLogEditModal, #brewLogEditModal > div,
+    #teaLogEditModal, #teaLogEditModal > div, #teaLogSaveModal, #teaLogSaveModal > div,
+    #tuneHelpModal, #tuneHelpModal > div, #brewReqModal, #brewReqModal > div,
+    #brewInqModal, #brewInqModal > div, #brewDenyModal, #brewDenyModal > div, .bs-confirm-bar { animation: none !important; }
+  }
+
+  /* empty states */
+  .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding: 26px 18px; border: 1px dashed var(--line); border-radius: 16px; background: var(--surface); }
+  .empty-state .es-ico { width: 44px; height: 44px; border-radius: 14px; display:flex; align-items:center; justify-content:center; background: var(--accent-soft); color: var(--accent); margin-bottom: 4px; }
+  .empty-state .es-ico .ico-svg { width: 22px; height: 22px; vertical-align: middle; }
+  .empty-state .es-title { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+  .empty-state .es-desc { font-size: 11.5px; line-height: 1.6; color: var(--muted); max-width: 260px; word-break: keep-all; }
+  .empty-state.es-sm { padding: 16px 14px; gap: 4px; }
+  .empty-state.es-sm .es-ico { width: 34px; height: 34px; border-radius: 11px; margin-bottom: 2px; }
+  .empty-state.es-sm .es-ico .ico-svg { width: 17px; height: 17px; }
+  .empty-state.es-sm .es-title { font-size: 12px; }
+  .bean-grid .empty-state { grid-column: 1 / -1; }
+  .myrec-list .empty-state { margin-bottom: 10px; padding: 20px 14px; }
+  #logList > .empty-state, #teaLogList > .empty-state, #teaCellarList > .empty-state { margin-top: 6px; }
+
+  /* ===== SETTINGS SHEET · SIGNATURE COPPER ICON BOX & LEGIBLE HINT TEXT ===== */
+  :root {
+    --sig: #ae5a2b;
+    --sig-soft: rgba(196, 109, 59, .13);
+    --sig-line: rgba(196, 109, 59, .30);
+    --sheet-muted: #6a5b4e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sig: #eaa06a;
+      --sig-soft: rgba(234, 160, 106, .15);
+      --sig-line: rgba(234, 160, 106, .34);
+      --sheet-muted: #bfb0a3;
+    }
+  }
+  body.tea-theme {
+    --sig: #7fd4a4;
+    --sig-soft: rgba(110, 231, 183, .12);
+    --sig-line: rgba(110, 231, 183, .30);
+    --sheet-muted: #a7bdae;
+  }
+  .ref-sheet { --muted: var(--sheet-muted); }
+  .ref-sheet .gb-head h3,
+  .ref-sheet .acc > summary h3,
+  .ref-sheet .adm-box h3 { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .ref-sheet .gb-head h3 > .ico-svg:first-child,
+  .ref-sheet .acc > summary h3 > .ico-svg:first-child,
+  .ref-sheet .adm-box h3 > .ico-svg:first-child,
+  .ref-sheet .grinder-chip[data-ico] > .ico-svg:first-child {
+    width: 26px; height: 26px; padding: 5px; margin-right: 0;
+    border-radius: 8px; background: var(--sig-soft); border: 1px solid var(--sig-line);
+    color: var(--sig); box-sizing: border-box; vertical-align: middle; flex: 0 0 auto;
+    stroke-width: 1.7;
+  }
+  .ref-sheet .grinder-chip[data-ico] { display: inline-flex; align-items: center; gap: 7px; }
+  .ref-sheet .app-ver-foot { opacity: .92; }
+
+  /* credit footer */
+  .brew-credit { margin: 26px auto 6px; padding: 16px 0 4px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); }
+  .brew-credit .bc-line { display:flex; align-items:center; justify-content:center; gap:6px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: var(--ink); opacity: .86; }
+  .brew-credit .bc-dot { opacity: .35; font-weight: 400; }
+  .brew-credit .bc-brand { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+  .brew-credit .bc-copy { margin-top: 5px; font-size: 9.5px; letter-spacing: .03em; opacity: .68; }
+  .brew-credit.brew-credit-sheet { margin: 16px auto 0; padding-top: 12px; }
+  body.tea-theme .brew-credit { border-top-color: rgba(134, 189, 150, .2); }
+
 </style>
 </head>
 <body>
   <div class="auth-gate on" id="authGate">
     <div class="auth-card">
       <div id="brewKakaoWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:12px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
-        <div style="font-weight:800;color:#fbbf24;margin-bottom:4px">⚠️ 카카오톡 안에서 열렸어요!</div>
+        <div class="auth-warn-title" data-ico="alert"><span>카카오톡 안에서 열렸어요</span></div>
         카톡 내 창에서는 Google 로그인이 막히고 기록이 따로 저장될 수 있어요.<br>
         <b>아이폰:</b> 오른쪽 아래 <b>⋯</b> → <b>Safari로 열기</b><br>
         <b>안드로이드:</b> 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>
       </div>
+      <div class="auth-mark" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2.5M10 2v2.5M14 2v2.5"/></svg></div>
       <div class="auth-brand">BREWING GUIDE</div>
-      <p class="auth-sub">허용된 계정으로만 열 수 있어요.<br>구글 계정이나 이메일로 로그인해 주세요.</p>
-      <button class="auth-btn subtle" id="authSignIn" type="button">Google 계정으로 시작하기</button>
-      <div class="auth-or">또는</div>
+      <p class="auth-sub">초대받은 분만 열 수 있는 브루잉 노트<br>구글 계정이나 이메일로 로그인해 주세요.</p>
+      <button class="auth-btn subtle" id="authSignIn" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2M12 3.2a14.5 14.5 0 0 1 0 17.6M12 3.2a14.5 14.5 0 0 0 0 17.6"/></svg><span>Google 계정으로 시작하기</span></button>
+      <div class="auth-or"><span>또는</span></div>
       <div class="auth-mail">
         <input id="authEmailInput" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
-        <input id="authPassInput" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password" style="margin-top:8px">
-        <p style="margin:6px 0 10px;font-size:11px;line-height:1.4;color:#d99a2b;font-weight:700;text-align:center">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
-        <button class="auth-btn ghost" id="authEmailSend" type="button">이메일로 시작 / 로그인</button>
-        <button type="button" id="authPassReset" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#8e867b;font-size:12px;cursor:pointer;text-decoration:underline;touch-action:manipulation">비밀번호를 잊으셨나요?</button>
-        <button type="button" id="authReqOpen" style="width:100%;margin-top:2px;padding:8px 16px;background:transparent;border:0;color:#f4f4f6;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;touch-action:manipulation">명단 등록 요청하기</button>
+        <input id="authPassInput" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password">
+        <p class="auth-hint">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
+        <button class="auth-btn ghost" id="authEmailSend" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>이메일로 시작 / 로그인</span></button>
+        <div class="auth-links">
+          <button type="button" id="authPassReset">비밀번호를 잊으셨나요?</button>
+          <span class="auth-links-dot">·</span>
+          <button type="button" id="authReqOpen">명단 등록 요청하기</button>
+        </div>
       </div>
       <p class="auth-msg" id="authMsg"></p>
-      <p style="margin:12px 0 0;font-size:11.5px;line-height:1.5;color:#8e867b;text-align:center">입력하신 이메일은 허용 확인 및 무단 배포 방지 용도로만 사용되며, 그 외 다른 용도로는 절대 사용하지 않습니다.</p>
+      <p class="auth-privacy">입력하신 이메일은 허용 확인과 무단 배포 방지 용도로만 쓰이며, 다른 용도로는 절대 사용하지 않습니다.</p>
     </div>
   </div>
   <script>
@@ -2988,9 +3131,9 @@
         });
         const rows = Object.keys(byEmail).map((k) => byEmail[k]);
         rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        if (rtitle) rtitle.innerHTML = rows.length ? ("📩 대기 중인 등록 요청 <span style='color:#d99a2b'>(" + rows.length + "건)</span>") : "📩 대기 중인 등록 요청";
+        if (rtitle) rtitle.innerHTML = window.svgIcon("inbox", "ico-sm") + " 대기 중인 등록 요청" + (rows.length ? " <span style='color:#d99a2b'>(" + rows.length + "건)</span>" : "");
         if (acctBtn) acctBtn.textContent = rows.length ? ("계정 · 요청 " + rows.length) : "계정";
-        if (!rows.length) { rlist.innerHTML = "<p class='rbase-note'>대기 중인 요청이 없어요.</p>"; return; }
+        if (!rows.length) { rlist.innerHTML = window.emptyStateHtml("inbox", "대기 중인 요청이 없어요", "", true); return; }
         rlist.innerHTML = "";
         rows.forEach((item) => {
           const row = document.createElement("div");
@@ -3053,11 +3196,11 @@
       try {
         const snap = await getDocs(collection(db, "allowed"));
         if (snap.empty) {
-          list.innerHTML = "<p class='rbase-note'>아직 등록된 계정이 없어요.</p>";
+          list.innerHTML = window.emptyStateHtml("users", "아직 등록된 계정이 없어요", "명단에 추가한 계정만 이 앱을 열 수 있어요.", true);
           return;
         }
         const rows = [];
-        rows.forEach((d) => {
+        snap.forEach((d) => {
           const email = d.id;
           const v = d.data() || {};
           const nm = v.name || "";
@@ -3066,7 +3209,7 @@
           rows.push({ email, nm, paused });
         });
         if (!rows.length) {
-          list.innerHTML = "<p class='rbase-note'>검색 결과가 없어요.</p>";
+          list.innerHTML = window.emptyStateHtml("search", "검색 결과가 없어요", "", true);
           return;
         }
         list.innerHTML = "";
@@ -3076,7 +3219,7 @@
           if (paused) row.style.opacity = ".72";
           const left = document.createElement("span");
           left.className = "acct-email";
-          left.textContent = (nm ? email + " · " + nm : email) + (paused ? " 🔒 일시잠금" : "");
+          left.innerHTML = window.brewEsc(nm ? email + " · " + nm : email) + (paused ? " " + window.svgIcon("lock", "ico-sm") + " 일시잠금" : "");
           if (paused) left.style.color = "#fca5a5";
           const btns = document.createElement("div");
           btns.style.cssText = "display:flex;gap:6px;flex-shrink:0";
@@ -3087,7 +3230,7 @@
           lk.addEventListener("click", () => {
             const who = (nm ? nm + " (" + email + ")" : email);
             window.brewConfirmModal({
-              title: paused ? "🔓 일시잠금 해제" : "🔒 계정 일시잠금",
+              title: paused ? (window.svgIcon("unlock") + " 일시잠금 해제") : (window.svgIcon("lock") + " 계정 일시잠금"),
               color: paused ? "#4ade80" : "#fca5a5",
               bodyHtml: "<b>" + who + "</b> 님의 계정을 " + (paused ? "다시 사용 가능하게 해제할까요?" : "일시잠금 처리할까요?"),
               okLabel: paused ? "해제하기" : "잠그기",
@@ -3145,7 +3288,7 @@
           del.addEventListener("click", () => {
             const who = (nm ? nm + " (" + email + ")" : email);
             window.brewConfirmModal({
-              title: "🗑️ 허용 명단 삭제",
+              title: window.svgIcon("trash") + " 허용 명단 삭제",
               color: "#fca5a5",
               bodyHtml: "<b>" + who + "</b> 님을 허용 명단에서 완전히 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제 후에는 앱 접속이 차단됩니다.</span>",
               okLabel: "삭제하기",
@@ -3523,7 +3666,7 @@
         m = document.createElement("div");
         m.id = "brewInqModal";
         m.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px";
-        m.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px">💬 이용 문의</div><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#cfd3dc">성함과 문의 내용을 남겨 주시면 관리자 오류·문의함으로 바로 전달돼요.</p><input id="brewInqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;margin-bottom:8px"><textarea id="brewInqMsg" rows="3" placeholder="문의하실 내용을 적어 주세요." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;line-height:1.5;resize:vertical"></textarea><div id="brewInqErr" style="font-size:12px;color:#fca5a5;min-height:16px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="brewInqCancel" style="flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewInqSend" style="flex:1.2;height:42px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">문의 보내기</button></div></div>';
+        m.innerHTML = '<div style="width:100%;max-width:340px;background:#191b20;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px 20px 18px;color:#f4f4f6;box-shadow:0 18px 48px rgba(0,0,0,.5)"><div style="font-size:16px;font-weight:800;margin-bottom:6px">' + window.svgIcon("message") + ' 이용 문의</div><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#cfd3dc">성함과 문의 내용을 남겨 주시면 관리자 오류·문의함으로 바로 전달돼요.</p><input id="brewInqName" type="text" placeholder="성함 (예: 홍길동)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;margin-bottom:8px"><textarea id="brewInqMsg" rows="3" placeholder="문의하실 내용을 적어 주세요." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13.5px;line-height:1.5;resize:vertical"></textarea><div id="brewInqErr" style="font-size:12px;color:#fca5a5;min-height:16px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="brewInqCancel" style="flex:1;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfd3dc;font-size:14px;font-weight:700;cursor:pointer">취소</button><button type="button" id="brewInqSend" style="flex:1.2;height:42px;border-radius:10px;border:0;background:#d99a2b;color:#111;font-size:14px;font-weight:800;cursor:pointer">문의 보내기</button></div></div>';
         document.body.appendChild(m);
       }
       const nEl = document.getElementById("brewInqName");
@@ -3642,9 +3785,9 @@
   </header>
 
   <nav class="app-tabs" id="appTabs" aria-label="화면 전환">
-    <button class="app-tab on" data-tab="brew" type="button">⏱️ 브루잉</button>
-    <button class="app-tab" data-tab="beans" type="button">🫘 원두 관리 <span class="cnt" id="beanTotalCnt"></span></button>
-    <button class="app-tab" data-tab="log" type="button">📓 추출 일지 <span class="cnt" id="logTotalCnt"></span></button>
+    <button class="app-tab on" data-tab="brew" type="button" data-ico="timer">브루잉</button>
+    <button class="app-tab" data-tab="beans" type="button" data-ico="bean">원두 관리 <span class="cnt" id="beanTotalCnt"></span></button>
+    <button class="app-tab" data-tab="log" type="button" data-ico="journal">추출 일지 <span class="cnt" id="logTotalCnt"></span></button>
   </nav>
 
   <main id="brewGuide" aria-label="브루잉 가이드">
@@ -3652,7 +3795,7 @@
     <div class="active-bean-card hide" id="activeBeanCard"></div>
     <section class="console" aria-label="추출 세팅">
       <div class="console-top" id="consoleToggleHead" style="cursor:pointer;gap:8px;align-items:center">
-        <div class="console-title" style="min-width:0">☕ 추출 세팅 <span id="consoleSummary" style="display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">10 ~ 85g · 0.5g씩</span></div>
+        <div class="console-title" style="min-width:0" data-ico="cup">추출 세팅 <span id="consoleSummary" style="display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">10 ~ 85g · 0.5g씩</span></div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
           <div class="mode-switch" id="modeSwitch" role="group" aria-label="핫 / 아이스">
             <button class="mode-btn on" data-mode="hot" type="button">HOT</button>
@@ -3674,7 +3817,7 @@
           </div>
           <div id="tuneBarWrap" style="margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
             <div id="tuneToggleHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer">
-              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⚖️ 밸런스 (기본) · 가공 기본</span>
+              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">밸런스 (기본) · 가공 기본</span>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
                 <span id="tuneToggleChevron" style="font-size:10.5px;font-weight:700;color:var(--muted)">변경 ▾</span>
                 <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
@@ -3682,14 +3825,14 @@
             </div>
             <div id="tuneBody" style="display:none;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">
               <div id="balanceBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="추출 밸런스">
-                <button type="button" class="ratio-pill active" data-bal="clean">⚖️ 밸런스 (기본)</button>
-                <button type="button" class="ratio-pill" data-bal="sweet">🍯 단맛+</button>
-                <button type="button" class="ratio-pill" data-bal="bright">🍋 산미+</button>
+                <button type="button" class="ratio-pill active" data-bal="clean" data-ico="balance">밸런스 (기본)</button>
+                <button type="button" class="ratio-pill" data-bal="sweet" data-ico="honey">단맛+</button>
+                <button type="button" class="ratio-pill" data-bal="bright" data-ico="citrus">산미+</button>
               </div>
               <div id="processBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="원두 가공 방식">
                 <button type="button" class="ratio-pill active" data-proc="none">가공 기본</button>
-                <button type="button" class="ratio-pill" data-proc="washed">💧 워시드</button>
-                <button type="button" class="ratio-pill" data-proc="natural">🍒 내추럴</button>
+                <button type="button" class="ratio-pill" data-proc="washed" data-ico="droplet">워시드</button>
+                <button type="button" class="ratio-pill" data-proc="natural" data-ico="cherry">내추럴</button>
               </div>
             </div>
           </div>
@@ -3732,7 +3875,7 @@
               <button class="ratio-pill" data-ratio="14" type="button"><b>1:14</b><span class="rp-sub">진하게</span></button>
               <button class="ratio-pill active" data-ratio="15" type="button"><b>1:15</b><span class="rp-sub">표준</span></button>
               <button class="ratio-pill" data-ratio="16" type="button"><b>1:16</b><span class="rp-sub">깔끔</span></button>
-              <button class="ratio-pill tea" data-ratio="16.5" type="button"><b>1:16.5</b><span class="rp-sub">🍵 티라이크</span></button>
+              <button class="ratio-pill tea" data-ratio="16.5" type="button"><b>1:16.5</b><span class="rp-sub" data-ico="teacup">티라이크</span></button>
             </div>
           </div>
         </div>
@@ -3780,7 +3923,7 @@
       </div>
       <section class="panel grind-panel hide" id="refPanelGrind" aria-label="분쇄도 기준표">
         <div class="panel-head">
-          <h3 id="grindTitle">⚙️ 분쇄도 기준표</h3>
+          <h3 id="grindTitle">분쇄도 기준표</h3>
           <span class="hint" id="grindHint">15g · 라이트~미드라이트</span>
         </div>
         <div class="gtable" id="grindTable"></div>
@@ -3789,19 +3932,19 @@
 
       <section class="panel hide" id="refPanelTeaGuide" aria-label="차 백과 · 보관 · 차별 안내">
         <div class="grinder-box" style="margin-bottom:10px">
-          <div class="gb-head"><h3>🎛️ 모드 전환 · 시작 화면</h3><span class="hint">커피 / 차</span></div>
+          <div class="gb-head"><h3 data-ico="tune">모드 전환 · 시작 화면</h3><span class="hint">커피 / 차</span></div>
           <div class="grinder-chips app-mode-chips" style="margin-top:8px">
-            <button type="button" class="grinder-chip" data-appmode="coffee">☕ 커피 브루잉</button>
-            <button type="button" class="grinder-chip on" data-appmode="tea">🍵 차 우림</button>
+            <button type="button" class="grinder-chip" data-appmode="coffee" data-ico="cup">커피 브루잉</button>
+            <button type="button" class="grinder-chip on" data-appmode="tea" data-ico="teacup">차 우림</button>
           </div>
           <div class="grinder-chips start-mode-chips" style="margin-top:6px">
             <button type="button" class="grinder-chip" data-startmode="last">마지막 모드</button>
-            <button type="button" class="grinder-chip" data-startmode="coffee">☕ 커피 고정</button>
-            <button type="button" class="grinder-chip" data-startmode="tea">🍵 차 고정</button>
+            <button type="button" class="grinder-chip" data-startmode="coffee" data-ico="cup">커피 고정</button>
+            <button type="button" class="grinder-chip" data-startmode="tea" data-ico="teacup">차 고정</button>
           </div>
         </div>
         <div class="grinder-box" style="margin-bottom:10px">
-          <div class="gb-head"><h3>🌿 고수차 · 생태차 · 대지차 구분</h3><span class="hint">수령 &amp; 생육 환경</span></div>
+          <div class="gb-head"><h3 data-ico="leaf">고수차 · 생태차 · 대지차 구분</h3><span class="hint">수령 &amp; 생육 환경</span></div>
           <div class="manual-list" style="margin-top:8px">
             <div class="manual-step">
               <b>고수차 (古樹茶 · 수백 년 야생/반야생 교목)</b>
@@ -3819,7 +3962,7 @@
         </div>
 
         <div class="grinder-box" style="margin-bottom:10px">
-          <div class="gb-head"><h3>⏳ 고수차(청병)의 재미 · 빈티지 &amp; 영구 보관</h3><span class="hint">시간이 빚는 맛</span></div>
+          <div class="gb-head"><h3 data-ico="hourglass">고수차(청병)의 재미 · 빈티지 &amp; 영구 보관</h3><span class="hint">시간이 빚는 맛</span></div>
           <div class="manual-list" style="margin-top:8px">
             <div class="manual-step">
               <b>생차부터 시작해 빈티지별로 달라지는 맛 확인</b>
@@ -3833,7 +3976,7 @@
         </div>
 
         <div class="grinder-box">
-          <div class="gb-head"><h3>🍵 차 12종별 특징 · 추천 다구</h3><span class="hint">우림 백과</span></div>
+          <div class="gb-head"><h3 data-ico="teacup">차 12종별 특징 · 추천 다구</h3><span class="hint">우림 백과</span></div>
           <div class="manual-list" style="margin-top:8px">
             <div class="manual-step"><b>고수 생차 (97~100℃ · 개완 ★)</b><p>신차부터 내포성이 좋아 고온·단시간 출수로 화향과 긴 회감을 끌어올립니다.</p></div>
             <div class="manual-step"><b>보이 노차 (98~100℃ · 자사호 ★)</b><p>10년+ 숙성 청병. 높은 보온력의 자사호로 약향과 묵직한 목넘김을 살립니다.</p></div>
@@ -3849,20 +3992,20 @@
 
       <section class="panel hide" id="refPanelGear">
         <div class="grinder-box" style="margin-bottom:10px">
-          <div class="gb-head"><h3>🎛️ 모드 전환 · 시작 화면</h3><span class="hint">커피 / 차</span></div>
+          <div class="gb-head"><h3 data-ico="tune">모드 전환 · 시작 화면</h3><span class="hint">커피 / 차</span></div>
           <div class="grinder-chips app-mode-chips" style="margin-top:8px">
-            <button type="button" class="grinder-chip on" data-appmode="coffee">☕ 커피 브루잉</button>
-            <button type="button" class="grinder-chip" data-appmode="tea">🍵 차 우림</button>
+            <button type="button" class="grinder-chip on" data-appmode="coffee" data-ico="cup">커피 브루잉</button>
+            <button type="button" class="grinder-chip" data-appmode="tea" data-ico="teacup">차 우림</button>
           </div>
           <div class="grinder-chips start-mode-chips" style="margin-top:6px">
             <button type="button" class="grinder-chip" data-startmode="last">마지막 모드</button>
-            <button type="button" class="grinder-chip" data-startmode="coffee">☕ 커피 고정</button>
-            <button type="button" class="grinder-chip" data-startmode="tea">🍵 차 고정</button>
+            <button type="button" class="grinder-chip" data-startmode="coffee" data-ico="cup">커피 고정</button>
+            <button type="button" class="grinder-chip" data-startmode="tea" data-ico="teacup">차 고정</button>
           </div>
         </div>
         <div class="grinder-box">
           <div class="gb-head">
-            <h3>🫗 드리퍼 선택</h3>
+            <h3 data-ico="dropper">드리퍼 선택</h3>
             <span class="hint" id="dripPickHint">하리오 스위치</span>
           </div>
           <div class="grinder-chips" id="dripperChips"></div>
@@ -3871,7 +4014,7 @@
 
         <div class="grinder-box">
           <div class="gb-head">
-            <h3>⚙️ 그라인더 선택</h3>
+            <h3 data-ico="gear">그라인더 선택</h3>
             <span class="hint" id="grinderHint">코만단테 C40</span>
           </div>
           <div class="grinder-chips" id="grinderChips"></div>
@@ -3880,7 +4023,7 @@
 
         <details class="acc" id="roastBaseAcc">
           <summary>
-            <h3>🎚 로스트 기준 세팅</h3>
+            <h3 data-ico="sliders">로스트 기준 세팅</h3>
             <span class="hint" id="roastBaseHint">기본값</span>
           </summary>
           <div class="acc-body">
@@ -3892,7 +4035,7 @@
 
         <details class="acc" id="champAcc">
           <summary>
-            <h3>🏆 챔피언 레시피</h3>
+            <h3 data-ico="trophy">챔피언 레시피</h3>
             <span class="hint" id="champHint">4개</span>
           </summary>
           <div class="acc-body">
@@ -3902,7 +4045,7 @@
 
         <details class="acc" id="myRecAcc">
           <summary>
-            <h3>🎛 내 레시피</h3>
+            <h3 data-ico="tune">내 레시피</h3>
             <span class="hint" id="myRecHint">0개</span>
           </summary>
           <div class="acc-body">
@@ -3912,9 +4055,9 @@
         </details>
         <div class="adm-box hide" id="admBox">
           <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:8px">관리자 전용</div>
-          <h3 id="admReqTitle">📩 대기 중인 등록 요청</h3>
+          <h3 id="admReqTitle" data-ico="inbox">대기 중인 등록 요청</h3>
           <div id="admReqList" style="margin-bottom:12px"></div>
-          <h3>🔐 허용 명단</h3>
+          <h3 data-ico="lock">허용 명단</h3>
           <p class="rbase-note">여기 넣은 구글 계정만 이 앱을 열 수 있어요.</p>
           <div class="adm-form">
             <input id="admEmail" type="email" inputmode="email" placeholder="이메일 (예: hong@gmail.com)" autocomplete="off">
@@ -3931,7 +4074,7 @@
         </div>
         <div class="adm-box hide" id="admReportBox">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h3 style="margin:0">🐞 오류 제보함</h3>
+            <h3 style="margin:0" data-ico="bug">오류 제보함</h3>
             <button id="admRepRefresh" type="button" style="padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;font-size:12px;cursor:pointer">새로고침</button>
           </div>
           <p class="rbase-note" style="margin-top:6px">오류 제보 배지로 보낸 내역입니다.</p>
@@ -3941,7 +4084,11 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.0</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.4</div>
+        <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
+          <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
+          <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
+        </div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -3957,7 +4104,7 @@
       <section class="panel hide" id="refPanelGuide" aria-label="사용 설명서 및 추출 가이드">
 <details class="acc" id="appGuideAcc">
           <summary>
-            <h3>📘 앱 사용 설명서</h3>
+            <h3 data-ico="book">앱 사용 설명서</h3>
             <span class="hint">한눈에 보기</span>
           </summary>
           <div class="acc-body">
@@ -3988,14 +4135,14 @@
 
         <details class="acc" id="brewFlowAcc">
           <summary>
-            <h3>☕ 앱으로 추출하는 최적 순서</h3>
+            <h3 data-ico="cup">앱으로 추출하는 최적 순서</h3>
             <span class="hint">따라 하기</span>
           </summary>
           <div class="acc-body">
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 내 장비 고르기 (처음 한 번)</b>
-                <p>오른쪽 위 <b>⚙️ 설정</b>에서 내가 쓰는 <b>드리퍼</b>와 <b>그라인더</b>를 선택합니다. 다음부터는 자동으로 유지됩니다.</p>
+                <p>오른쪽 위 <b data-ico="gear">설정</b>에서 내가 쓰는 <b>드리퍼</b>와 <b>그라인더</b>를 선택합니다. 다음부터는 자동으로 유지됩니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 배전도 선택 (또는 내 원두 고르기)</b>
@@ -4011,11 +4158,11 @@
               </div>
               <div class="manual-step">
                 <b>5. 추출 시작 → 확인 → 타이머로 붓기</b>
-                <p><b>☕ 추출 시작하기</b>를 눌러 최종 레시피와 물양을 확인한 뒤 <b>타이머 시작(5초 준비 카운트)</b>을 누르고, 뜸 들이기(0:00~0:40) → 1차·2차 순서대로 부어 내립니다.</p>
+                <p><b data-ico="cup">추출 시작하기</b>를 눌러 최종 레시피와 물양을 확인한 뒤 <b>타이머 시작(5초 준비 카운트)</b>을 누르고, 뜸 들이기(0:00~0:40) → 1차·2차 순서대로 부어 내립니다.</p>
               </div>
               <div class="manual-step">
-                <b>6. 🍵 차 우림 모드</b>
-                <p>상단에서 <b>🍵 차 우림</b>을 누르면 보이차·백차·우롱·홍차·녹차별 추천 다구(★)와 물 온도·세차·차 잎(g)이 계산됩니다. 마실 때마다 <b>포수 체크</b>를 누르고 <b>우림 일지</b>에 태그와 메모를 남길 수 있어요.</p>
+                <b data-ico="teacup">6. 차 우림 모드</b>
+                <p>상단에서 <b data-ico="teacup">차 우림</b>을 누르면 보이차·백차·우롱·홍차·녹차별 추천 다구(★)와 물 온도·세차·차 잎(g)이 계산됩니다. 마실 때마다 <b>포수 체크</b>를 누르고 <b>우림 일지</b>에 태그와 메모를 남길 수 있어요.</p>
               </div>
               <div class="manual-step">
                 <b>6. 추출 완료 &amp; 맛 진단 남기기</b>
@@ -4026,7 +4173,7 @@
         </details>
 <details class="acc" id="roastGuideAcc">
           <summary>
-            <h3>📖 로스트 선택 설명서</h3>
+            <h3 data-ico="book">로스트 선택 설명서</h3>
             <span class="hint" id="roastGuideHint">4종</span>
           </summary>
           <div class="acc-body">
@@ -4035,7 +4182,7 @@
         </details>
 <details class="acc">
           <summary>
-            <h3>💧 브루잉 물 추천 (경도별)</h3>
+            <h3 data-ico="droplet">브루잉 물 추천 (경도별)</h3>
             <span class="hint">한국 시판 생수</span>
           </summary>
           <div class="acc-body">
@@ -4163,7 +4310,7 @@
     <div class="bean-form" id="beanForm">
       <div class="bf-scan-bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:10px;border:1px dashed var(--line);background:var(--surface-2);">
         <div style="min-width:0;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--ink);">📷 라벨 스캔 자동 입력</div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--ink);" data-ico="camera">라벨 스캔 자동 입력</div>
           <div id="bScanStatus" style="font-size:11px;color:var(--muted);margin-top:2px;">라벨 사진을 올리면 글자를 읽어 칸을 채워드려요</div>
         </div>
         <input type="file" id="bScanInput" accept="image/*" style="display:none;">
@@ -4219,7 +4366,7 @@
 
     <details class="acc" id="degasAcc">
       <summary>
-        <h3>🌙 디개싱 관리</h3>
+        <h3 data-ico="moon">디개싱 관리</h3>
         <span class="hint" id="degasHint">-</span>
       </summary>
       <div class="acc-body">
@@ -4233,7 +4380,7 @@
 
   <section class="hide" id="logSection" aria-label="추출 일지">
     <div class="log-bar">
-      <span class="log-title">📓 최근 추출 기록</span>
+      <span class="log-title" data-ico="journal">최근 추출 기록</span>
       <div style="display:flex;align-items:center;gap:8px;">
         <span class="log-sub" id="logSub"></span>
         <button type="button" class="bean-del-btn hide" id="logClearAllBtn">전체 삭제</button>
@@ -4245,9 +4392,9 @@
   <!-- ── 🍵 차 우림 모드 ── -->
   <div id="teaAppWrap" class="hide" aria-label="차 우림 가이드">
     <nav class="app-tabs" id="teaTabs" aria-label="차 화면 전환">
-      <button class="app-tab on" data-teatab="brew" type="button">🍵 우림 가이드</button>
-      <button class="app-tab" data-teatab="cellar" type="button">🏺 내 찻장 <span class="cnt" id="teaCellarCnt"></span></button>
-      <button class="app-tab" data-teatab="log" type="button">📓 우림 일지 <span class="cnt" id="teaLogCnt"></span></button>
+      <button class="app-tab on" data-teatab="brew" type="button" data-ico="teacup">우림 가이드</button>
+      <button class="app-tab" data-teatab="cellar" type="button" data-ico="urn">내 찻장 <span class="cnt" id="teaCellarCnt"></span></button>
+      <button class="app-tab" data-teatab="log" type="button" data-ico="journal">우림 일지 <span class="cnt" id="teaLogCnt"></span></button>
     </nav>
 
     <section id="teaTabBrew">
@@ -4301,7 +4448,7 @@
 
       <section class="console" style="margin-bottom:12px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
-          <span style="font-size:11.5px;font-weight:800;color:var(--ink)">🍵 포수 체크 <span style="font-weight:600;color:var(--muted)">(마실 때마다 탭)</span></span>
+          <span style="font-size:11.5px;font-weight:800;color:var(--ink)" data-ico="teacup">포수 체크 <span style="font-weight:600;color:var(--muted)">(마실 때마다 탭)</span></span>
           <span id="tsDoneCnt" style="font-size:11.5px;font-weight:800;color:#6ee7b7">0포 진행</span>
         </div>
         <div id="teaInfChips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px"></div>
@@ -4311,7 +4458,7 @@
 
     <section id="teaTabCellar" class="hide">
       <div class="log-bar">
-        <span class="log-title">🏺 내 찻장</span>
+        <span class="log-title" data-ico="urn">내 찻장</span>
         <button type="button" id="teaAddCellarToggle" class="tm-btn pri" style="padding:5px 11px;font-size:11.5px">+ 차 추가</button>
       </div>
       <div id="teaAddCellarForm" class="hide" style="padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-bottom:10px">
@@ -4328,7 +4475,7 @@
 
     <section id="teaTabLog" class="hide">
       <div class="log-bar">
-        <span class="log-title">📓 최근 우림 기록</span>
+        <span class="log-title" data-ico="journal">최근 우림 기록</span>
         <span class="log-sub" id="teaLogSub"></span>
       </div>
       <div id="teaLogList"></div>
@@ -4343,7 +4490,7 @@
           <p id="bsSub">HOT · 1:15 · 하리오 스위치</p>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button class="bs-close" id="bsSoundBtn" type="button" title="구간 알림음 켜기/끄기">🔔 켜짐</button>
+          <button class="bs-close" id="bsSoundBtn" type="button" title="구간 알림음 켜기/끄기">켜짐</button>
           <button class="bs-close" id="bsCloseBtn" type="button">✕ 닫기</button>
         </div>
       </div>
@@ -4383,7 +4530,7 @@
           <b>추출 기록</b>
           <span id="bsLogSummary">-</span>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45">💡 맛 진단(시다·쓰다·밍밍)을 선택하면 다음 추출을 위한 교정 팁이 일지에 자동 기록돼요.</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45" data-ico="bulb">맛 진단(시다·쓰다·밍밍)을 선택하면 다음 추출을 위한 교정 팁이 일지에 자동 기록돼요.</div>
         <div class="taste-row" id="bsLogTaste" role="group" aria-label="맛 진단"></div>
         <textarea id="bsLogMemo" rows="2" placeholder="간단 메모 (맛, 다음에 바꿀 점)"></textarea>
         <div class="bs-log-actions">
@@ -4398,11 +4545,94 @@
 
   <div class="timer-dock" id="timerDock" aria-label="추출 시작">
     <div class="timer-inner">
-      <button class="start-brew-btn" id="openBrewSessionBtn" type="button" style="margin:0;">☕ 추출 시작하기</button>
+      <button class="start-brew-btn" id="openBrewSessionBtn" type="button" style="margin:0;" data-ico="cup">추출 시작하기</button>
     </div>
   </div>
 
+
+  <footer class="brew-credit" id="brewCredit" aria-label="제작자 정보">
+    <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
+    <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
+  </footer>
+
 <script>
+
+  /* ===== 공용 라인 SVG 아이콘 (1.8px stroke) · 텍스트 아이콘 변환 · 빈 상태 헬퍼 ===== */
+  var BREW_ICON_PATHS = {
+    cup: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2.5M10 2v2.5M14 2v2.5"/>',
+    bean: '<ellipse cx="12" cy="12" rx="5.2" ry="8.2" transform="rotate(45 12 12)"/><path d="M8.4 15.6c1.3-1.2 1.6-2.8 1.4-4.4-.2-1.5.3-3.1 1.8-4.6"/>',
+    journal: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8.5 3v18"/><path d="M12 8h5M12 12h5"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.4 1.5"/><path d="M9.5 2.5h5"/><path d="M12 2.5v2"/>',
+    balance: '<path d="M12 3.5v17"/><path d="M5 7h14"/><path d="M5 7l-3 5.5a3.2 3.2 0 0 0 6 0L5 7z"/><path d="M19 7l-3 5.5a3.2 3.2 0 0 0 6 0L19 7z"/><path d="M7.5 20.5h9"/>',
+    honey: '<path d="M7.5 4h9"/><path d="M6 8.5A2.5 2.5 0 0 1 8.5 6h7A2.5 2.5 0 0 1 18 8.5V17a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8.5z"/><path d="M9 11.5c1.4-1.2 2.6-1.2 4 0s2.6 1.2 4 0"/>',
+    citrus: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 3.5v4.1M12 16.4v4.1M3.5 12h4.1M16.4 12h4.1"/>',
+    droplet: '<path d="M12 3.2c3.3 3.9 5.6 6.9 5.6 9.7a5.6 5.6 0 0 1-11.2 0c0-2.8 2.3-5.8 5.6-9.7Z"/>',
+    cherry: '<circle cx="8" cy="16.5" r="3.2"/><circle cx="16.5" cy="15.5" r="3"/><path d="M8 13.3C8.5 9.5 11 6.5 14.5 5.5"/><path d="M16.5 12.5c0-2.4 1-4.4 2.5-5.5"/>',
+    teacup: '<path d="M4 10h12.5v4.2a4.8 4.8 0 0 1-4.8 4.8H8.8A4.8 4.8 0 0 1 4 14.2V10z"/><path d="M16.5 11h1.4a2.5 2.5 0 0 1 0 5h-1.4"/><path d="M8 3.2c0 1.2-1 1.6-1 2.6M12 3c0 1.2-1 1.6-1 2.6"/>',
+    tune: '<path d="M4 6h9M18.5 6H20M4 12h3.5M13.5 12H20M4 18h11.5M21 18h-1"/><circle cx="15.7" cy="6" r="2.2"/><circle cx="10.7" cy="12" r="2.2"/><circle cx="17.7" cy="18" r="2.2"/>',
+    sliders: '<path d="M6 4v6M6 14v6M12 4v3M12 11v9M18 4v9M18 17v3"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="15" r="2"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/>',
+    leaf: '<path d="M5 19c0-8 5.3-13.5 14.5-14.5C20.5 13.7 15 19 7 19"/><path d="M5 19c2.2-4.2 5.2-7.2 9.5-9.5"/>',
+    book: '<path d="M6.5 2.5H20v19H6.5A2.5 2.5 0 0 1 4 19V5a2.5 2.5 0 0 1 2.5-2.5z"/><path d="M4 19a2.5 2.5 0 0 1 2.5-2.5H20"/>',
+    sparkles: '<path d="M11 3.5l1.7 4.3 4.3 1.7-4.3 1.7L11 15.5l-1.7-4.3L5 9.5l4.3-1.7L11 3.5z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>',
+    inbox: '<path d="M3.5 12.5L6.5 5h11l3 7.5V18a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2v-5.5z"/><path d="M3.5 12.5h4.8l1.4 2.8h4.6l1.4-2.8h4.8"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.2a4 4 0 0 1 8 0v3.3"/><circle cx="12" cy="15.5" r="1.1"/>',
+    unlock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.2a4 4 0 0 1 7.5-1.8"/><circle cx="12" cy="15.5" r="1.1"/>',
+    bug: '<rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9.5 8V6.2a2.5 2.5 0 0 1 5 0V8"/><path d="M3.5 13h4M16.5 13h4M4.5 8.5l3 1.8M19.5 8.5l-3 1.8M4.5 19l3-2M19.5 19l-3-2"/>',
+    camera: '<path d="M3 8.5A2 2 0 0 1 5 6.5h2.8l1.6-2.5h5.2l1.6 2.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="13" r="3.5"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+    bell: '<path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.8 7.5-2.8 7.5h17.6S18 15 18 8.5z"/><path d="M13.7 19.5a2 2 0 0 1-3.4 0"/>',
+    bellOff: '<path d="M13.7 19.5a2 2 0 0 1-3.4 0"/><path d="M17.5 14.5c.3-1.3.5-3.2.5-6a6 6 0 0 0-9.4-4.9"/><path d="M6.2 6.2C6.1 7 6 7.7 6 8.5c0 6.5-2.8 7.5-2.8 7.5h12"/><path d="M3.5 3.5l17 17"/>',
+    bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.6a4.4 4.4 0 0 1 4.2 5.4"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.2 7l.9 12.5A2 2 0 0 0 9 21.4h6a2 2 0 0 0 2-1.9L17.8 7"/><path d="M10 11v6.5M14 11v6.5"/>',
+    edit: '<path d="M4 20l4.2-1L18.7 8.5a2.1 2.1 0 0 0-3-3L5.2 16 4 20z"/><path d="M14.5 6.5l3 3"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.6l5.9-.8L12 3.5z"/>',
+    flame: '<path d="M12 3c1 3 4.5 5.2 4.5 9.2a4.6 4.6 0 0 1-9.2 0c0-2 .9-3.5 1.9-5 .3 1.2 1 2 1.9 2.5C11.3 7.2 12 5.2 12 3z"/>',
+    ice: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    trophy: '<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0V4z"/><path d="M7.5 6H4.5a2.8 2.8 0 0 0 3 3M16.5 6h3a2.8 2.8 0 0 1-3 3"/><path d="M12 13.5V17M9 20.5h6M10 17h4v3.5h-4z"/>',
+    urn: '<path d="M9 4.5h6l1 3H8l1-3z"/><path d="M8.5 7.5c-1.8 1.6-2.5 3.5-2.5 6 0 3.6 2.5 6.5 6 6.5s6-2.9 6-6.5c0-2.5-.7-4.4-2.5-6"/><path d="M5.5 13.5c2 .8 4.2 1 6.5 1s4.5-.2 6.5-1"/>',
+    message: '<path d="M20 15a2 2 0 0 1-2 2H8.5L4 20.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10z"/>',
+    clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+    dropper: '<path d="M12 3v6"/><path d="M9 9h6l4.6 8.3a2 2 0 0 1-1.7 3H6.1a2 2 0 0 1-1.7-3L9 9z"/><path d="M7.2 15h9.6"/>',
+    hourglass: '<path d="M6.5 3h11M6.5 21h11"/><path d="M7.5 3c0 4.5 4.5 6 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 6-4.5 9s4.5 4.5 4.5 9"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    alert: '<path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".7" fill="currentColor" stroke="none"/>'
+  };
+  function svgIcon(name, cls) {
+    var p = BREW_ICON_PATHS[name];
+    if (!p) return "";
+    return '<svg class="ico-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+  }
+  function brewEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; });
+  }
+  var EMOJI_ICO = { "☕":"cup","🍵":"teacup","🫘":"bean","📓":"journal","⏱️":"timer","⏱":"timer","⚖️":"balance","⚖":"balance","🍯":"honey","🍋":"citrus","💧":"droplet","🍒":"cherry","🎛️":"tune","🎛":"tune","🎚":"sliders","⚙️":"gear","⚙":"gear","🌿":"leaf","📘":"book","📖":"book","✨":"sparkles","📩":"inbox","🔐":"lock","🔒":"lock","🔓":"unlock","🐞":"bug","📷":"camera","🌙":"moon","🔔":"bell","🔕":"bellOff","💡":"bulb","👥":"users","🗑️":"trash","🗑":"trash","✏️":"edit","✏":"edit","🏆":"trophy","🏺":"urn","🔥":"flame","🧊":"ice","🫗":"dropper","⏳":"hourglass","💬":"message","📋":"clipboard","⚠️":"alert","⚠":"alert","🌱":"leaf" };
+  var EMOJI_RE = new RegExp(Object.keys(EMOJI_ICO).sort(function(a, b) { return b.length - a.length; }).map(function(k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|"), "g");
+  function icoText(s) {
+    return brewEsc(s).replace(EMOJI_RE, function(m) { return svgIcon(EMOJI_ICO[m] || ""); });
+  }
+  function emptyStateHtml(iconName, title, desc, small) {
+    return '<div class="empty-state' + (small ? ' es-sm' : '') + '"><div class="es-ico">' + svgIcon(iconName) + '</div>'
+      + (title ? '<div class="es-title">' + brewEsc(title) + '</div>' : '')
+      + (desc ? '<div class="es-desc">' + brewEsc(desc) + '</div>' : '') + '</div>';
+  }
+  function hydrateIcons(root) {
+    if (!root || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ico]'), function(el) {
+      if (el.getAttribute('data-ico-done') === '1') return;
+      var n = el.getAttribute('data-ico');
+      if (!BREW_ICON_PATHS[n]) return;
+      el.insertAdjacentHTML('afterbegin', svgIcon(n, el.getAttribute('data-ico-cls') || ''));
+      el.setAttribute('data-ico-done', '1');
+    });
+  }
+  window.svgIcon = svgIcon;
+  window.brewEsc = brewEsc;
+  window.icoText = icoText;
+  window.emptyStateHtml = emptyStateHtml;
+  window.hydrateIcons = hydrateIcons;
+
 (function() {
   const DOSE_MIN = 10, DOSE_MAX = 85;
   const RATIOS = [14, 15, 16, 16.5];
@@ -4613,7 +4843,7 @@
     const c = activeMyRecipe();
     if (!c) { box.hidden = true; return; }
     box.hidden = false;
-    tx.textContent = "🎛 " + c.name + (c.temp ? " · " + c.temp : "") + (c.grind ? " · " + c.grind + "클릭" : "");
+    tx.innerHTML = icoText("🎛 " + c.name + (c.temp ? " · " + c.temp : "") + (c.grind ? " · " + c.grind + "클릭" : ""));
   }
   function applyMyRecipe(id) {
     const c = loadMyRecipes().find(r => r.id === id);
@@ -4646,10 +4876,9 @@
     if (hint) hint.textContent = list.length + "개";
     host.innerHTML = "";
     if (!list.length) {
-      const e = document.createElement("p");
-      e.className = "myrec-empty";
-      e.textContent = "아직 저장한 레시피가 없습니다. 아래 버튼으로 만들어 보세요.";
-      host.appendChild(e);
+      const e = document.createElement("div");
+      e.innerHTML = emptyStateHtml("book", "아직 저장한 레시피가 없어요", "아래 '새 레시피 만들기' 버튼으로 나만의 레시피를 만들어 보세요.");
+      host.appendChild(e.firstElementChild);
       updateMyRecBanner();
       return;
     }
@@ -5040,7 +5269,7 @@
     const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     box.innerHTML = ''
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
-      +   '<div style="font-size:15px;font-weight:800;color:var(--ink)">✏️ 추출 기록 수정</div>'
+      +   '<div style="font-size:15px;font-weight:800;color:var(--ink)">' + icoText("✏️ 추출 기록 수정") + '</div>'
       +   '<button type="button" id="leClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
       + '</div>'
       + '<label style="' + lblCss + '">원두 / 제목<input type="text" id="leBean" value="' + esc(cur.bean || "") + '" style="' + inpCss + '"></label>'
@@ -5049,9 +5278,9 @@
       +   '<label style="' + lblCss + '">드리퍼<input type="text" id="leDripper" value="' + esc(cur.dripper || "") + '" style="' + inpCss + '"></label>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
-      +   '<label style="' + lblCss + '">원두량 (g)<input type="number" step="0.5" id="leDose" value="' + esc(cur.dose ?? "") + '" style="' + inpCss + '"></label>'
-      +   '<label style="' + lblCss + '">비율 (1:N)<input type="number" step="0.1" id="leRatio" value="' + esc(cur.ratio ?? "") + '" style="' + inpCss + '"></label>'
-      +   '<label style="' + lblCss + '">총 물량 (g)<input type="number" step="1" id="leTotal" value="' + esc(cur.total ?? "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">원두량 (g)<input type="number" step="0.5" id="leDose" value="' + esc(cur.dose != null ? cur.dose : "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">비율 (1:N)<input type="number" step="0.1" id="leRatio" value="' + esc(cur.ratio != null ? cur.ratio : "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">총 물량 (g)<input type="number" step="1" id="leTotal" value="' + esc(cur.total != null ? cur.total : "") + '" style="' + inpCss + '"></label>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
       +   '<label style="' + lblCss + '">물 온도<input type="text" id="leTemp" placeholder="예: 89~91°C" value="' + esc(cur.temp || "") + '" style="' + inpCss + '"></label>'
@@ -5098,7 +5327,7 @@
       const logs = loadLogs();
       if (!logs.length) return;
       window.brewConfirmModal({
-        title: "🗑️ 추출 일지 전체 삭제",
+        title: icoText("🗑️ 추출 일지 전체 삭제"),
         color: "#fca5a5",
         bodyHtml: "저장된 추출 기록 <b>" + logs.length + "건</b>을 모두 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
         okLabel: "전체 삭제",
@@ -5122,10 +5351,9 @@
     if (clearBtn) clearBtn.classList.toggle("hide", logs.length === 0);
     host.innerHTML = "";
     if (!logs.length) {
-      const e = document.createElement("p");
-      e.className = "deg-empty";
-      e.textContent = "아직 기록이 없습니다. 추출 화면에서 '✓ 추출 완료'를 누르면 그때 레시피와 메모가 여기에 쌓입니다.";
-      host.appendChild(e);
+      const e = document.createElement("div");
+      e.innerHTML = emptyStateHtml("journal", "아직 추출 기록이 없어요", "추출 화면에서 '추출 완료'를 누르면 그때의 레시피와 메모가 여기에 차곡차곡 쌓입니다.");
+      host.appendChild(e.firstElementChild);
       return;
     }
     logs.forEach(L => {
@@ -5226,7 +5454,7 @@
       replayBtn.type = "button";
       replayBtn.className = "tm-btn pri";
       replayBtn.style.cssText = "padding:6px 11px;font-size:11.5px;";
-      replayBtn.textContent = "☕ 이 세팅으로 다시 내리기";
+      replayBtn.innerHTML = icoText("☕ 이 세팅으로 다시 내리기");
       replayBtn.addEventListener("click", () => {
         if (Number.isFinite(Number(L.dose))) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Number(L.dose)));
         if (Number.isFinite(Number(L.ratio)) && RATIOS.indexOf(Number(L.ratio)) >= 0) currentRatio = Number(L.ratio);
@@ -5253,7 +5481,7 @@
       editBtn.type = "button";
       editBtn.className = "tm-btn";
       editBtn.style.cssText = "padding:6px 11px;font-size:11.5px;";
-      editBtn.textContent = "✏️ 수정";
+      editBtn.innerHTML = icoText("✏️ 수정");
       editBtn.addEventListener("click", () => openLogEditModal(L.id));
       actionsRow.appendChild(editBtn);
 
@@ -5261,10 +5489,10 @@
       del.type = "button";
       del.className = "tm-btn";
       del.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35);";
-      del.textContent = "🗑️ 삭제";
+      del.innerHTML = icoText("🗑️ 삭제");
       del.addEventListener("click", () => {
         window.brewConfirmModal({
-          title: "🗑️ 추출 기록 삭제",
+          title: icoText("🗑️ 추출 기록 삭제"),
           color: "#fca5a5",
           bodyHtml: "<b>" + (L.bean || L.beanName || "추출 기록") + "</b> 기록을 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
           okLabel: "삭제하기",
@@ -5465,10 +5693,9 @@
     host.innerHTML = "";
     if (hint) hint.textContent = beans.length ? beans.length + "종" : "원두 없음";
     if (!beans.length) {
-      const e = document.createElement("p");
-      e.className = "deg-empty";
-      e.textContent = "재고 원두가 없습니다. 원두 탭에서 먼저 추가해 주세요.";
-      host.appendChild(e);
+      const e = document.createElement("div");
+      e.innerHTML = emptyStateHtml("moon", "디개싱 관리할 원두가 없어요", "원두 탭에서 원두를 추가하고 로스팅 날짜를 넣으면 마시기 좋은 시기를 계산해 드려요.", true);
+      host.appendChild(e.firstElementChild);
       return;
     }
     let waiting = 0;
@@ -5710,8 +5937,8 @@
     if (brewScaleNote) {
       if (servings > 1) {
         brewScaleNote.style.display = "";
-        brewScaleNote.textContent = "👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) · 원두 " + dose + "g / 총 물양 " + t.total + "g"
-          + (dose >= 35 ? " (대용량이라 2~3클릭 풀어 주세요!)" : "");
+        brewScaleNote.innerHTML = icoText("👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) · 원두 " + dose + "g / 총 물양 " + t.total + "g"
+          + (dose >= 35 ? " (대용량이라 2~3클릭 풀어 주세요!)" : ""));
       } else {
         brewScaleNote.style.display = "none";
       }
@@ -6198,7 +6425,7 @@
       localStorage.setItem("brew:bal_def_v3", "1");
       localStorage.setItem("brew:balance", "clean");
     }
-  } catch {}
+  } catch (e) {}
   let brewBalance = localStorage.getItem("brew:balance") || "clean";
   let brewProcess = localStorage.getItem("brew:process") || "none";
   function shiftTemp(str, delta) {
@@ -6253,7 +6480,7 @@
       if (sumEl) {
         const bTxt = brewBalance === "sweet" ? "🍯 단맛+" : (brewBalance === "bright" ? "🍋 산미+" : "⚖️ 밸런스 (기본)");
         const pTxt = brewProcess === "washed" ? "💧 워시드" : (brewProcess === "natural" ? "🍒 내추럴" : "가공 기본");
-        sumEl.textContent = bTxt + " · " + pTxt;
+        sumEl.innerHTML = '<span class="ico-inline">' + icoText(bTxt) + '</span><span class="ts-sep">·</span><span class="ico-inline">' + icoText(pTxt) + '</span>';
       }
     }
     if (head && body) {
@@ -6268,7 +6495,7 @@
       const btn = e.target.closest("[data-bal]");
       if (!btn) return;
       brewBalance = btn.getAttribute("data-bal");
-      try { localStorage.setItem("brew:balance", brewBalance); } catch {}
+      try { localStorage.setItem("brew:balance", brewBalance); } catch (e) {}
       syncTuneUi();
       if (typeof renderBrewPanels === "function") renderBrewPanels();
     });
@@ -6276,7 +6503,7 @@
       const btn = e.target.closest("[data-proc]");
       if (!btn) return;
       brewProcess = btn.getAttribute("data-proc");
-      try { localStorage.setItem("brew:process", brewProcess); } catch {}
+      try { localStorage.setItem("brew:process", brewProcess); } catch (e) {}
       syncTuneUi();
       if (typeof renderBrewPanels === "function") renderBrewPanels();
     });
@@ -6287,11 +6514,11 @@
       ov.id = "tuneHelpModal";
       ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px";
       ov.innerHTML = '<div style="max-width:390px;width:100%;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1a1815;border:1px solid rgba(224,169,79,.35);border-radius:18px;padding:18px 16px;color:#f4efe8;font-family:inherit;line-height:1.55">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px;color:#E0A94F">✨ 클린컵 · 밸런스 · 가공 맞춤 안내</b><button type="button" id="thClose" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#ccc;width:28px;height:28px;border-radius:8px;cursor:pointer;font-weight:800">✕</button></div>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px;color:#E0A94F">' + icoText("✨ 클린컵 · 밸런스 · 가공 맞춤 안내") + '</b><button type="button" id="thClose" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#ccc;width:28px;height:28px;border-radius:8px;cursor:pointer;font-weight:800">✕</button></div>'
         + '<div style="font-size:12.5px;color:#d6cfc5;display:flex;flex-direction:column;gap:9px">'
-        + '<div><b style="color:#fff">1. ⚖️ 밸런스 (기본 · 클린컵 베이스)</b><br>잡미 없이 투명한 클린컵을 바탕으로 단맛과 산미가 균형 있게 떨어지는 기본 세팅입니다.</div>'
-        + '<div><b style="color:#fff">2. 🍯 단맛+ / 🍋 산미+</b><br>• <b>단맛+</b>: 물 온도 -1°C · 중반 센터 푸어로 떫음 없이 둥근 단맛·질감을 더합니다.<br>• <b>산미+</b>: 물 온도 +1°C · 저교반으로 과일 산미와 플로럴 아로마를 더 선명하게 살립니다.</div>'
-        + '<div><b style="color:#fff">3. 💧 워시드 / 🍒 내추럴</b><br>• <b>워시드</b>: 조직이 단단해 온도 +1°C · 뜸 45초로 투명한 단맛과 꽃향을 끌어냅니다.<br>• <b>내추럴</b>: 발효취·과추출(텁텁함)을 막기 위해 온도 -2°C · 분쇄 +1클릭(굵게) · 저교반 푸어로 깔끔한 베리 단맛만 추출합니다.</div>'
+        + '<div><b style="color:#fff">' + icoText("1. ⚖️ 밸런스 (기본 · 클린컵 베이스)") + '</b><br>잡미 없이 투명한 클린컵을 바탕으로 단맛과 산미가 균형 있게 떨어지는 기본 세팅입니다.</div>'
+        + '<div><b style="color:#fff">' + icoText("2. 🍯 단맛+ / 🍋 산미+") + '</b><br>• <b>단맛+</b>: 물 온도 -1°C · 중반 센터 푸어로 떫음 없이 둥근 단맛·질감을 더합니다.<br>• <b>산미+</b>: 물 온도 +1°C · 저교반으로 과일 산미와 플로럴 아로마를 더 선명하게 살립니다.</div>'
+        + '<div><b style="color:#fff">' + icoText("3. 💧 워시드 / 🍒 내추럴") + '</b><br>• <b>워시드</b>: 조직이 단단해 온도 +1°C · 뜸 45초로 투명한 단맛과 꽃향을 끌어냅니다.<br>• <b>내추럴</b>: 발효취·과추출(텁텁함)을 막기 위해 온도 -2°C · 분쇄 +1클릭(굵게) · 저교반 푸어로 깔끔한 베리 단맛만 추출합니다.</div>'
         + '</div></div>';
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "thClose") ov.remove(); });
       document.body.appendChild(ov);
@@ -6319,7 +6546,7 @@
     if (selectedBean) {
       const bBadge = document.createElement("div");
       bBadge.className = "rcp-bean-badge";
-      bBadge.textContent = "✨ " + selectedBean.title.replace(/^\d+\.\s*/, "") + " 맞춤 최종 레시피";
+      bBadge.innerHTML = icoText("✨ " + selectedBean.title.replace(/^\d+\.\s*/, "") + " 맞춤 최종 레시피");
       left.appendChild(bBadge);
     } else {
       const rp = ROAST_PROFILES[currentRoast];
@@ -6366,7 +6593,7 @@
 
     const badge = document.createElement("span");
     badge.className = "rcp-badge";
-    badge.textContent = rec.badge || (rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name));
+    badge.innerHTML = icoText(rec.badge || (rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name)));
     top.append(left, badge);
 
     const g = isTeaLike() ? (TEA_GRIND[rec.dripper] || TEA_GRIND.v60)[brewMode] : (GRIND[rec.dripper] || GRIND.v60)[brewMode];
@@ -6431,7 +6658,7 @@
       const tea = document.createElement("span");
       tea.className = "gchip tea";
       const tb = document.createElement("b");
-      tb.textContent = "🍵 티라이크 · +2클릭(눈금) 자동 반영됨";
+      tb.innerHTML = icoText("🍵 티라이크 · +2클릭(눈금) 자동 반영됨");
       tea.appendChild(tb);
       chips.appendChild(tea);
     }
@@ -6442,7 +6669,7 @@
       const deltaTxt = [];
       if (tune.tempDelta !== 0) deltaTxt.push((tune.tempDelta > 0 ? "+" : "") + tune.tempDelta + "°C");
       if (tune.clickDelta !== 0) deltaTxt.push("+" + tune.clickDelta + "클릭");
-      tb2.textContent = tune.tags.join(" · ") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : "");
+      tb2.innerHTML = icoText(tune.tags.join(" · ") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : ""));
       tc.appendChild(tb2);
       chips.appendChild(tc);
     }
@@ -6453,7 +6680,7 @@
     wc.type = "button";
     wc.className = "gchip water";
     const wn = document.createElement("span");
-    wn.textContent = "💧 추천 물";
+    wn.innerHTML = icoText("💧 추천 물");
     const wb = document.createElement("b");
     wb.textContent = recWater;
     wc.append(wn, wb);
@@ -6544,7 +6771,7 @@
       const banner = document.createElement("div");
       banner.className = "tealike-banner";
       const bb = document.createElement("b");
-      bb.textContent = "🍵 티라이크";
+      bb.innerHTML = icoText("🍵 티라이크");
       banner.append(bb, document.createTextNode(" " + TEA_TIP));
       card.appendChild(banner);
     }
@@ -6791,12 +7018,12 @@
       grindTitle.textContent = "";
       const tbase = document.createElement("span");
       tbase.className = "grind-title-base";
-      tbase.textContent = "⚙️ 분쇄도 기준표";
+      tbase.innerHTML = icoText("⚙️ 분쇄도 기준표");
       grindTitle.appendChild(tbase);
       if (tea) {
         const tag = document.createElement("span");
         tag.className = "tea-tag";
-        tag.textContent = " · 🍵 티라이크";
+        tag.innerHTML = icoText(" · 🍵 티라이크");
         grindTitle.appendChild(tag);
       }
     }
@@ -6832,7 +7059,7 @@
 
         const m = document.createElement("span");
         m.className = "gt-mode";
-        m.textContent = mode === "hot" ? "🔥 핫" : "🧊 아이스";
+        m.innerHTML = icoText(mode === "hot" ? "🔥 핫" : "🧊 아이스");
         row.appendChild(m);
 
         pickedG.forEach((gr) => {
@@ -6863,15 +7090,15 @@
     if (tea) {
       const teaWarn = document.createElement("strong");
       teaWarn.className = "grind-tea";
-      teaWarn.textContent = brewMode === "hot"
+      teaWarn.innerHTML = icoText(brewMode === "hot"
         ? "🍵 티라이크 · 핫 — 표준 핫보다 2~3클릭 굵게: 코만단테 " + teaGrindSpan("c40", "hot") + "클릭 · 오드2 " + teaGrindSpan("ode", "hot") + "."
-        : "🍵 티라이크 · 아이스 — 아이스 기본보다 2클릭 굵게: 코만단테 " + teaGrindSpan("c40", "ice") + "클릭 · 오드2 " + teaGrindSpan("ode", "ice") + ".";
+        : "🍵 티라이크 · 아이스 — 아이스 기본보다 2클릭 굵게: 코만단테 " + teaGrindSpan("c40", "ice") + "클릭 · 오드2 " + teaGrindSpan("ode", "ice") + ".");
       grindNote.appendChild(teaWarn);
     }
     if (dose >= 20) {
       const warn = document.createElement("strong");
       warn.className = "grind-warn";
-      warn.textContent = "⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금)만 풀어 주세요.";
+      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금)만 풀어 주세요.");
       grindNote.appendChild(warn);
     }
     grindNote.appendChild(document.createTextNode(
@@ -6917,8 +7144,8 @@
     const gridEl = document.getElementById("rcpGrid");
     if (!gridEl) return;
 
-    bguideMeta.textContent = (brewMode === "hot" ? "HOT" : "ICE") + " · " + dose + "g · 1:" + currentRatio + " · " + t.total + "g" +
-      (isTeaLike() ? " · 🍵 티라이크" : "");
+    bguideMeta.innerHTML = icoText((brewMode === "hot" ? "HOT" : "ICE") + " · " + dose + "g · 1:" + currentRatio + " · " + t.total + "g" +
+      (isTeaLike() ? " · 🍵 티라이크" : ""));
 
     renderGrind();
 
@@ -6942,9 +7169,9 @@
     const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
     const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     if (champList.length) {
-      gh.textContent = "🏆 " + champActive.year + " " + champActive.name + " · 챔피언 레시피";
+      gh.innerHTML = icoText("🏆 " + champActive.year + " " + champActive.name + " · 챔피언 레시피");
     } else if (curBean) {
-      gh.textContent = "🏆 " + curBean.title.replace(/^\d+\.\s*/, "") + " 최종 레시피";
+      gh.innerHTML = icoText("🏆 " + curBean.title.replace(/^\d+\.\s*/, "") + " 최종 레시피");
     } else {
       const rp = ROAST_PROFILES[currentRoast];
       gh.textContent = rp.name + " · " + (brewMode === "hot" ? "HOT" : "ICE") + (" · " + dripperLabel());
@@ -6978,7 +7205,7 @@
     try {
       const list = JSON.parse(sessionStorage.getItem(BREW_STEPS_KEY) || "[]");
       return new Set(Array.isArray(list) ? list : []);
-    } catch { return new Set(); }
+    } catch (e) { return new Set(); }
   }
   function saveBrewSteps(done) {
     sessionStorage.setItem(BREW_STEPS_KEY, JSON.stringify([...done]));
@@ -7028,7 +7255,7 @@
     try {
       const r = localStorage.getItem("bean_custom_ids");
       return r ? JSON.parse(r) : [];
-    } catch { return []; }
+    } catch (e) { return []; }
   }
   function loadBeans() {
     const out = [];
@@ -7039,7 +7266,7 @@
         const p = JSON.parse(raw);
         if (p && p.deleted) continue;
         out.push(Object.assign({}, d, p, { en: (p && p.en) || d.en }));
-      } catch { out.push(Object.assign({}, d)); }
+      } catch (e) { out.push(Object.assign({}, d)); }
     }
     for (const cid of getCustomBeanIds()) {
       const raw = localStorage.getItem("bean:" + cid);
@@ -7047,14 +7274,14 @@
       try {
         const p = JSON.parse(raw);
         if (p && !p.deleted) out.push(p);
-      } catch {}
+      } catch (e) {}
     }
     return out;
   }
   function saveBeanPatch(id, baseObj, patch) {
     let cur = baseObj ? Object.assign({}, baseObj) : {};
     const raw = localStorage.getItem("bean:" + id);
-    if (raw) { try { cur = Object.assign(cur, JSON.parse(raw)); } catch {} }
+    if (raw) { try { cur = Object.assign(cur, JSON.parse(raw)); } catch (e) {} }
     Object.assign(cur, patch);
     localStorage.setItem("bean:" + id, JSON.stringify(cur));
   }
@@ -7109,7 +7336,7 @@
   let lastChimeStepIdx = -1;
   function updateSoundBtn() {
     if (!bsSoundBtn) return;
-    bsSoundBtn.textContent = soundOn ? "🔔 켜짐" : "🔕 꺼짐";
+    bsSoundBtn.innerHTML = icoText(soundOn ? "🔔 켜짐" : "🔕 꺼짐");
     bsSoundBtn.style.opacity = soundOn ? "1" : "0.65";
   }
   function playStepChime(freq) {
@@ -7209,18 +7436,12 @@
       };
 
       const setCue = (mainTxt, subTxt) => {
-        bsCue.textContent = "";
+        bsCue.innerHTML = "";
         const m = String(mainTxt || "").match(/^(.*?)(누적\s*\d+(?:\.\d+)?g)(.*)$/);
         if (m) {
-          if (m[1]) bsCue.appendChild(document.createTextNode(m[1]));
-          const gSpan = document.createElement("span");
-          gSpan.className = "bs-cue-g";
-          gSpan.textContent = m[2].replace(/^누적\s*/, "");
-          bsCue.appendChild(document.createTextNode("누적 "));
-          bsCue.appendChild(gSpan);
-          if (m[3]) bsCue.appendChild(document.createTextNode(m[3]));
+          bsCue.innerHTML = icoText(m[1]) + "누적 <span class='bs-cue-g'>" + brewEsc(m[2].replace(/^누적\s*/, "")) + "</span>" + icoText(m[3]);
         } else {
-          bsCue.textContent = mainTxt;
+          bsCue.innerHTML = icoText(mainTxt);
         }
         if (subTxt) {
           const sub = document.createElement("span");
@@ -7303,7 +7524,7 @@
     bsTitle.textContent = curBean
       ? curBean.title.replace(/^\d+\.\s*/, "")
       : ROAST_PROFILES[currentRoast].name + " · " + (DRIP_NAMES[activeDrip] || "브루잉");
-    bsSub.textContent = (brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio + " · " + (DRIP_NAMES[activeDrip] || "하리오 스위치");
+    bsSub.innerHTML = icoText((brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio + " · " + (DRIP_NAMES[activeDrip] || "하리오 스위치"));
     bsDoseVal.textContent = dose + "g";
     bsWaterSummary.textContent = brewMode === "hot"
       ? "총 물양 " + t.total + "g"
@@ -7322,12 +7543,12 @@
     bsRecipeSlot.appendChild(cardEl);
     const metaTemp = rec.temp ? (/°C\s*$/.test(String(rec.temp)) ? String(rec.temp) : (rec.temp + "°C")) : "";
     const metaGrind = rec.grind ? rec.grind : "";
-    bsSub.textContent = [
+    bsSub.innerHTML = icoText([
       (brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio,
       DRIP_NAMES[activeDrip] || "하리오 스위치",
       metaTemp,
       metaGrind
-    ].filter(Boolean).join(" · ");
+    ].filter(Boolean).join(" · "));
     lastRec = rec;
     applyBrewSteps();
     syncRecipeTimerHighlight(currentTimerSec());
@@ -7688,7 +7909,8 @@
       favBtn.className = "bean-fav-btn" + (b.fav ? " on" : "");
       favBtn.title = b.fav ? "빠른 선택에서 빼기" : "자주 먹는 원두 즐겨찾기";
       favBtn.setAttribute("aria-label", "즐겨찾기");
-      favBtn.textContent = b.fav ? "★" : "☆";
+      favBtn.innerHTML = svgIcon("star", b.fav ? "ico-fill" : "");
+      favBtn.setAttribute("aria-pressed", b.fav ? "true" : "false");
       favBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -7730,7 +7952,7 @@
     sbox.className = "score-box";
     const star = document.createElement("span");
     star.className = "star";
-    star.textContent = "★";
+    star.innerHTML = svgIcon("star", "ico-fill");
     const sIn = document.createElement("input");
     sIn.type = "number";
     sIn.min = "1";
@@ -7789,7 +8011,7 @@
       const brewBtn = document.createElement("button");
       brewBtn.type = "button";
       brewBtn.className = "bean-brew-btn";
-      brewBtn.textContent = "⏱️ 이 원두로 브루잉";
+      brewBtn.innerHTML = icoText("⏱️ 이 원두로 브루잉");
       brewBtn.addEventListener("click", () => selectBeanForBrew(b));
       footL.appendChild(brewBtn);
     }
@@ -7817,7 +8039,7 @@
     delBtn.textContent = "삭제";
     delBtn.addEventListener("click", () => {
       window.brewConfirmModal({
-        title: "🗑️ 원두 삭제",
+        title: icoText("🗑️ 원두 삭제"),
         color: "#fca5a5",
         bodyHtml: "<b>" + (b.name || "선택한 원두") + "</b> 원두를 목록에서 삭제할까요?",
         okLabel: "삭제하기",
@@ -7959,7 +8181,7 @@
       const ch = document.createElement("button");
       ch.type = "button";
       ch.className = "bpick-chip" + (selectedBeanId === b.id ? " on" : "");
-      ch.textContent = "★ " + b.title.replace(/^\d+\.\s*/, "");
+      ch.innerHTML = svgIcon("star", "ico-sm") + " " + brewEsc(b.title.replace(/^\d+\.\s*/, ""));
       ch.addEventListener("click", () => selectBeanForBrew(b));
       beanPickBar.appendChild(ch);
     }
@@ -8006,7 +8228,7 @@
     const left = document.createElement("div");
     const kicker = document.createElement("div");
     kicker.className = "abc-kicker";
-    kicker.textContent = (brewMode === "hot" ? "🔥 HOT 맞춤" : "🧊 ICE 맞춤") + " · 추천 드리퍼 " + prof.dripper;
+    kicker.innerHTML = icoText((brewMode === "hot" ? "🔥 HOT 맞춤" : "🧊 ICE 맞춤") + " · 추천 드리퍼 " + prof.dripper);
     const title = document.createElement("h3");
     title.className = "abc-title";
     title.textContent = bean.en || bean.title;
@@ -8073,7 +8295,7 @@
     });
 
     beanLists.innerHTML = "";
-    function renderGroup(title, items, emptyMsg) {
+    function renderGroup(title, items, emptyIcon, emptyTitle, emptyDesc) {
       const hd = document.createElement("div");
       hd.className = "bean-sec-title";
       const h2 = document.createElement("h2");
@@ -8087,9 +8309,8 @@
       gr.className = "bean-grid";
       if (!items.length) {
         const em = document.createElement("div");
-        em.className = "bean-empty";
-        em.textContent = emptyMsg;
-        gr.appendChild(em);
+        em.innerHTML = emptyStateHtml(emptyIcon, emptyTitle, emptyDesc);
+        gr.appendChild(em.firstElementChild);
       } else {
         for (const it of items) gr.appendChild(buildBeanCard(it));
       }
@@ -8097,10 +8318,10 @@
     }
 
     if (beanFilter === "all" || beanFilter === "stock") {
-      renderGroup("현재 있는 원두", stock, "현재 보유 중인 원두가 없습니다.");
+      renderGroup("현재 있는 원두", stock, "bean", "보유 중인 원두가 없어요", "오른쪽 위 '+ 새 원두'로 지금 마시는 원두를 등록해 보세요.");
     }
     if (beanFilter === "all" || beanFilter === "done") {
-      renderGroup("다 먹은 원두", done, "아직 다 먹은 원두가 없습니다. 다 비우면 '✓ 다 먹음'을 눌러 옮겨 보세요.");
+      renderGroup("다 먹은 원두", done, "bean", "아직 다 먹은 원두가 없어요", "다 비우면 카드의 '다 먹음'을 눌러 여기로 옮겨 보세요.");
     }
   }
 
@@ -8114,10 +8335,10 @@
     catch(e) { location.reload(); }
   });
   const refPanels = {
-    grind: { title: "⚙️ 분쇄도 기준표", el: document.getElementById("refPanelGrind") },
-    gear: { title: "⚙️ 설정 · 장비 · 레시피", el: document.getElementById("refPanelGear") },
-    guide: { title: "📘 사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") },
-    report: { title: "🐞 오류 제보", el: document.getElementById("refPanelReport") }
+    grind: { ico: "gear", title: "분쇄도 기준표", el: document.getElementById("refPanelGrind") },
+    gear: { ico: "sliders", title: "설정 · 장비 · 레시피", el: document.getElementById("refPanelGear") },
+    guide: { ico: "book", title: "사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") },
+    report: { ico: "bug", title: "오류 제보", el: document.getElementById("refPanelReport") }
   };
   function openRefSheet(key) {
     const useTeaGuide = (document.body.classList.contains("tea-theme") && (key === "guide" || key === "gear"));
@@ -8127,10 +8348,13 @@
     });
     if (tgEl) tgEl.classList.toggle("hide", !useTeaGuide);
     if (refSheetTitle) {
-      refSheetTitle.textContent = useTeaGuide ? "🍵 차 백과 · 고수차 가이드" : (refPanels[key] ? refPanels[key].title : "참고 가이드");
+      if (useTeaGuide) refSheetTitle.innerHTML = svgIcon("teacup") + "<span>차 백과 · 고수차 가이드</span>";
+      else if (refPanels[key]) refSheetTitle.innerHTML = svgIcon(refPanels[key].ico) + "<span>" + brewEsc(refPanels[key].title) + "</span>";
+      else refSheetTitle.textContent = "참고 가이드";
     }
     if (refSheetBg) refSheetBg.classList.add("open");
   }
+  window.openRefSheet = openRefSheet;
   document.querySelectorAll(".ref-btn").forEach(btn => {
     btn.addEventListener("click", () => openRefSheet(btn.dataset.ref));
   });
@@ -8262,6 +8486,7 @@
   renderBeans();
   renderBeanPickBar();
   renderActiveBean();
+  hydrateIcons(document);
   syncAppTab();
   renderTimer();
   (function checkBrewUpdate(){
@@ -8346,7 +8571,7 @@
     const sb = e.target.closest(".start-mode-chips [data-startmode]");
     if (!sb) return;
     startModePref = sb.getAttribute("data-startmode");
-    try { localStorage.setItem("brew:start_mode", startModePref); } catch {}
+    try { localStorage.setItem("brew:start_mode", startModePref); } catch (e) {}
     syncStartModeChips();
   });
   syncStartModeChips();
@@ -8354,7 +8579,7 @@
   let teaVesselId = localStorage.getItem("tea:vessel") || "gaiwan";
   let teaVesselMlMap = (function(){
     try { return JSON.parse(localStorage.getItem("tea:vessel_ml") || "null") || { gaiwan: 120, yixing: 150, easy: 200, pot: 300 }; }
-    catch { return { gaiwan: 120, yixing: 150, easy: 200, pot: 300 }; }
+    catch (e) { return { gaiwan: 120, yixing: 150, easy: 200, pot: 300 }; }
   })();
   let teaMl = Number(localStorage.getItem("tea:ml") || teaVesselMlMap[teaVesselId] || 120) || 120;
   let teaRatio = Number(localStorage.getItem("tea:ratio") || 20) || 20;
@@ -8403,19 +8628,19 @@
     const b = e.target.closest(".app-mode-chips [data-appmode]");
     if (!b) return;
     appMode = b.getAttribute("data-appmode");
-    try { localStorage.setItem("brew:app_mode", appMode); } catch {}
+    try { localStorage.setItem("brew:app_mode", appMode); } catch (e) {}
     applyAppMode();
     openRefSheet("gear");
   });
 
   function loadTeaCellar() {
-    try { return JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch { return []; }
+    try { return JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch (e) { return []; }
   }
-  function saveTeaCellar(arr) { try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch {} }
+  function saveTeaCellar(arr) { try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch (e) {} }
   function loadTeaLogs() {
-    try { return JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch { return []; }
+    try { return JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch (e) { return []; }
   }
-  function saveTeaLogs(arr) { try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch {} }
+  function saveTeaLogs(arr) { try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch (e) {} }
 
   function curTeaObj() { return TEA_TYPES.find(t => t.id === teaTypeId) || TEA_TYPES[0]; }
   function curVesselObj() { return VESSELS.find(v => v.id === teaVesselId) || VESSELS[0]; }
@@ -8450,13 +8675,13 @@
       const on = (teaActiveTeaName === c.name);
       b.className = "ratio-pill" + (on ? " active" : "");
       b.style.cssText = "padding:5px 10px;font-size:11px;flex-shrink:0";
-      b.textContent = "🏺 " + c.name;
+      b.innerHTML = icoText("🏺 " + c.name);
       b.onclick = () => {
         if (on) { teaActiveTeaName = ""; }
         else {
           teaActiveTeaName = c.name;
           teaTypeId = c.type || teaTypeId;
-          try { localStorage.setItem("tea:type", teaTypeId); } catch {}
+          try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
         }
         teaInfIdx = 0;
         teaCheckedPours = [];
@@ -8485,7 +8710,7 @@
         b.textContent = "1:" + rv + " " + rLabels[i];
         b.onclick = () => {
           teaRatio = rv;
-          try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch {}
+          try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch (e) {}
           renderTeaBrew();
         };
         rpWrap.appendChild(b);
@@ -8511,9 +8736,9 @@
             try {
               localStorage.setItem("tea:vessel", "pot");
               localStorage.setItem("tea:ml", String(teaMl));
-            } catch {}
+            } catch (e) {}
           }
-          try { localStorage.setItem("tea:type", teaTypeId); } catch {}
+          try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
           resetTeaStepSec();
           renderTeaBrew();
         };
@@ -8535,9 +8760,9 @@
           teaVesselId = v.id;
           if (teaVesselMlMap[v.id]) {
             teaMl = teaVesselMlMap[v.id];
-            try { localStorage.setItem("tea:ml", String(teaMl)); } catch {}
+            try { localStorage.setItem("tea:ml", String(teaMl)); } catch (e) {}
           }
-          try { localStorage.setItem("tea:vessel", teaVesselId); } catch {}
+          try { localStorage.setItem("tea:vessel", teaVesselId); } catch (e) {}
           renderTeaBrew();
         };
         vg.appendChild(b);
@@ -8559,7 +8784,7 @@
     const ot = document.getElementById("teaOutTemp"); if (ot) ot.textContent = T.temp;
     const or = document.getElementById("teaOutRinse"); if (or) or.textContent = T.rinse;
     const ol = document.getElementById("teaOutLeaf"); if (ol) ol.textContent = leafG + "g / " + teaMl + "ml";
-    const tt = document.getElementById("teaTypeTip"); if (tt) tt.textContent = "💡 " + T.tip;
+    const tt = document.getElementById("teaTypeTip"); if (tt) tt.innerHTML = icoText("💡 " + T.tip);
 
     const sl = document.getElementById("teaInfStepLbl");
     const curSec = T.infusions[teaInfIdx] || 15;
@@ -8571,7 +8796,7 @@
     if (tsSub) tsSub.textContent = V.name + " · " + teaMl + "ml · " + leafG + "g (1:" + teaRatio + ")";
     const tsTemp = document.getElementById("tsTemp"); if (tsTemp) tsTemp.textContent = T.temp;
     const tsRinse = document.getElementById("tsRinse"); if (tsRinse) tsRinse.textContent = T.rinse;
-    const tsTip = document.getElementById("tsTip"); if (tsTip) tsTip.textContent = "💡 " + T.tip;
+    const tsTip = document.getElementById("tsTip"); if (tsTip) tsTip.innerHTML = icoText("💡 " + T.tip);
     const tsDone = document.getElementById("tsDoneCnt");
     if (tsDone) tsDone.textContent = teaCheckedPours.length + "포 진행";
 
@@ -8610,7 +8835,7 @@
     if (!host) return;
     host.innerHTML = "";
     if (!list.length) {
-      host.innerHTML = '<p class="deg-empty">아직 찻장에 담긴 차가 없습니다. 위 <b>+ 차 추가</b>로 내 차를 등록해 보세요.</p>';
+      host.innerHTML = emptyStateHtml("urn", "아직 찻장에 담긴 차가 없어요", "위 '+ 차 추가'로 내 차를 등록해 보세요.");
       return;
     }
     list.forEach(c => {
@@ -8625,7 +8850,7 @@
       useBtn.type = "button";
       useBtn.className = "tm-btn pri";
       useBtn.style.cssText = "padding:6px 11px;font-size:11.5px";
-      useBtn.textContent = "🍵 이 차로 우리기";
+      useBtn.innerHTML = icoText("🍵 이 차로 우리기");
       useBtn.onclick = () => {
         teaTypeId = T.id;
         teaActiveTeaName = c.name;
@@ -8638,7 +8863,7 @@
       delBtn.type = "button";
       delBtn.className = "tm-btn";
       delBtn.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35)";
-      delBtn.textContent = "🗑️ 삭제";
+      delBtn.innerHTML = icoText("🗑️ 삭제");
       delBtn.onclick = () => {
         saveTeaCellar(loadTeaCellar().filter(x => x.id !== c.id));
         renderTeaCellar();
@@ -8659,7 +8884,7 @@
     if (!host) return;
     host.innerHTML = "";
     if (!logs.length) {
-      host.innerHTML = '<p class="deg-empty">아직 우림 기록이 없습니다. 우림 가이드 아래 <b>✓ 우림 일지에 기록</b>을 눌러 보세요.</p>';
+      host.innerHTML = emptyStateHtml("journal", "아직 우림 기록이 없어요", "우림 가이드 아래 '우림 일지에 기록'을 눌러 보세요.");
       return;
     }
     logs.forEach(L => {
@@ -8692,7 +8917,7 @@
       const replay = document.createElement("button");
       replay.type = "button"; replay.className = "tm-btn pri";
       replay.style.cssText = "padding:6px 11px;font-size:11.5px";
-      replay.textContent = "🍵 이 세팅으로 다시 우리기";
+      replay.innerHTML = icoText("🍵 이 세팅으로 다시 우리기");
       replay.onclick = () => {
         if (L.typeId && TEA_TYPES.some(t => t.id === L.typeId)) teaTypeId = L.typeId;
         if (L.vesselId && VESSELS.some(v => v.id === L.vesselId)) teaVesselId = L.vesselId;
@@ -8706,7 +8931,7 @@
           localStorage.setItem("tea:vessel", teaVesselId);
           localStorage.setItem("tea:ml", String(teaMl));
           localStorage.setItem("tea:ratio", String(teaRatio));
-        } catch {}
+        } catch (e) {}
         resetTeaStepSec();
         renderTeaBrew();
         switchTeaTab("brew");
@@ -8714,12 +8939,12 @@
       const editBtn = document.createElement("button");
       editBtn.type = "button"; editBtn.className = "tm-btn";
       editBtn.style.cssText = "padding:6px 11px;font-size:11.5px";
-      editBtn.textContent = "✏️ 수정";
+      editBtn.innerHTML = icoText("✏️ 수정");
       editBtn.onclick = () => openTeaLogEditModal(L.id);
       const del = document.createElement("button");
       del.type = "button"; del.className = "tm-btn";
       del.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35)";
-      del.textContent = "🗑️ 삭제";
+      del.innerHTML = icoText("🗑️ 삭제");
       del.onclick = () => {
         saveTeaLogs(loadTeaLogs().filter(x => x.id !== L.id));
         renderTeaLogs();
@@ -8757,7 +8982,7 @@
     try {
       localStorage.setItem("tea:ml", String(teaMl));
       localStorage.setItem("tea:vessel_ml", JSON.stringify(teaVesselMlMap));
-    } catch {}
+    } catch (e) {}
     renderTeaBrew();
   }
   if (mlDown) mlDown.onclick = () => setTeaMl(teaMl - 10);
@@ -8773,7 +8998,7 @@
     const b = e.target.closest("[data-tratio]");
     if (!b) return;
     teaRatio = Number(b.getAttribute("data-tratio")) || 20;
-    try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch {}
+    try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch (e) {}
     renderTeaBrew();
   });
 
@@ -8809,7 +9034,7 @@
           const osc = ctx.createOscillator();
           osc.type = "sine"; osc.frequency.value = 880;
           osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18);
-        } catch {}
+        } catch (e) {}
       }
     }, 1000);
   };
@@ -8830,14 +9055,14 @@
     const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     box.innerHTML = ''
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
-      +   '<div style="font-size:15px;font-weight:800;color:var(--ink)">✏️ 우림 기록 수정</div>'
+      +   '<div style="font-size:15px;font-weight:800;color:var(--ink)">' + icoText("✏️ 우림 기록 수정") + '</div>'
       +   '<button type="button" id="tleClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
       + '</div>'
       + '<label style="' + lblCss + '">차 이름<input type="text" id="tleTitle" value="' + esc(cur.title || "") + '" style="' + inpCss + '"></label>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
       +   '<label style="' + lblCss + '">다구<input type="text" id="tleVessel" value="' + esc(cur.vessel || "") + '" style="' + inpCss + '"></label>'
-      +   '<label style="' + lblCss + '">물량(ml)<input type="number" id="tleMl" value="' + esc(cur.ml ?? 120) + '" style="' + inpCss + '"></label>'
-      +   '<label style="' + lblCss + '">포수<input type="number" min="1" max="20" id="tleInf" value="' + esc(cur.infusion ?? 1) + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">물량(ml)<input type="number" id="tleMl" value="' + esc(cur.ml != null ? cur.ml : 120) + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">포수<input type="number" min="1" max="20" id="tleInf" value="' + esc(cur.infusion != null ? cur.infusion : 1) + '" style="' + inpCss + '"></label>'
       + '</div>'
       + '<label style="' + lblCss + '">메모<textarea id="tleMemo" rows="2" style="' + inpCss + 'resize:vertical;line-height:1.5">' + esc(cur.memo || "") + '</textarea></label>'
       + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
@@ -8894,7 +9119,7 @@
 
     box.innerHTML = ''
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
-      +   '<div style="font-size:15px;font-weight:800;color:#4ade80">🍵 우림 기록 남기기</div>'
+      +   '<div style="font-size:15px;font-weight:800;color:#4ade80">' + icoText("🍵 우림 기록 남기기") + '</div>'
       +   '<button type="button" id="tlClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
       + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);padding:7px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line)">'
