@@ -582,6 +582,11 @@
     white-space: nowrap;
   }
   .grinder-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .app-mode-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .app-mode-chips .grinder-chip { justify-content: center; width: 100%; white-space: nowrap; }
+  .start-mode-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .start-mode-chips .grinder-chip { justify-content: center; width: 100%; padding: 7px 4px; font-size: 11px; gap: 4px; white-space: nowrap; }
+  .start-mode-chips .grinder-chip .ico-box { width: 18px; height: 18px; padding: 3px; border-radius: 5px; }
   .grinder-chip {
     border: 1px solid var(--line);
     background: var(--surface);
@@ -4107,7 +4112,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.5</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.6</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
