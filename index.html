@@ -2895,6 +2895,9 @@
   .rcp-badge { border-radius: 999px; padding: 4px 10px; font-size: 9.5px; background: var(--surface-2); letter-spacing:.06em; }
   .rcp-bean-badge { border-radius: 999px; padding: 4px 10px; }
   .console { border-radius: 18px; }
+  .manual-step > b { display: block; margin-bottom: 4px; }
+  .manual-step p b { display: inline; font-weight: 700; color: var(--ink); }
+  .manual-step p .ico-inline { display: inline-flex; vertical-align: -2px; gap: 3px; }
   .app-tabs { gap: 4px; padding: 4px; border-radius: 15px; background: var(--surface); border: 1px solid var(--border); }
   .app-tab { border-radius: 11px; border: 1px solid transparent; padding: 9px 6px; color: var(--muted); transition: background .16s ease, border-color .16s ease, color .16s ease; }
   body.dark .app-tab { color: #B4BAC4; }
@@ -4115,7 +4118,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.9</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.10</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4142,23 +4145,23 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 장비 고르기 (처음 한 번만)</b>
-                <p>위에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타)와 그라인더(C40·오드2)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다.</p>
+                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다.</p>
               </div>
               <div class="manual-step">
-                <b>2. 오늘 추출 맞추기</b>
-                <p>원두량(±0.5g), HOT/ICE, 비율(1:14~1:16.5 티라이크), 배전도(LIGHT·MEDIUM·DARK·GEISHA)를 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다.</p>
+                <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
+                <p>배전도(LIGHT·MEDIUM·DARK·GEISHA), 밸런스·가공, 원두량(±0.5g), HOT/ICE, 비율(1:14~1:16.5 TEA-LIKE)을 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다. 상단 카메라 아이콘으로 원두 봉투를 찍어 자동 입력할 수도 있어요.</p>
               </div>
               <div class="manual-step">
-                <b>3. 원두 등록 · 디개싱 관리</b>
-                <p>원두 관리 탭에서 내 원두(로스팅일·배전도)를 추가해 선택하면 원두 맞춤 레시피가 적용되고, 필터 기준 디개싱 적기도 자동 계산됩니다.</p>
+                <b>3. 원두 관리 · 디개싱 적기</b>
+                <p>원두 관리 탭에서 로스팅일·배전도를 등록해 고르면 원두 맞춤 레시피가 적용되고, 필터 기준 디개싱 적기도 자동 계산됩니다.</p>
               </div>
               <div class="manual-step">
-                <b>4. 집중 추출 · 맛 진단 · 일지</b>
-                <p>추출 시작하기를 눌러 타이머·단계 가이드를 보며 내리고, 완료 후 맛 진단(시다·쓰다·밍밍·딱 좋다)을 남기면 추출 일지에 기록과 교정 팁이 쌓입니다.</p>
+                <b>4. 집중 추출 · 맛 진단 · 추출 일지</b>
+                <p><b>추출 시작하기</b>를 눌러 단계별 붓기 가이드와 타이머를 보며 내리고, 완료 후 맛 진단(시다·쓰다·밍밍·딱 좋다)을 남기면 일지에 기록과 다음 교정 팁이 쌓입니다.</p>
               </div>
               <div class="manual-step">
-                <b>5. 챔피언 · 내 레시피 & 개인 저장</b>
-                <p>챔피언 레시피는 내 그라인더 클릭으로 자동 환산되고, 나만의 레시피도 저장할 수 있어요. 모든 기록은 각자 기기에만 따로 저장됩니다.</p>
+                <b>5. 챔피언 · 내 레시피 &amp; 차 우림</b>
+                <p>설정에서 챔피언 레시피 자동 환산과 나만의 레시피를 관리할 수 있고, <b>차 우림</b> 모드로 바꾸면 보이차·백차·우롱·홍차·녹차 다구·온도·포수 체크까지 따로 쓸 수 있어요.</p>
               </div>
             </div>
           </div>
@@ -4176,28 +4179,24 @@
                 <p>오른쪽 위 <b data-ico="gear">설정</b>에서 내가 쓰는 <b>드리퍼</b>와 <b>그라인더</b>를 선택합니다. 다음부터는 자동으로 유지됩니다.</p>
               </div>
               <div class="manual-step">
-                <b>2. 배전도 선택 (또는 내 원두 고르기)</b>
-                <p>메인 화면에서 <b>ROAST</b>(LIGHT · MEDIUM · DARK · GEISHA)를 누르거나, <b>원두 관리</b> 탭에 넣어 둔 내 원두를 고릅니다.</p>
+                <b>2. 배전도 · 밸런스 선택 (또는 내 원두 고르기)</b>
+                <p>메인 화면에서 <b>ROAST</b>(LIGHT · MEDIUM · DARK · GEISHA)와 밸런스·가공 옵션을 고르거나, <b>원두 관리</b> 탭에 넣어 둔 내 원두를 선택합니다.</p>
               </div>
               <div class="manual-step">
                 <b>3. 원두량 → HOT/ICE → 농도 선택</b>
-                <p><b>원두량(±0.5g)</b>을 맞추고 <b>HOT / ICE</b>와 <b>농도 비율(1:14 ~ 1:16.5 티라이크)</b>을 누르면, 필요한 물양·얼음·분쇄도가 바로 계산됩니다.</p>
+                <p><b>원두량(±0.5g)</b>을 맞추고 <b>HOT / ICE</b>와 <b>농도 비율(1:14 ~ 1:16.5 TEA-LIKE)</b>을 누르면, 필요한 물양·얼음·분쇄도가 바로 계산됩니다.</p>
               </div>
               <div class="manual-step">
                 <b>4. 물 온도 맞추기 · 분쇄 · 필터 린싱</b>
                 <p>레시피 카드에 뜬 <b>물 온도</b>와 <b>분쇄도(클릭/눈금)</b>대로 준비하고, 드리퍼 필터를 뜨거운 물로 한 번 적신 뒤 데운 물은 버리고 원두를 평평하게 담습니다.</p>
               </div>
               <div class="manual-step">
-                <b>5. 추출 시작 → 확인 → 타이머로 붓기</b>
-                <p><b data-ico="cup">추출 시작하기</b>를 눌러 최종 레시피와 물양을 확인한 뒤 <b>타이머 시작(5초 준비 카운트)</b>을 누르고, 뜸 들이기(0:00~0:40) → 1차·2차 순서대로 부어 내립니다.</p>
-              </div>
-              <div class="manual-step">
-                <b data-ico="teacup">6. 차 우림 모드</b>
-                <p>상단에서 <b data-ico="teacup">차 우림</b>을 누르면 보이차·백차·우롱·홍차·녹차별 추천 다구(★)와 물 온도·세차·차 잎(g)이 계산됩니다. 마실 때마다 <b>포수 체크</b>를 누르고 <b>우림 일지</b>에 태그와 메모를 남길 수 있어요.</p>
+                <b>5. 추출 시작 → 집중 추출 타이머로 붓기</b>
+                <p><b data-ico="cup">추출 시작하기</b>를 눌러 최종 레시피와 물양을 확인한 뒤 <b>타이머 시작(5초 준비 카운트)</b>을 누르고, 뜸 들이기 → 1차·2차 순서대로 부어 내립니다.</p>
               </div>
               <div class="manual-step">
                 <b>6. 추출 완료 &amp; 맛 진단 남기기</b>
-                <p>물이 다 빠지면 드리퍼를 치우고 서버를 가볍게 흔들어 마신 뒤, <b>✓ 추출 완료 · 기록 저장</b>과 <b>맛 진단</b>을 남기면 다음 추출 교정 팁까지 기록됩니다.</p>
+                <p>물이 다 빠지면 드리퍼를 치우고 서버를 가볍게 흔들어 마신 뒤, <b>✓ 추출 완료 · 기록 저장</b>과 <b>맛 진단</b>을 남기면 다음 추출 교정 팁까지 일지에 기록됩니다.</p>
               </div>
             </div>
           </div>
