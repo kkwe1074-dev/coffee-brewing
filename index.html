@@ -3659,7 +3659,7 @@
           </div>
           <div id="tuneBarWrap" style="margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
             <div id="tuneToggleHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer">
-              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🍯 단맛 위주 (기본) · 가공 기본</span>
+              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⚖️ 밸런스 (기본) · 가공 기본</span>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
                 <span id="tuneToggleChevron" style="font-size:10.5px;font-weight:700;color:var(--muted)">변경 ▾</span>
                 <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
@@ -3667,8 +3667,9 @@
             </div>
             <div id="tuneBody" style="display:none;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">
               <div id="balanceBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="추출 밸런스">
-                <button type="button" class="ratio-pill active" data-bal="sweet">🍯 단맛 위주 (기본)</button>
-                <button type="button" class="ratio-pill" data-bal="bright">🍋 산미 위주</button>
+                <button type="button" class="ratio-pill active" data-bal="clean">⚖️ 밸런스 (기본)</button>
+                <button type="button" class="ratio-pill" data-bal="sweet">🍯 단맛+</button>
+                <button type="button" class="ratio-pill" data-bal="bright">🍋 산미+</button>
               </div>
               <div id="processBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="원두 가공 방식">
                 <button type="button" class="ratio-pill active" data-proc="none">가공 기본</button>
@@ -3857,7 +3858,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.5</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.6</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -6013,15 +6014,12 @@
     kono: { c40: 1, ode: 0.2 }
   };
   try {
-    if (!localStorage.getItem("brew:bal_def_v2")) {
-      localStorage.setItem("brew:bal_def_v2", "1");
-      if (!localStorage.getItem("brew:balance") || localStorage.getItem("brew:balance") === "clean") {
-        localStorage.setItem("brew:balance", "sweet");
-      }
+    if (!localStorage.getItem("brew:bal_def_v3")) {
+      localStorage.setItem("brew:bal_def_v3", "1");
+      localStorage.setItem("brew:balance", "clean");
     }
   } catch {}
-  let brewBalance = localStorage.getItem("brew:balance") || "sweet";
-  if (brewBalance !== "bright") brewBalance = "sweet";
+  let brewBalance = localStorage.getItem("brew:balance") || "clean";
   let brewProcess = localStorage.getItem("brew:process") || "none";
   function shiftTemp(str, delta) {
     if (!str || !delta) return str;
@@ -6033,10 +6031,14 @@
   function brewTuneInfo() {
     let tempDelta = 0, clickDelta = 0;
     const tags = [], notes = [];
-    if (brewBalance === "bright") {
+    if (brewBalance === "sweet") {
+      tempDelta -= 1;
+      tags.push("🍯 단맛+");
+      notes.push("단맛+: 물 온도 -1°C · 중반(2·3차) 푸어 비중을 높이고 가늘고 느린 센터 푸어로 떫음 없이 단맛·질감을 끌어올립니다.");
+    } else if (brewBalance === "bright") {
       tempDelta += 1;
-      tags.push("🍋 산미 위주");
-      notes.push("산미 위주: 물 온도 +1°C · 스월링을 최소화하고 초반 추출 속도를 살려 화사한 과일 산미·꽃향을 선명하게 남깁니다.");
+      tags.push("🍋 산미+");
+      notes.push("산미+: 물 온도 +1°C · 스월링을 최소화하고 초반 추출 속도를 살려 화사한 과일 산미·꽃향을 선명하게 남깁니다.");
     }
     if (brewProcess === "washed") {
       tempDelta += 1;
@@ -6049,7 +6051,7 @@
       notes.push("내추럴 맞춤: 미분·과추출 방지를 위해 온도 -2°C · +1클릭(굵게) · 약한 물줄기(저교반)로 텁텁함 없이 베리 단맛만 뽑아냅니다.");
     }
     return {
-      active: (brewBalance === "bright" || brewProcess !== "none"),
+      active: (brewBalance !== "clean" || brewProcess !== "none"),
       tempDelta, clickDelta, tags, notes
     };
   }
@@ -6069,7 +6071,7 @@
         b.classList.toggle("active", b.getAttribute("data-proc") === brewProcess);
       });
       if (sumEl) {
-        const bTxt = brewBalance === "bright" ? "🍋 산미 위주" : "🍯 단맛 위주 (기본)";
+        const bTxt = brewBalance === "sweet" ? "🍯 단맛+" : (brewBalance === "bright" ? "🍋 산미+" : "⚖️ 밸런스 (기본)");
         const pTxt = brewProcess === "washed" ? "💧 워시드" : (brewProcess === "natural" ? "🍒 내추럴" : "가공 기본");
         sumEl.textContent = bTxt + " · " + pTxt;
       }
@@ -6107,8 +6109,8 @@
       ov.innerHTML = '<div style="max-width:390px;width:100%;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1a1815;border:1px solid rgba(224,169,79,.35);border-radius:18px;padding:18px 16px;color:#f4efe8;font-family:inherit;line-height:1.55">'
         + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px;color:#E0A94F">✨ 클린컵 · 밸런스 · 가공 맞춤 안내</b><button type="button" id="thClose" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#ccc;width:28px;height:28px;border-radius:8px;cursor:pointer;font-weight:800">✕</button></div>'
         + '<div style="font-size:12.5px;color:#d6cfc5;display:flex;flex-direction:column;gap:9px">'
-        + '<div><b style="color:#fff">1. 🍯 단맛 위주 (기본 · 클린컵 베이스)</b><br>잡미 없이 투명한 클린컵을 기본으로, 떫음 없이 둥근 단맛이 가장 잘 나오는 기본 세팅입니다.</div>'
-        + '<div><b style="color:#fff">2. 🍋 산미 위주</b><br>기본 세팅에서 물 온도를 1°C 높이고 스월링을 줄여 과일 산미와 플로럴 아로마를 선명하게 살립니다.</div>'
+        + '<div><b style="color:#fff">1. ⚖️ 밸런스 (기본 · 클린컵 베이스)</b><br>잡미 없이 투명한 클린컵을 바탕으로 단맛과 산미가 균형 있게 떨어지는 기본 세팅입니다.</div>'
+        + '<div><b style="color:#fff">2. 🍯 단맛+ / 🍋 산미+</b><br>• <b>단맛+</b>: 물 온도 -1°C · 중반 센터 푸어로 떫음 없이 둥근 단맛·질감을 더합니다.<br>• <b>산미+</b>: 물 온도 +1°C · 저교반으로 과일 산미와 플로럴 아로마를 더 선명하게 살립니다.</div>'
         + '<div><b style="color:#fff">3. 💧 워시드 / 🍒 내추럴</b><br>• <b>워시드</b>: 조직이 단단해 온도 +1°C · 뜸 45초로 투명한 단맛과 꽃향을 끌어냅니다.<br>• <b>내추럴</b>: 발효취·과추출(텁텁함)을 막기 위해 온도 -2°C · 분쇄 +1클릭(굵게) · 저교반 푸어로 깔끔한 베리 단맛만 추출합니다.</div>'
         + '</div></div>';
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "thClose") ov.remove(); });
