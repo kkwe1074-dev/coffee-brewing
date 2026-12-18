@@ -3857,7 +3857,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.0</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.1</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -4146,7 +4146,10 @@
   <section class="hide" id="logSection" aria-label="추출 일지">
     <div class="log-bar">
       <span class="log-title">📓 최근 추출 기록</span>
-      <span class="log-sub" id="logSub"></span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="log-sub" id="logSub"></span>
+        <button type="button" class="bean-del-btn hide" id="logClearAllBtn">전체 삭제</button>
+      </div>
     </div>
     <div id="logList"></div>
   </section>
@@ -4741,7 +4744,12 @@
   }
   const LOG_IDS_KEY = "brew_log_ids";
   function loadLogIds() {
-    try { return JSON.parse(localStorage.getItem(LOG_IDS_KEY) || "[]") || []; } catch (e) { return []; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOG_IDS_KEY) || "[]") || [];
+      const uniq = Array.from(new Set(raw.filter(Boolean)));
+      if (uniq.length !== raw.length) saveLogIds(uniq);
+      return uniq;
+    } catch (e) { return []; }
   }
   function saveLogIds(ids) { try { localStorage.setItem(LOG_IDS_KEY, JSON.stringify(ids)); } catch (e) {} }
   function loadLog(id) {
@@ -4751,12 +4759,18 @@
   function saveLog(entry) {
     try { localStorage.setItem("brewlog:" + entry.id, JSON.stringify(entry)); } catch (e) {}
     const ids = loadLogIds();
-    ids.unshift(entry.id);
-    saveLogIds(ids);
+    if (ids.indexOf(entry.id) < 0) {
+      ids.unshift(entry.id);
+      saveLogIds(ids);
+    }
   }
   function deleteLog(id) {
     try { localStorage.removeItem("brewlog:" + id); } catch (e) {}
     saveLogIds(loadLogIds().filter(x => x !== id));
+  }
+  function clearAllLogs() {
+    loadLogIds().forEach(id => { try { localStorage.removeItem("brewlog:" + id); } catch (e) {} });
+    saveLogIds([]);
   }
 
   function brewLogSnapshot() {
@@ -4821,14 +4835,110 @@
   }
   let armedLogDelId = null;
 
+  function parseClockInput(val, fallback) {
+    const s = String(val || "").trim();
+    if (!s) return fallback;
+    if (/^\d+$/.test(s)) return Math.max(0, Number(s));
+    const m = s.match(/^(\d+)\s*:\s*(\d{1,2})$/);
+    if (m) return Math.max(0, Number(m[1]) * 60 + Math.min(59, Number(m[2])));
+    return fallback;
+  }
+
+  function openLogEditModal(id) {
+    const cur = loadLog(id);
+    if (!cur) return;
+    const old = document.getElementById("brewLogEditModal");
+    if (old) old.remove();
+    const ov = document.createElement("div");
+    ov.id = "brewLogEditModal";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9940;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.68);backdrop-filter:blur(3px)";
+    const box = document.createElement("div");
+    box.style.cssText = "width:100%;max-width:380px;max-height:88dvh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)";
+    const inpCss = "width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;margin-top:4px;";
+    const lblCss = "display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:10px;";
+    const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    box.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+      +   '<div style="font-size:15px;font-weight:800;color:var(--ink)">✏️ 추출 기록 수정</div>'
+      +   '<button type="button" id="leClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
+      + '</div>'
+      + '<label style="' + lblCss + '">원두 / 제목<input type="text" id="leBean" value="' + esc(cur.bean || "") + '" style="' + inpCss + '"></label>'
+      + '<div style="display:grid;grid-template-columns:92px 1fr;gap:8px">'
+      +   '<label style="' + lblCss + '">모드<select id="leMode" style="' + inpCss + '"><option value="hot"' + (cur.mode !== "ice" ? " selected" : "") + '>HOT</option><option value="ice"' + (cur.mode === "ice" ? " selected" : "") + '>ICE</option></select></label>'
+      +   '<label style="' + lblCss + '">드리퍼<input type="text" id="leDripper" value="' + esc(cur.dripper || "") + '" style="' + inpCss + '"></label>'
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+      +   '<label style="' + lblCss + '">원두량 (g)<input type="number" step="0.5" id="leDose" value="' + esc(cur.dose ?? "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">비율 (1:N)<input type="number" step="0.1" id="leRatio" value="' + esc(cur.ratio ?? "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">총 물량 (g)<input type="number" step="1" id="leTotal" value="' + esc(cur.total ?? "") + '" style="' + inpCss + '"></label>'
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      +   '<label style="' + lblCss + '">물 온도<input type="text" id="leTemp" placeholder="예: 89~91°C" value="' + esc(cur.temp || "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">실제 시간 (분:초)<input type="text" id="leElapsed" placeholder="예: 02:30" value="' + esc(fmtClock(cur.elapsed || 0)) + '" style="' + inpCss + '"></label>'
+      + '</div>'
+      + '<label style="' + lblCss + '">분쇄도<input type="text" id="leGrind" value="' + esc(cur.grind || "") + '" style="' + inpCss + '"></label>'
+      + '<label style="' + lblCss + '">메모<textarea id="leMemo" rows="2" style="' + inpCss + 'resize:vertical;line-height:1.5">' + esc(cur.memo || "") + '</textarea></label>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
+      +   '<button type="button" id="leCancel" class="tm-btn" style="padding:8px 14px;font-size:12.5px">취소</button>'
+      +   '<button type="button" id="leSave" class="tm-btn pri" style="padding:8px 16px;font-size:12.5px">저장</button>'
+      + '</div>';
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    box.querySelector("#leClose").onclick = close;
+    box.querySelector("#leCancel").onclick = close;
+    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    box.querySelector("#leSave").onclick = () => {
+      const updated = loadLog(id);
+      if (!updated) { close(); return; }
+      const bVal = box.querySelector("#leBean").value.trim();
+      if (bVal) updated.bean = bVal;
+      updated.mode = box.querySelector("#leMode").value === "ice" ? "ice" : "hot";
+      updated.dripper = box.querySelector("#leDripper").value.trim() || updated.dripper;
+      const dVal = Number(box.querySelector("#leDose").value);
+      if (Number.isFinite(dVal) && dVal > 0) updated.dose = dVal;
+      const rVal = Number(box.querySelector("#leRatio").value);
+      if (Number.isFinite(rVal) && rVal > 0) updated.ratio = rVal;
+      const tVal = Number(box.querySelector("#leTotal").value);
+      if (Number.isFinite(tVal) && tVal > 0) updated.total = tVal;
+      updated.temp = box.querySelector("#leTemp").value.trim();
+      updated.elapsed = parseClockInput(box.querySelector("#leElapsed").value, updated.elapsed || 0);
+      updated.grind = box.querySelector("#leGrind").value.trim();
+      updated.memo = box.querySelector("#leMemo").value.trim();
+      saveLog(updated);
+      close();
+      renderLog();
+    };
+  }
+
+  const logClearAllBtn = document.getElementById("logClearAllBtn");
+  if (logClearAllBtn) {
+    logClearAllBtn.addEventListener("click", () => {
+      const logs = loadLogs();
+      if (!logs.length) return;
+      window.brewConfirmModal({
+        title: "🗑️ 추출 일지 전체 삭제",
+        color: "#fca5a5",
+        bodyHtml: "저장된 추출 기록 <b>" + logs.length + "건</b>을 모두 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
+        okLabel: "전체 삭제",
+        onOk: () => {
+          clearAllLogs();
+          renderLog();
+        }
+      });
+    });
+  }
+
   function renderLog() {
     const host = document.getElementById("logList");
     const cnt = document.getElementById("logTotalCnt");
     const sub = document.getElementById("logSub");
+    const clearBtn = document.getElementById("logClearAllBtn");
     if (!host) return;
     const logs = loadLogs();
     if (cnt) cnt.textContent = logs.length ? String(logs.length) : "";
     if (sub) sub.textContent = logs.length ? "총 " + logs.length + "건" : "기록 없음";
+    if (clearBtn) clearBtn.classList.toggle("hide", logs.length === 0);
     host.innerHTML = "";
     if (!logs.length) {
       const e = document.createElement("p");
@@ -4928,10 +5038,13 @@
       memoBox.appendChild(memoSave);
       item.appendChild(memoBox);
 
+      const actionsRow = document.createElement("div");
+      actionsRow.style.cssText = "display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;";
+
       const replayBtn = document.createElement("button");
       replayBtn.type = "button";
       replayBtn.className = "tm-btn pri";
-      replayBtn.style.cssText = "padding:6px 11px;font-size:11.5px;margin-top:8px;";
+      replayBtn.style.cssText = "padding:6px 11px;font-size:11.5px;";
       replayBtn.textContent = "☕ 이 세팅으로 다시 내리기";
       replayBtn.addEventListener("click", () => {
         if (Number.isFinite(Number(L.dose))) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Number(L.dose)));
@@ -4953,17 +5066,26 @@
         const brewTab = document.querySelector('#appTabs [data-tab="brew"]');
         if (brewTab) brewTab.click();
       });
-      item.appendChild(replayBtn);
+      actionsRow.appendChild(replayBtn);
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "tm-btn";
+      editBtn.style.cssText = "padding:6px 11px;font-size:11.5px;";
+      editBtn.textContent = "✏️ 수정";
+      editBtn.addEventListener("click", () => openLogEditModal(L.id));
+      actionsRow.appendChild(editBtn);
 
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "bean-del-btn log-del";
-      del.textContent = "삭제";
+      del.className = "tm-btn";
+      del.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35);";
+      del.textContent = "🗑️ 삭제";
       del.addEventListener("click", () => {
         window.brewConfirmModal({
           title: "🗑️ 추출 기록 삭제",
           color: "#fca5a5",
-          bodyHtml: "<b>" + (L.beanName || "추출 기록") + "</b> 기록을 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
+          bodyHtml: "<b>" + (L.bean || L.beanName || "추출 기록") + "</b> 기록을 삭제할까요?<br><span style='font-size:11.5px;color:var(--muted)'>삭제한 기록은 복구할 수 없습니다.</span>",
           okLabel: "삭제하기",
           onOk: () => {
             deleteLog(L.id);
@@ -4971,7 +5093,8 @@
           }
         });
       });
-      item.appendChild(del);
+      actionsRow.appendChild(del);
+      item.appendChild(actionsRow);
       host.appendChild(item);
     });
   }
