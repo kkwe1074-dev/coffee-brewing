@@ -4155,7 +4155,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.15</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.16</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -7894,9 +7894,36 @@
     out.title = originLine || lines.find(l => l.length >= 4 && !/^\d+$/.test(l)) || "";
     return out;
   }
+  function openScanIntroModal() {
+    let m = document.getElementById("scanIntroModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "scanIntroModal";
+      m.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;";
+      m.innerHTML = '<div style="width:100%;max-width:360px;background:var(--card,#14171c);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;padding:20px 18px 16px;color:var(--ink,#f2f3f5);box-shadow:0 18px 44px rgba(0,0,0,.48)">'
+        + '<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:8px">'
+        + '<span style="display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px;background:var(--sig-soft);border:1px solid var(--sig-line);color:var(--sig)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>'
+        + '<span>원두 라벨 스캔</span></div>'
+        + '<p style="margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--muted)">원두 봉투의 라벨을 촬영하거나 앨범에서 선택하시면 <b style="color:var(--ink)">원두명 · 배전도 · 가공 방식 · 테이스팅 노트</b>를 자동으로 읽어 채워 드립니다.</p>'
+        + '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--muted);margin-bottom:14px">'
+        + '<div><b style="color:var(--sig)">1.</b> 라벨 글자가 또렷하게 보이도록 정면에서 촬영해 주십시오.</div>'
+        + '<div><b style="color:var(--sig)">2.</b> 인식 후 <b style="color:var(--ink)">원두 관리</b> 화면에 자동 입력되며 바로 수정하실 수 있습니다.</div>'
+        + '<div><b style="color:var(--sig)">3.</b> 읽어 들인 배전도·가공에 맞춰 브루잉 레시피도 함께 추천해 드립니다.</div>'
+        + '</div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button type="button" id="scanIntroCancel" style="flex:1;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">닫기</button>'
+        + '<button type="button" id="scanIntroGo" style="flex:1.6;padding:11px 12px;border-radius:11px;border:none;background:var(--sig,var(--accent));color:#111317;font-size:13px;font-weight:800;cursor:pointer">촬영 · 사진 선택</button>'
+        + '</div></div>';
+      document.body.appendChild(m);
+      m.addEventListener("click", (e) => { if (e.target === m) m.style.display = "none"; });
+      m.querySelector("#scanIntroCancel").addEventListener("click", () => { m.style.display = "none"; });
+      m.querySelector("#scanIntroGo").addEventListener("click", () => { m.style.display = "none"; bScanInput.click(); });
+    }
+    m.style.display = "flex";
+  }
   const quickScanBtn = document.getElementById("quickScanBtn");
   if (quickScanBtn && bScanInput) {
-    quickScanBtn.addEventListener("click", () => bScanInput.click());
+    quickScanBtn.addEventListener("click", openScanIntroModal);
   }
   if (bScanBtn && bScanInput) {
     bScanBtn.addEventListener("click", () => bScanInput.click());
