@@ -8126,7 +8126,7 @@
     report: { title: "🐞 베타 테스트 오류 제보", el: document.getElementById("refPanelReport") }
   };
   function openRefSheet(key) {
-    const useTeaGuide = (appMode === "tea" && (key === "guide" || key === "gear"));
+    const useTeaGuide = (document.body.classList.contains("tea-theme") && (key === "guide" || key === "gear"));
     const tgEl = document.getElementById("refPanelTeaGuide");
     Object.keys(refPanels).forEach(k => {
       if (refPanels[k].el) refPanels[k].el.classList.toggle("hide", useTeaGuide ? true : (k !== key));
