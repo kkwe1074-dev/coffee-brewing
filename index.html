@@ -582,6 +582,10 @@
     white-space: nowrap;
   }
   .grinder-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  #grinderChips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #grinderChips .grinder-chip { width: 100%; min-width: 0; box-sizing: border-box; justify-content: center; text-align: center; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  #refPanelGear .gb-head h3 { flex: 0 0 auto; white-space: nowrap; }
+  #grinderHint { white-space: normal; overflow-wrap: anywhere; min-width: 0; text-align: right; line-height: 1.35; }
   .app-mode-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .app-mode-chips .grinder-chip { justify-content: center; width: 100%; white-space: nowrap; }
   .start-mode-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
@@ -4052,7 +4056,7 @@
             <span class="hint" id="grinderHint">코만단테 C40</span>
           </div>
           <div class="grinder-chips" id="grinderChips"></div>
-          <p class="grinder-note">고른 그라인더 기준으로 레시피 분쇄도가 맞춰집니다. 둘 다 누르면 나란히 표시됩니다.</p>
+          <p class="grinder-note">고른 그라인더 기준으로 레시피 분쇄도가 맞춰집니다. 여러 개를 누르면 나란히 표시됩니다.</p>
         </div>
 
         <details class="acc coffee-only" id="roastBaseAcc">
@@ -4118,7 +4122,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.10</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.11</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4145,7 +4149,7 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 장비 고르기 (처음 한 번만)</b>
-                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다.</p>
+                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
@@ -4672,91 +4676,91 @@
   const TEA_TEMP = "90~92°C";
   const TEA_GRIND = {
     v60: {
-      hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.2" } },
-      ice: { c40: { pick: "21", range: "20~22" }, ode: { pick: "4.0", range: "3.9~4.2" } }
+      hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.2" }, ek43: { pick: "8.5", range: "8.2~8.8" }, zp6: { pick: "4.8", range: "4.6~5.0" } },
+      ice: { c40: { pick: "21", range: "20~22" }, ode: { pick: "4.0", range: "3.9~4.2" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.4" } }
     },
     switch: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.1", range: "5.0~5.2" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.1", range: "4.0~4.2" } }
+      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.1", range: "5.0~5.2" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
+      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.1", range: "4.0~4.2" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
     },
     tri: {
-      hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.1" } },
-      ice: { c40: { pick: "20~21", range: "19~22" }, ode: { pick: "3.2~4.0", range: "3.1~4.1" } }
+      hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.1" }, ek43: { pick: "8.5", range: "8.2~8.8" }, zp6: { pick: "4.8", range: "4.6~5.0" } },
+      ice: { c40: { pick: "20~21", range: "19~22" }, ode: { pick: "3.2~4.0", range: "3.1~4.1" }, ek43: { pick: "7.6~7.8", range: "7.3~8.1" }, zp6: { pick: "4.0~4.2", range: "3.8~4.4" } }
     },
     kalita: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" } }
+      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
+      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
     },
     origami: {
-      hot: { c40: { pick: "23", range: "22~24" }, ode: { pick: "4.8", range: "4.7~5.0" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.8", range: "3.7~4.0" } }
+      hot: { c40: { pick: "23", range: "22~24" }, ode: { pick: "4.8", range: "4.7~5.0" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~4.8" } },
+      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.8", range: "3.7~4.0" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
     },
     chemex: {
-      hot: { c40: { pick: "27", range: "26~28" }, ode: { pick: "5.7", range: "5.6~5.9" } },
-      ice: { c40: { pick: "24", range: "23~25" }, ode: { pick: "4.7", range: "4.6~4.9" } }
+      hot: { c40: { pick: "27", range: "26~28" }, ode: { pick: "5.7", range: "5.6~5.9" }, ek43: { pick: "9.2", range: "8.9~9.5" }, zp6: { pick: "5.4", range: "5.2~5.6" } },
+      ice: { c40: { pick: "24", range: "23~25" }, ode: { pick: "4.7", range: "4.6~4.9" }, ek43: { pick: "8.5", range: "8.2~8.8" }, zp6: { pick: "4.8", range: "4.6~5.0" } }
     },
     aeropress: {
-      hot: { c40: { pick: "21", range: "20~22" }, ode: { pick: "4.2", range: "4.1~4.4" } },
-      ice: { c40: { pick: "18", range: "17~19" }, ode: { pick: "3.2", range: "3.1~3.4" } }
+      hot: { c40: { pick: "21", range: "20~22" }, ode: { pick: "4.2", range: "4.1~4.4" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.4" } },
+      ice: { c40: { pick: "18", range: "17~19" }, ode: { pick: "3.2", range: "3.1~3.4" }, ek43: { pick: "7.1", range: "6.8~7.4" }, zp6: { pick: "3.6", range: "3.4~3.8" } }
     },
     clever: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.3", range: "5.2~5.5" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.3", range: "4.2~4.5" } }
+      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.3", range: "5.2~5.5" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
+      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.3", range: "4.2~4.5" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
     },
     kono: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" } }
+      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
+      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
     }
   };
-  const TEA_TIP = "90~92°C · 표준보다 +2클릭(오드2 +2눈금) 굵게 자동 반영됨 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
+  const TEA_TIP = "90~92°C · 표준보다 +2클릭(오드2 +2눈금 · EK43 +0.5 · ZP6 +0.4) 굵게 자동 반영됨 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
   const TEA_NOTE_SWAPS = [["가볍게 스월링", "스월링 없이 얌전히"], ["스월링 후 대기", "살짝만 흔들고 대기"], ["서버 스월", "서버 살짝 흔들기"]];
 
   const GRIND_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
   const GRIND = {
     v60: {
       name: "하리오 V60",
-      hot: { c40: { pick: "22", range: "21~24" }, ode: { pick: "4.2", range: "4.1~5.0" } },
-      ice: { c40: { pick: "19", range: "18~20" }, ode: { pick: "3.2", range: "3.1~4.0" } }
+      hot: { c40: { pick: "22", range: "21~24" }, ode: { pick: "4.2", range: "4.1~5.0" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.8" } },
+      ice: { c40: { pick: "19", range: "18~20" }, ode: { pick: "3.2", range: "3.1~4.0" }, ek43: { pick: "7.3", range: "7.0~7.6" }, zp6: { pick: "3.8", range: "3.6~4.0" } }
     },
     switch: {
       name: "하리오 스위치",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "5.0", range: "4.2~5.1" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "4.0", range: "3.2~4.1" } }
+      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "5.0", range: "4.2~5.1" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
+      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "4.0", range: "3.2~4.1" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
     },
     tri: {
       name: "트리콜레이트",
-      hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.1", range: "3.2~4.2" } },
-      ice: { c40: { pick: "18~19", range: "17~20" }, ode: { pick: "3.1", range: "3.0~3.2" } }
+      hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.1", range: "3.2~4.2" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.6" } },
+      ice: { c40: { pick: "18~19", range: "17~20" }, ode: { pick: "3.1", range: "3.0~3.2" }, ek43: { pick: "7.1~7.3", range: "6.8~7.6" }, zp6: { pick: "3.6~3.8", range: "3.4~4.0" } }
     },
     kalita: {
       name: "칼리타 웨이브",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.6", range: "4.3~5.2" } },
-      ice: { c40: { pick: "20", range: "19~22" }, ode: { pick: "3.8", range: "3.5~4.2" } }
+      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.6", range: "4.3~5.2" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
+      ice: { c40: { pick: "20", range: "19~22" }, ode: { pick: "3.8", range: "3.5~4.2" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.4" } }
     },
     origami: {
       name: "오리가미",
-      hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.0", range: "3.9~4.8" } },
-      ice: { c40: { pick: "18", range: "17~19" }, ode: { pick: "3.0", range: "2.9~3.8" } }
+      hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.0", range: "3.9~4.8" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.6" } },
+      ice: { c40: { pick: "18", range: "17~19" }, ode: { pick: "3.0", range: "2.9~3.8" }, ek43: { pick: "7.1", range: "6.8~7.4" }, zp6: { pick: "3.6", range: "3.4~3.8" } }
     },
     chemex: {
       name: "케멕스",
-      hot: { c40: { pick: "25", range: "24~27" }, ode: { pick: "4.9", range: "4.8~5.7" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "3.9", range: "3.8~4.7" } }
+      hot: { c40: { pick: "25", range: "24~27" }, ode: { pick: "4.9", range: "4.8~5.7" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.4" } },
+      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "3.9", range: "3.8~4.7" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
     },
     aeropress: {
       name: "에어로프레스",
-      hot: { c40: { pick: "19", range: "18~21" }, ode: { pick: "3.4", range: "3.3~4.2" } },
-      ice: { c40: { pick: "16", range: "15~17" }, ode: { pick: "2.4", range: "2.3~3.2" } }
+      hot: { c40: { pick: "19", range: "18~21" }, ode: { pick: "3.4", range: "3.3~4.2" }, ek43: { pick: "7.3", range: "7.0~7.6" }, zp6: { pick: "3.8", range: "3.6~4.2" } },
+      ice: { c40: { pick: "16", range: "15~17" }, ode: { pick: "2.4", range: "2.3~3.2" }, ek43: { pick: "6.6", range: "6.3~6.9" }, zp6: { pick: "3.2", range: "3.0~3.4" } }
     },
     clever: {
       name: "클레버",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.5", range: "4.4~5.3" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.5", range: "3.4~4.3" } }
+      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.5", range: "4.4~5.3" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
+      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.5", range: "3.4~4.3" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
     },
     kono: {
       name: "코노",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.4", range: "4.3~5.2" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.4", range: "3.3~4.2" } }
+      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.4", range: "4.3~5.2" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
+      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.4", range: "3.3~4.2" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
     }
   };
 
@@ -4789,10 +4793,12 @@
   let currentRoast = localStorage.getItem("brew:roast") || "light";
   if (["light", "medium", "gesha", "dark"].indexOf(currentRoast) < 0) currentRoast = "light";
 
-  /* 그라인더: 지금은 코만단테 C40 한 종. 고른 그라인더 기준으로 분쇄도 값이 표시됩니다. */
+  /* 그라인더: 코만단테 C40 · 펠로우 오드2 · 말코닉 EK43 · 1Zpresso ZP6. 고른 그라인더 기준으로 분쇄도 값이 표시됩니다. */
   const GRINDERS = [
     { id: "c40", name: "코만단테 C40", unit: "클릭" },
-    { id: "ode", name: "펠로우 오드2", unit: "" }
+    { id: "ode", name: "펠로우 오드2", unit: "" },
+    { id: "ek43", name: "말코닉 EK43", unit: "" },
+    { id: "zp6", name: "1Zpresso ZP6", unit: "" }
   ];
   let currentGrinders = (function () {
     try {
@@ -5022,16 +5028,16 @@
       ratio: 16,
       hot: {
         temp: "92~95°C",
-        v60: { c40: "21~22클릭", ode: "4.1~4.2" },
-        switch: { c40: "22~23클릭", ode: "4.2~5.0" },
-        tri: { c40: "21~22클릭", ode: "4.0~4.2" },
+        v60: { c40: "21~22클릭", ode: "4.1~4.2", ek43: "7.8~8.0", zp6: "4.2~4.4" },
+        switch: { c40: "22~23클릭", ode: "4.2~5.0", ek43: "8.0~8.3", zp6: "4.4~4.6" },
+        tri: { c40: "21~22클릭", ode: "4.0~4.2", ek43: "7.8~8.0", zp6: "4.2~4.4" },
         note: "높은 물 온도(92~95°C)와 비교적 고운 분쇄도로 약배전 특유의 화사한 산미와 꽃·과일 향을 충분히 끌어냅니다."
       },
       ice: {
         temp: "93~95°C",
-        v60: { c40: "18~19클릭", ode: "3.1~3.2" },
-        switch: { c40: "19~20클릭", ode: "3.2~4.0" },
-        tri: { c40: "18~19클릭", ode: "3.0~3.2" },
+        v60: { c40: "18~19클릭", ode: "3.1~3.2", ek43: "7.1~7.3", zp6: "3.6~3.8" },
+        switch: { c40: "19~20클릭", ode: "3.2~4.0", ek43: "7.3~7.6", zp6: "3.8~4.0" },
+        tri: { c40: "18~19클릭", ode: "3.0~3.2", ek43: "7.1~7.3", zp6: "3.6~3.8" },
         note: "얼음 급랭으로 상큼한 산미와 클린한 여운을 극대화하는 라이트 아이스 세팅입니다."
       }
     },
@@ -5041,16 +5047,16 @@
       ratio: 15,
       hot: {
         temp: "90~92°C",
-        v60: { c40: "23~24클릭", ode: "4.2~5.0" },
-        switch: { c40: "24~25클릭", ode: "5.0~5.1" },
-        tri: { c40: "23~24클릭", ode: "4.2~5.0" },
+        v60: { c40: "23~24클릭", ode: "4.2~5.0", ek43: "8.3~8.5", zp6: "4.6~4.8" },
+        switch: { c40: "24~25클릭", ode: "5.0~5.1", ek43: "8.5~8.7", zp6: "4.8~5.0" },
+        tri: { c40: "23~24클릭", ode: "4.2~5.0", ek43: "8.3~8.5", zp6: "4.6~4.8" },
         note: "90~92°C 물 온도와 표준 분쇄도로 단맛·산미·바디의 밸런스를 가장 안정적으로 맞춰 내립니다."
       },
       ice: {
         temp: "90~92°C",
-        v60: { c40: "20~21클릭", ode: "3.2~4.0" },
-        switch: { c40: "21~22클릭", ode: "4.0~4.1" },
-        tri: { c40: "20~21클릭", ode: "3.2~4.0" },
+        v60: { c40: "20~21클릭", ode: "3.2~4.0", ek43: "7.6~7.8", zp6: "4.0~4.2" },
+        switch: { c40: "21~22클릭", ode: "4.0~4.1", ek43: "7.8~8.0", zp6: "4.2~4.4" },
+        tri: { c40: "20~21클릭", ode: "3.2~4.0", ek43: "7.6~7.8", zp6: "4.0~4.2" },
         note: "밸런스 좋은 단맛이 얼음에 희석되지 않도록 표준 1:15 비율과 20~21클릭으로 탄탄하게 내립니다."
       }
     },
@@ -5060,16 +5066,16 @@
       ratio: 16,
       hot: {
         temp: "91~92°C",
-        v60: { c40: "23~24클릭", ode: "5.0" },
-        switch: { c40: "24클릭", ode: "5.0~5.1" },
-        tri: { c40: "23클릭", ode: "4.2" },
+        v60: { c40: "23~24클릭", ode: "5.0", ek43: "8.3~8.5", zp6: "4.6~4.8" },
+        switch: { c40: "24클릭", ode: "5.0~5.1", ek43: "8.5", zp6: "4.8" },
+        tri: { c40: "23클릭", ode: "4.2", ek43: "8.3", zp6: "4.6" },
         note: "게샤·치로소 같은 향미형 원두는 91~92°C와 1:16, 살짝 굵은 분쇄로 꽃향과 섬세한 산미를 살립니다."
       },
       ice: {
         temp: "92~93°C",
-        v60: { c40: "20~21클릭", ode: "4.0" },
-        switch: { c40: "21클릭", ode: "4.1" },
-        tri: { c40: "20클릭", ode: "3.2" },
+        v60: { c40: "20~21클릭", ode: "4.0", ek43: "7.6~7.8", zp6: "4.0~4.2" },
+        switch: { c40: "21클릭", ode: "4.1", ek43: "7.8", zp6: "4.2" },
+        tri: { c40: "20클릭", ode: "3.2", ek43: "7.6", zp6: "4.0" },
         note: "얼음을 넣어도 플로럴 향이 남도록 물 온도를 살리고 추출은 살짝 짧게 가져갑니다."
       }
     },
@@ -5079,16 +5085,16 @@
       ratio: 14,
       hot: {
         temp: "85~88°C",
-        v60: { c40: "25~27클릭", ode: "5.1~6.0" },
-        switch: { c40: "26~28클릭", ode: "5.2~6.1" },
-        tri: { c40: "25~26클릭", ode: "5.1~6.0" },
+        v60: { c40: "25~27클릭", ode: "5.1~6.0", ek43: "8.7~9.2", zp6: "5.0~5.4" },
+        switch: { c40: "26~28클릭", ode: "5.2~6.1", ek43: "9.0~9.4", zp6: "5.2~5.6" },
+        tri: { c40: "25~26클릭", ode: "5.1~6.0", ek43: "8.7~9.0", zp6: "5.0~5.2" },
         note: "물 온도를 85~88°C로 낮추고 굵게 갈아 과추출·쓴맛을 막고 다크초콜릿 같은 묵직한 단맛을 살립니다."
       },
       ice: {
         temp: "86~88°C",
-        v60: { c40: "22~24클릭", ode: "4.1~4.2" },
-        switch: { c40: "23~25클릭", ode: "4.2~5.0" },
-        tri: { c40: "22~23클릭", ode: "4.1~4.2" },
+        v60: { c40: "22~24클릭", ode: "4.1~4.2", ek43: "8.0~8.5", zp6: "4.4~4.8" },
+        switch: { c40: "23~25클릭", ode: "4.2~5.0", ek43: "8.3~8.7", zp6: "4.6~5.0" },
+        tri: { c40: "22~23클릭", ode: "4.1~4.2", ek43: "8.0~8.3", zp6: "4.4~4.6" },
         note: "낮은 온도와 약간 굵은 분쇄로 잡미를 줄이고, 고소하고 진한 아이스 커피로 마무리합니다."
       }
     }
@@ -5108,21 +5114,26 @@
   }
   function defaultRoastBase(roast, mode) {
     const rp = ROAST_PROFILES[roast];
-    if (!rp) return { temp: "", ratio: 15, c40: "", ode: "" };
+    if (!rp) return { temp: "", ratio: 15, c40: "", ode: "", ek43: "", zp6: "" };
     const m = rp[mode] || rp.hot;
     const d = m[dripperPrimary()] || m.v60 || {};
-    return { temp: m.temp || "", ratio: RATIOS.indexOf(rp.ratio) >= 0 ? rp.ratio : 15, c40: d.c40 || "", ode: d.ode || "" };
+    return { temp: m.temp || "", ratio: RATIOS.indexOf(rp.ratio) >= 0 ? rp.ratio : 15, c40: d.c40 || "", ode: d.ode || "",
+      ek43: d.ek43 || c40TextToGrinder("ek43", d.c40 || ""), zp6: d.zp6 || c40TextToGrinder("zp6", d.c40 || "") };
   }
   function roastBase(roast, mode) {
     const store = loadRoastBaseStore();
     const def = defaultRoastBase(roast, mode);
     const cur = (store[roast] && store[roast][mode]) || {};
     const ratio = Number(cur.ratio);
+    const c40Edited = (cur.c40 != null && cur.c40 !== "");
+    const c40Val = c40Edited ? cur.c40 : def.c40;
     return {
       temp: (cur.temp != null && cur.temp !== "") ? cur.temp : def.temp,
       ratio: RATIOS.indexOf(ratio) >= 0 ? ratio : def.ratio,
-      c40: (cur.c40 != null && cur.c40 !== "") ? cur.c40 : def.c40,
-      ode: (cur.ode != null && cur.ode !== "") ? cur.ode : def.ode
+      c40: c40Val,
+      ode: (cur.ode != null && cur.ode !== "") ? cur.ode : def.ode,
+      ek43: (cur.ek43 != null && cur.ek43 !== "") ? cur.ek43 : (c40Edited ? c40TextToGrinder("ek43", c40Val) : def.ek43),
+      zp6: (cur.zp6 != null && cur.zp6 !== "") ? cur.zp6 : (c40Edited ? c40TextToGrinder("zp6", c40Val) : def.zp6)
     };
   }
   function setRoastBaseValue(roast, mode, key, value) {
@@ -5889,7 +5900,7 @@
       const now = roastBase(g.key, "hot");
       const nowEl = document.createElement("div");
       nowEl.className = "rguide-now";
-      nowEl.textContent = "내 기준 · " + now.temp + " · 1:" + now.ratio + " · C40 " + now.c40 + " · 오드2 " + now.ode;
+      nowEl.textContent = "내 기준 · " + now.temp + " · 1:" + now.ratio + " · C40 " + now.c40 + " · 오드2 " + now.ode + " · EK43 " + now.ek43 + " · ZP6 " + now.zp6;
       card.appendChild(nowEl);
       host.appendChild(card);
     });
@@ -6441,14 +6452,14 @@
   }
 
   const DRIP_SHIFT = {
-    switch: { c40: 1, ode: 0.3 },
-    tri: { c40: 1, ode: 0.3 },
-    kalita: { c40: 1, ode: 0.4 },
-    origami: { c40: -1, ode: -0.2 },
-    chemex: { c40: 3, ode: 0.7 },
-    aeropress: { c40: -3, ode: -0.8 },
-    clever: { c40: 1, ode: 0.3 },
-    kono: { c40: 1, ode: 0.2 }
+    switch: { c40: 1, ode: 0.3, ek43: 0.2, zp6: 0.2 },
+    tri: { c40: 1, ode: 0.3, ek43: 0.2, zp6: 0.2 },
+    kalita: { c40: 1, ode: 0.4, ek43: 0.2, zp6: 0.2 },
+    origami: { c40: -1, ode: -0.2, ek43: -0.2, zp6: -0.2 },
+    chemex: { c40: 3, ode: 0.7, ek43: 0.7, zp6: 0.6 },
+    aeropress: { c40: -3, ode: -0.8, ek43: -0.7, zp6: -0.6 },
+    clever: { c40: 1, ode: 0.3, ek43: 0.2, zp6: 0.2 },
+    kono: { c40: 1, ode: 0.2, ek43: 0.2, zp6: 0.2 }
   };
   try {
     if (!localStorage.getItem("brew:bal_def_v3")) {
@@ -6563,6 +6574,63 @@
     });
   }
 
+  /* ── 그라인더별 분쇄도 환산 ──
+     C40 클릭 값을 기준으로 비례 환산합니다.
+     EK43(1~11 다이얼) = 2.9 + (7/30)·C40  (21→7.8, 24→8.5, 27→9.2)
+     ZP6(0~9.0 다이얼) = C40 / 5           (21→4.2, 24→4.8, 27→5.4) */
+  const GRIND_DEC = { c40: 0, ode: 1, ek43: 1, zp6: 1 };
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function c40NumToEk43(n) { return round1(2.9 + (7 / 30) * n); }
+  function c40NumToZp6(n) { return round1(n / 5); }
+  function c40TextToGrinder(grId, str) {
+    if (str === undefined || str === null || str === "") return str;
+    const clean = String(str).replace(/클릭/g, "").trim();
+    if (grId === "ek43") return clean.replace(/(\d+(?:\.\d+)?)/g, m => c40NumToEk43(parseFloat(m)).toFixed(1));
+    if (grId === "zp6") return clean.replace(/(\d+(?:\.\d+)?)/g, m => c40NumToZp6(parseFloat(m)).toFixed(1));
+    return clean;
+  }
+  /* C40 클릭 1칸을 그라인더 눈금으로 환산한 이동량 (오드2는 기존 동작 유지: 1클릭 = 1.0눈금) */
+  function grindStep(grId, clicks) {
+    if (!clicks) return 0;
+    if (grId === "c40" || grId === "ode") return clicks;
+    const f = grId === "ek43" ? (7 / 30) : (grId === "zp6" ? 0.2 : 1);
+    return round1(clicks * f);
+  }
+  function shiftGrindFor(grId, v, clicks) {
+    const dec = GRIND_DEC[grId] == null ? 1 : GRIND_DEC[grId];
+    return shiftGrind(v, grindStep(grId, clicks), dec);
+  }
+  function computeGrindVals(dripper, mode, g, prof, noDoseShift) {
+    const tea = isTeaLike();
+    const rb2 = roastBase(currentRoast, mode);
+    const rpM = ROAST_PROFILES[currentRoast][mode];
+    const rpG = rpM[dripper] || rpM.v60 || {};
+    const doseShift2 = noDoseShift ? 0 : (dose >= 30 ? 2 : (dose >= 20 ? 1 : 0));
+    const out = {};
+    GRINDERS.forEach(gr => {
+      const id = gr.id;
+      const base = (prof && prof[mode] && prof[mode][id] != null) ? prof[mode][id] : (rb2[id] || rpG[id] || "");
+      let v = base;
+      if (tea) {
+        const gv = g[id] || g.c40;
+        const shifted = shiftGrindFor(id, base, 2 + doseShift2);
+        const minV = shiftGrindFor(id, gv.pick, doseShift2);
+        v = (parseFloat(shifted) >= parseFloat(minV)) ? shifted : minV;
+      } else {
+        if (DRIP_SHIFT[dripper]) v = shiftGrind(v, DRIP_SHIFT[dripper][id], GRIND_DEC[id]);
+        if (doseShift2 > 0) v = shiftGrindFor(id, v, doseShift2);
+      }
+      out[id] = v;
+    });
+    return out;
+  }
+  function customGrindFor(grId, c40str, extraShift) {
+    if (grId === "ode") return extraShift > 0 ? shiftGrind(c40str, extraShift, 1) : c40str;
+    const shifted = extraShift > 0 ? shiftGrind(c40str, extraShift, 0) : c40str;
+    if (grId === "c40") return shifted;
+    return c40TextToGrinder(grId, shifted);
+  }
+
   function buildRecipeCard(rec, base, t) {
     const selectedBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     const prof = selectedBean ? inferBeanProfile(selectedBean) : null;
@@ -6593,7 +6661,6 @@
     const sub = document.createElement("div");
     sub.className = "sub";
     const rp = ROAST_PROFILES[currentRoast];
-    const rpMode = rp[brewMode];
     const rb = roastBase(currentRoast, brewMode);
     const tune = brewTuneInfo();
     const tempValBase = (rec.custom && rec.temp)
@@ -6627,29 +6694,8 @@
     top.append(left, badge);
 
     const g = isTeaLike() ? (TEA_GRIND[rec.dripper] || TEA_GRIND.v60)[brewMode] : (GRIND[rec.dripper] || GRIND.v60)[brewMode];
-    const rpGrind = rpMode[rec.dripper] || rpMode.v60;
-    const baseC40 = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].c40 : (rb.c40 || rpGrind.c40);
-    const baseOde = (selectedBean && prof && prof[brewMode]) ? prof[brewMode].ode : (rb.ode || rpGrind.ode);
-    let c40Val = baseC40;
-    let odeVal = baseOde;
+    const grindVals = computeGrindVals(rec.dripper, brewMode, g, (selectedBean && prof) ? prof : null, false);
     const doseShift = dose >= 30 ? 2 : (dose >= 20 ? 1 : 0);
-    if (isTeaLike()) {
-      const shiftedC40 = shiftGrind(baseC40, 2 + doseShift, 0);
-      const shiftedOde = shiftGrind(baseOde, 2 + doseShift, 1);
-      const minC40 = shiftGrind(g.c40.pick, doseShift, 0);
-      const minOde = shiftGrind(g.ode.pick, doseShift, 1);
-      c40Val = (parseFloat(shiftedC40) >= parseFloat(minC40)) ? shiftedC40 : minC40;
-      odeVal = (parseFloat(shiftedOde) >= parseFloat(minOde)) ? shiftedOde : minOde;
-    } else {
-      if (DRIP_SHIFT[rec.dripper]) {
-        c40Val = shiftGrind(c40Val, DRIP_SHIFT[rec.dripper].c40, 0);
-        odeVal = shiftGrind(odeVal, DRIP_SHIFT[rec.dripper].ode, 1);
-      }
-      if (doseShift > 0) {
-        c40Val = shiftGrind(c40Val, doseShift, 0);
-        odeVal = shiftGrind(odeVal, doseShift, 1);
-      }
-    }
 
     const chips = document.createElement("div");
     chips.className = "grind-chips";
@@ -6661,12 +6707,12 @@
     if (doseShift > 0) tagParts.push("대용량");
     if (tune.clickDelta > 0) tagParts.push("내추럴 +1");
     const chipTag = tagParts.length ? (" (" + tagParts.join("·") + " 적용됨)") : "";
-    picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "",
+    picked.map(gr => [gr.name, gr.unit,
       (rec.grinds && rec.grinds[gr.id])
-        ? (extraShift > 0 ? shiftGrind(rec.grinds[gr.id], extraShift, gr.id === "c40" ? 0 : 1) : rec.grinds[gr.id])
+        ? (extraShift > 0 ? shiftGrindFor(gr.id, rec.grinds[gr.id], extraShift) : rec.grinds[gr.id])
         : ((rec.custom && rec.grind && gr.id === soloPick)
-          ? (extraShift > 0 ? shiftGrind(rec.grind, extraShift, gr.id === "c40" ? 0 : 1) : rec.grind)
-          : (tune.clickDelta > 0 ? shiftGrind(gr.id === "c40" ? c40Val : odeVal, tune.clickDelta, gr.id === "c40" ? 0 : 1) : (gr.id === "c40" ? c40Val : odeVal)))
+          ? customGrindFor(gr.id, rec.grind, extraShift)
+          : (tune.clickDelta > 0 ? shiftGrindFor(gr.id, grindVals[gr.id], tune.clickDelta) : grindVals[gr.id]))
     ]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
@@ -6820,7 +6866,8 @@
       lo = Math.min(lo, sp[0]);
       hi = Math.max(hi, sp[1]);
     }
-    return lo + (hi !== lo ? "~" + hi : "");
+    const fmt = (n) => gk === "c40" ? String(n) : Number(n).toFixed(1);
+    return fmt(lo) + (hi !== lo ? "~" + fmt(hi) : "");
   }
 
   function renderDripperPicker() {
@@ -6862,14 +6909,14 @@
   const CHAMP_RECIPES = [
     {
       id: "wolfl24", name: "마르틴 뵐플", year: "2024", country: "오스트리아",
-      dripper: "OREA V4 · 패스트 바텀", drip: "tri", grinds: { c40: "23", ode: "≈4.6" }, dose: 17, ratio: 16, ratioLabel: "1:15.9",
+      dripper: "OREA V4 · 패스트 바텀", drip: "tri", grinds: { c40: "23", ode: "≈4.6", ek43: "8.3", zp6: "4.6" }, dose: 17, ratio: 16, ratioLabel: "1:15.9",
       temp: "93℃", grind: "중간-굵게 · C40 23클릭", total: "2:20~2:40",
       note: "파나마 게이샤. 모든 붓기를 멜로드립으로 저교반, 물줄기는 6g/s로 빠르게.",
       steps: [["0:00", "60g", "블룸 40초"], ["0:40", "120g", "빠르게"], ["1:20", "170g", "천천히"], ["2:00", "270g", "마지막 붓기"]]
     },
     {
       id: "medina23", name: "카를로스 메디나", year: "2023", country: "칠레",
-      dripper: "ORIGAMI Air S", drip: "v60", grinds: { c40: "≈22", ode: "≈4.2" }, dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
+      dripper: "ORIGAMI Air S", drip: "v60", grinds: { c40: "≈22", ode: "≈4.2", ek43: "≈8.0", zp6: "≈4.4" }, dose: 15.5, ratio: 16, ratioLabel: "1:16.1",
       temp: "91℃", grind: "중간 · ZP6 5.2", total: "2:40",
       note: "콜롬비아 내추럴 시드라. 50g씩 다섯 번, 30초 간격 같은 리듬으로.",
       steps: [["0:00", "50g", "첫 붓기"], ["0:30", "100g", ""], ["1:00", "150g", ""], ["1:30", "200g", ""], ["2:00", "250g", "마지막"]]
@@ -6883,7 +6930,7 @@
     },
     {
       id: "winton21", name: "매트 윈턴", year: "2021", country: "스위스",
-      dripper: "하리오 V60 메탈", drip: "v60", grinds: { c40: "12", ode: "≈2.0" }, dose: 20, ratio: 15, ratioLabel: "1:15",
+      dripper: "하리오 V60 메탈", drip: "v60", grinds: { c40: "12", ode: "≈2.0", ek43: "5.7", zp6: "2.4" }, dose: 20, ratio: 15, ratioLabel: "1:15",
       temp: "93℃ (후반 88℃)", grind: "굵게 · 하리오 12클릭", total: "3:10~3:45",
       note: "60g씩 다섯 번, 앞물이 거의 떨어질 때 다음 붓기. 물줄기를 세게 쳐서 뒤집습니다.",
       steps: [["0:00", "60g", "블룸 30초"], ["0:45", "120g", "거의 빠지면"], ["1:25", "180g", ""], ["2:05", "240g", ""], ["2:35", "300g", "마지막"]]
@@ -7035,7 +7082,11 @@
       host.appendChild(b);
     });
     const hint = document.getElementById("grinderHint");
-    if (hint) hint.textContent = selectedGrinders().map(g => g.name).join(" · ");
+    if (hint) {
+      const pickedNow = selectedGrinders();
+      const shortNames = { c40: "C40", ode: "오드2", ek43: "EK43", zp6: "ZP6" };
+      hint.textContent = pickedNow.length === 1 ? pickedNow[0].name : pickedNow.map(g => shortNames[g.id] || g.name).join(" · ");
+    }
   }
 
   function renderGrind() {
@@ -7121,14 +7172,14 @@
       const teaWarn = document.createElement("strong");
       teaWarn.className = "grind-tea";
       teaWarn.innerHTML = icoText(brewMode === "hot"
-        ? "🍵 티라이크 · 핫 — 표준 핫보다 2~3클릭 굵게: 코만단테 " + teaGrindSpan("c40", "hot") + "클릭 · 오드2 " + teaGrindSpan("ode", "hot") + "."
-        : "🍵 티라이크 · 아이스 — 아이스 기본보다 2클릭 굵게: 코만단테 " + teaGrindSpan("c40", "ice") + "클릭 · 오드2 " + teaGrindSpan("ode", "ice") + ".");
+        ? "🍵 티라이크 · 핫 — 표준 핫보다 2~3클릭 굵게: 코만단테 " + teaGrindSpan("c40", "hot") + "클릭 · 오드2 " + teaGrindSpan("ode", "hot") + " · EK43 " + teaGrindSpan("ek43", "hot") + " · ZP6 " + teaGrindSpan("zp6", "hot") + "."
+        : "🍵 티라이크 · 아이스 — 아이스 기본보다 2클릭 굵게: 코만단테 " + teaGrindSpan("c40", "ice") + "클릭 · 오드2 " + teaGrindSpan("ode", "ice") + " · EK43 " + teaGrindSpan("ek43", "ice") + " · ZP6 " + teaGrindSpan("zp6", "ice") + ".");
       grindNote.appendChild(teaWarn);
     }
     if (dose >= 20) {
       const warn = document.createElement("strong");
       warn.className = "grind-warn";
-      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금)만 풀어 주세요.");
+      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금, EK43·ZP6는 +0.2~0.5)만 풀어 주세요.");
       grindNote.appendChild(warn);
     }
     grindNote.appendChild(document.createTextNode(
@@ -7149,26 +7200,13 @@
       const tune0 = brewTuneInfo();
       const tVal = tune0.tempDelta ? shiftTemp(tValBase, tune0.tempDelta) : tValBase;
       const gg = isTeaLike() ? (TEA_GRIND[activeD] || TEA_GRIND.v60)[brewMode] : (GRIND[activeD] || GRIND.v60)[brewMode];
-      const rpM = ROAST_PROFILES[currentRoast][brewMode];
-      const rpG = rpM[activeD] || rpM.v60;
-      const baseC40v = (sb && pr && pr[brewMode]) ? pr[brewMode].c40 : (rb2.c40 || rpG.c40);
-      const baseOdev = (sb && pr && pr[brewMode]) ? pr[brewMode].ode : (rb2.ode || rpG.ode);
-      let c40v = baseC40v;
-      let odev = baseOdev;
-      if (isTeaLike()) {
-        const sC = shiftGrind(baseC40v, 2, 0), sO = shiftGrind(baseOdev, 2, 1);
-        c40v = (parseFloat(sC) >= parseFloat(gg.c40.pick)) ? sC : gg.c40.pick;
-        odev = (parseFloat(sO) >= parseFloat(gg.ode.pick)) ? sO : gg.ode.pick;
-      } else if (DRIP_SHIFT[activeD]) {
-        c40v = shiftGrind(c40v, DRIP_SHIFT[activeD].c40, 0);
-        odev = shiftGrind(odev, DRIP_SHIFT[activeD].ode, 1);
-      }
-      if (tune0.clickDelta > 0) {
-        c40v = shiftGrind(c40v, tune0.clickDelta, 0);
-        odev = shiftGrind(odev, tune0.clickDelta, 1);
-      }
+      const qgVals = computeGrindVals(activeD, brewMode, gg, (sb && pr) ? pr : null, true);
       const teaSuffix = isTeaLike() ? "(티라이크용)" : "";
-      const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + String(c40v || "").replace(/클릭+$/, "") + "클릭" + teaSuffix : "오드2 " + odev + teaSuffix).join(" · ");
+      const GRIND_SHORT = { c40: "C40", ode: "오드2", ek43: "EK43", zp6: "ZP6" };
+      const pGr = selectedGrinders().map(gr => {
+        const v = tune0.clickDelta > 0 ? shiftGrindFor(gr.id, qgVals[gr.id], tune0.clickDelta) : qgVals[gr.id];
+        return GRIND_SHORT[gr.id] + " " + String(v || "").replace(/클릭+$/, "") + (gr.unit === "클릭" ? "클릭" : "") + teaSuffix;
+      }).join(" · ");
       qgEl.innerHTML = "<span>" + dName + " · " + tVal + "</span><b>" + pGr + "</b>";
     }
     const gridEl = document.getElementById("rcpGrid");
@@ -8097,38 +8135,38 @@
       ratio: 16,
       dose: 16.5,
       dripper: "하리오 V60",
-      hot: { temp: "92°C", c40: "22~23클릭", ode: "4.2~5.0", note: "공식 레시피(92°C · 1:16 · 2분 30초). 히비스커스·구아바 과즙감과 레모네이드 산미를 살리는 세팅 (12/25 이후 피크)." },
-      ice: { temp: "93°C", c40: "19~20클릭", ode: "3.2~4.0", note: "얼음 급랭으로 과일젤리·레모네이드 청량감을 살리는 아이스 세팅." }
+      hot: { temp: "92°C", c40: "22~23클릭", ode: "4.2~5.0", ek43: "8.0~8.3", zp6: "4.4~4.6", note: "공식 레시피(92°C · 1:16 · 2분 30초). 히비스커스·구아바 과즙감과 레모네이드 산미를 살리는 세팅 (12/25 이후 피크)." },
+      ice: { temp: "93°C", c40: "19~20클릭", ode: "3.2~4.0", ek43: "7.3~7.6", zp6: "3.8~4.0", note: "얼음 급랭으로 과일젤리·레모네이드 청량감을 살리는 아이스 세팅." }
     },
     "def-coffee-mokonisa": {
       ratio: 15,
       dripper: "하리오 V60",
-      hot: { temp: "93°C", c40: "22클릭", ode: "4.2", note: "자스민·베르가못 향과 복숭아 단맛을 균형 있게 뽑는 93°C 표준 세팅." },
-      ice: { temp: "94°C", c40: "19클릭", ode: "3.2", note: "아이스는 94°C로 향을 열어주고 급랭해 깔끔한 플로럴 산미를 살립니다." }
+      hot: { temp: "93°C", c40: "22클릭", ode: "4.2", ek43: "8.0", zp6: "4.4", note: "자스민·베르가못 향과 복숭아 단맛을 균형 있게 뽑는 93°C 표준 세팅." },
+      ice: { temp: "94°C", c40: "19클릭", ode: "3.2", ek43: "7.3", zp6: "3.8", note: "아이스는 94°C로 향을 열어주고 급랭해 깔끔한 플로럴 산미를 살립니다." }
     },
     "def-coffee-karimikui": {
       ratio: 16,
       dripper: "하리오 스위치",
-      hot: { temp: "93~94°C", c40: "23~24클릭", ode: "5.0", note: "산미가 뾰족하지 않고 블랙커런트·흑설탕 단맛이 나오도록 표준보다 1~2클릭 굵게 추천." },
-      ice: { temp: "94°C", c40: "20클릭", ode: "4.0", note: "자몽 같은 청량한 산미를 살리는 아이스 세팅(1:14면 단맛 강조)." }
+      hot: { temp: "93~94°C", c40: "23~24클릭", ode: "5.0", ek43: "8.3~8.5", zp6: "4.6~4.8", note: "산미가 뾰족하지 않고 블랙커런트·흑설탕 단맛이 나오도록 표준보다 1~2클릭 굵게 추천." },
+      ice: { temp: "94°C", c40: "20클릭", ode: "4.0", ek43: "7.6", zp6: "4.0", note: "자몽 같은 청량한 산미를 살리는 아이스 세팅(1:14면 단맛 강조)." }
     },
     "def-coffee-chiroso": {
       ratio: 16.5,
       dripper: "하리오 V60",
-      hot: { temp: "90~92°C", c40: "24클릭", ode: "5.0", note: "홍차처럼 섬세한 치로소는 낮은 온도(90~92°C)와 굵은 분쇄, 얌전한 물줄기(티라이크)가 가장 잘 맞습니다." },
-      ice: { temp: "91~92°C", c40: "21클릭", ode: "4.0", note: "차처럼 맑은 아이스 티라이크 세팅 · 스월링 최소화." }
+      hot: { temp: "90~92°C", c40: "24클릭", ode: "5.0", ek43: "8.5", zp6: "4.8", note: "홍차처럼 섬세한 치로소는 낮은 온도(90~92°C)와 굵은 분쇄, 얌전한 물줄기(티라이크)가 가장 잘 맞습니다." },
+      ice: { temp: "91~92°C", c40: "21클릭", ode: "4.0", ek43: "7.8", zp6: "4.2", note: "차처럼 맑은 아이스 티라이크 세팅 · 스월링 최소화." }
     },
     "def-coffee-mex-gesha": {
       ratio: 16,
       dripper: "하리오 V60",
-      hot: { temp: "92°C", c40: "23클릭", ode: "5.0", note: "내추럴 게샤의 자스민·리치·딸기 향 밀도를 위해 92°C · 1:16 · 살짝 굵게 부드럽게 추출." },
-      ice: { temp: "93°C", c40: "20클릭", ode: "4.0", note: "꽃향과 딸기 단맛이 뭉개지지 않게 20클릭 안팎으로 산뜻하게 급랭." }
+      hot: { temp: "92°C", c40: "23클릭", ode: "5.0", ek43: "8.3", zp6: "4.6", note: "내추럴 게샤의 자스민·리치·딸기 향 밀도를 위해 92°C · 1:16 · 살짝 굵게 부드럽게 추출." },
+      ice: { temp: "93°C", c40: "20클릭", ode: "4.0", ek43: "7.6", zp6: "4.0", note: "꽃향과 딸기 단맛이 뭉개지지 않게 20클릭 안팎으로 산뜻하게 급랭." }
     },
     "def-coffee-gua-gesha": {
       ratio: 16,
       dripper: "하리오 스위치",
-      hot: { temp: "91~92°C", c40: "23~24클릭", ode: "5.0", note: "와일드 이스트 발효향이 과하지 않고 복숭아·꿀 단맛만 남도록 91~92°C로 살짝 낮춰 추출." },
-      ice: { temp: "92°C", c40: "20클릭", ode: "4.0", note: "발효 뉘앙스가 깔끔하게 정돈되는 아이스 세팅." }
+      hot: { temp: "91~92°C", c40: "23~24클릭", ode: "5.0", ek43: "8.3~8.5", zp6: "4.6~4.8", note: "와일드 이스트 발효향이 과하지 않고 복숭아·꿀 단맛만 남도록 91~92°C로 살짝 낮춰 추출." },
+      ice: { temp: "92°C", c40: "20클릭", ode: "4.0", ek43: "7.6", zp6: "4.0", note: "발효 뉘앙스가 깔끔하게 정돈되는 아이스 세팅." }
     }
   };
 
@@ -8155,7 +8193,9 @@
       ratio = 16; hTemp = "93~94°C"; hC40 = "23~24클릭"; hOde = "5.0"; hNote = "케냐 계열은 높은 온도·살짝 굵은 분쇄로 산미와 단맛을 엽니다.";
       iTemp = "94°C"; iC40 = "20클릭"; iOde = "4.0"; iNote = "청량한 베리·자몽 산미가 돋보이는 아이스 세팅.";
     }
-    return { ratio, dripper, hot: { temp: hTemp, c40: hC40, ode: hOde, note: hNote }, ice: { temp: iTemp, c40: iC40, ode: iOde, note: iNote } };
+    return { ratio, dripper,
+      hot: { temp: hTemp, c40: hC40, ode: hOde, ek43: c40TextToGrinder("ek43", hC40), zp6: c40TextToGrinder("zp6", hC40), note: hNote },
+      ice: { temp: iTemp, c40: iC40, ode: iOde, ek43: c40TextToGrinder("ek43", iC40), zp6: c40TextToGrinder("zp6", iC40), note: iNote } };
   }
 
   let selectedBeanId = localStorage.getItem("brew:bean_id") || "";
@@ -8288,7 +8328,9 @@
     [
       ["추천 물온도", m.temp],
       ["코만단테 C40", m.c40 + doseAdj],
-      ["펠로우 오드2", m.ode + (dose >= 20 ? " (+)" : "")]
+      ["펠로우 오드2", m.ode + (dose >= 20 ? " (+)" : "")],
+      ["말코닉 EK43", (m.ek43 != null ? m.ek43 : c40TextToGrinder("ek43", m.c40)) + (dose >= 20 ? " (+)" : "")],
+      ["1Zpresso ZP6", (m.zp6 != null ? m.zp6 : c40TextToGrinder("zp6", m.c40)) + (dose >= 20 ? " (+)" : "")]
     ].forEach(([lb, val]) => {
       const sp = document.createElement("div");
       sp.className = "abc-spec";
