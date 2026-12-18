@@ -2843,6 +2843,7 @@
   body.tea-theme .console { background: linear-gradient(180deg, #141b16 0%, #101612 100%); border-color: rgba(134, 189, 150, .2); }
   body.tea-theme .ratio-pill.active { border-color: rgba(110, 231, 183, .65); background: rgba(110, 231, 183, .14); color: #6ee7b7; }
   body.tea-theme .tm-btn.pri { background: linear-gradient(135deg, #52b788, #3b9c71); color: #09120d; border-color: transparent; }
+  #refPanelTeaGuide .manual-step p b { display: inline; margin: 0; font-size: inherit; color: var(--ink); }
 
 </style>
 </head>
@@ -8416,8 +8417,7 @@
     appMode = b.getAttribute("data-appmode");
     try { localStorage.setItem("brew:app_mode", appMode); } catch {}
     applyAppMode();
-    const rbg = document.getElementById("refSheetBg");
-    if (rbg) rbg.classList.remove("open");
+    openRefSheet("gear");
   });
 
   function loadTeaCellar() {
