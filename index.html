@@ -2895,8 +2895,11 @@
   .rcp-badge { border-radius: 999px; padding: 4px 10px; font-size: 9.5px; background: var(--surface-2); letter-spacing:.06em; }
   .rcp-bean-badge { border-radius: 999px; padding: 4px 10px; }
   .console { border-radius: 18px; }
-  .app-tab { border-radius: 12px; }
-  .app-tabs { gap: 5px; }
+  .app-tabs { gap: 4px; padding: 4px; border-radius: 15px; background: var(--surface); border: 1px solid var(--border); }
+  .app-tab { border-radius: 11px; border: 1px solid transparent; padding: 9px 6px; color: var(--muted); transition: background .16s ease, border-color .16s ease, color .16s ease; }
+  body.dark .app-tab { color: #B4BAC4; }
+  .app-tab.on { background: var(--accent-soft, rgba(196,109,59,.14)); border-color: var(--accent); color: var(--ink); font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+  body.tea-theme .app-tab.on { background: rgba(74,222,128,.12); border-color: rgba(74,222,128,.45); color: #E2F5EA; }
   .log-item { padding: 14px 0; }
   .log-item:first-child { padding-top: 4px; }
   .log-name { font-family:'Pretendard', sans-serif; font-weight: 800; font-size: 14.5px; letter-spacing:-.02em; }
@@ -4112,7 +4115,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.8</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.9</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
