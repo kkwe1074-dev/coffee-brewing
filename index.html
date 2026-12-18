@@ -3025,6 +3025,19 @@
   .brew-credit.brew-credit-sheet { margin: 16px auto 0; padding-top: 12px; }
   body.tea-theme .brew-credit { border-top-color: rgba(134, 189, 150, .2); }
 
+  /* single-line mobile header */
+  .title-wrap h1 { white-space: nowrap; }
+  @media (max-width: 480px) {
+    .title-wrap h1 { font-size: clamp(16px, 4.3vw, 22px); letter-spacing: -0.025em; }
+    .hdr-actions { gap: 4px; }
+    #brewBetaBtn { padding: 4px 7px !important; font-size: 9.5px !important; }
+    .hdr-gear-btn { width: 32px; height: 32px; min-width: 32px; }
+    .hdr-gear-btn svg { width: 16px; height: 16px; }
+    .hdr-refresh-btn { width: 28px; height: 28px; min-width: 28px; }
+    .hdr-refresh-btn svg { width: 14px; height: 14px; }
+    .hdr-guide-btn { font-size: 12px; }
+  }
+
 </style>
 </head>
 <body>
@@ -4138,7 +4151,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.13</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.14</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
