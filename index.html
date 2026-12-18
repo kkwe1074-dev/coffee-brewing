@@ -274,7 +274,8 @@
     color: var(--muted);
   }
   .ratio-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
-  .ratio-pills .ratio-pill { text-align: center; padding: 7px 3px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  .ratio-pills .ratio-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 3px; font-size: 11px; line-height: 1.25; }
+  .ratio-pills .ratio-pill .rp-sub { font-size: 9.5px; opacity: .82; font-weight: 600; }
   .ratio-pill {
     border: 1px solid var(--line);
     background: transparent;
@@ -3713,10 +3714,10 @@
           </div>
           <div class="console-mid">
             <div class="ratio-pills" id="ratioPills" role="group" aria-label="추출 비율">
-              <button class="ratio-pill" data-ratio="14" type="button">1:14 진하게</button>
-              <button class="ratio-pill active" data-ratio="15" type="button">1:15 표준</button>
-              <button class="ratio-pill" data-ratio="16" type="button">1:16 깔끔</button>
-              <button class="ratio-pill tea" data-ratio="16.5" type="button">🍵 1:16.5 티</button>
+              <button class="ratio-pill" data-ratio="14" type="button"><b>1:14</b><span class="rp-sub">진하게</span></button>
+              <button class="ratio-pill active" data-ratio="15" type="button"><b>1:15</b><span class="rp-sub">표준</span></button>
+              <button class="ratio-pill" data-ratio="16" type="button"><b>1:16</b><span class="rp-sub">깔끔</span></button>
+              <button class="ratio-pill tea" data-ratio="16.5" type="button"><b>1:16.5</b><span class="rp-sub">🍵 티라이크</span></button>
             </div>
           </div>
         </div>
@@ -3857,7 +3858,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.2</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.3</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
