@@ -2830,6 +2830,20 @@
   #degasAcc > summary .hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
   #degasAcc .acc-body { padding: 0 13px 13px; }
 
+  body.tea-theme {
+    --bg: #0c100d;
+    --surface: #131915;
+    --line: rgba(134, 189, 150, .18);
+    --ink: #eef2ee;
+    --muted: #8fa396;
+    --gold: #6ee7b7;
+    --gold-soft: rgba(110, 231, 183, .14);
+  }
+  body.tea-theme .title-wrap h1 { color: #eef2ee; letter-spacing: .04em; }
+  body.tea-theme .console { background: linear-gradient(180deg, #141b16 0%, #101612 100%); border-color: rgba(134, 189, 150, .2); }
+  body.tea-theme .ratio-pill.active { border-color: rgba(110, 231, 183, .65); background: rgba(110, 231, 183, .14); color: #6ee7b7; }
+  body.tea-theme .tm-btn.pri { background: linear-gradient(135deg, #52b788, #3b9c71); color: #09120d; border-color: transparent; }
+
 </style>
 </head>
 <body>
@@ -3626,6 +3640,11 @@
     </div>
   </header>
 
+  <div id="appModeBar" role="group" aria-label="앱 모드 전환" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px;padding:4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)">
+    <button type="button" class="app-mode-btn on" data-appmode="coffee" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.16);color:#E0A94F;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit">☕ 커피 브루잉</button>
+    <button type="button" class="app-mode-btn" data-appmode="tea" style="padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit">🍵 차 우림</button>
+  </div>
+
   <nav class="app-tabs" id="appTabs" aria-label="화면 전환">
     <button class="app-tab on" data-tab="brew" type="button">⏱️ 브루잉</button>
     <button class="app-tab" data-tab="beans" type="button">🫘 원두 관리 <span class="cnt" id="beanTotalCnt"></span></button>
@@ -3772,6 +3791,54 @@
         <p class="panel-note" id="grindNote"></p>
       </section>
 
+      <section class="panel hide" id="refPanelTeaGuide" aria-label="차 백과 · 보관 · 차별 안내">
+        <div class="grinder-box" style="margin-bottom:10px">
+          <div class="gb-head"><h3>🌿 고수차 · 생태차 · 대지차 구분</h3><span class="hint">수령 &amp; 생육 환경</span></div>
+          <div class="manual-list" style="margin-top:8px">
+            <div class="manual-step">
+              <b>고수차 (古樹茶 · 수백 년 야생/반야생 교목)</b>
+              <p>깊은 산림에서 뿌리를 깊게 내리고 자란 오래된 차나무입니다. 잎이 두껍고 미네랄이 풍부해 <b>97~100℃ 고온</b>에도 떫지 않으며, 여러 포(10포+) 우려도 탕감이 단단하고 목 뒤의 <b>회감(단맛)과 차기</b>가 깁니다.</p>
+            </div>
+            <div class="manual-step">
+              <b>생태차 (生態茶 · 자연림 대수/교목)</b>
+              <p>농약·화학비료 없이 자연 숲에서 자란 차나무입니다. 대지차보다 맑고 향긋하며 고수차보다 살짝 가벼워, <b>94~97℃</b>로 부담 없이 즐기기 좋습니다.</p>
+            </div>
+            <div class="manual-step">
+              <b>대지차 (台地茶 · 계단식 밭 밀식 재배)</b>
+              <p>일조량이 많은 밭에서 키운 차로, 신차일 때는 향이 강하지만 떫은맛(삽미)이 튀기 쉬워 온도를 살짝 낮추거나 숙차·노차로 많이 즐깁니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grinder-box" style="margin-bottom:10px">
+          <div class="gb-head"><h3>⏳ 고수차(청병)의 재미 · 빈티지 &amp; 영구 보관</h3><span class="hint">시간이 빚는 맛</span></div>
+          <div class="manual-list" style="margin-top:8px">
+            <div class="manual-step">
+              <b>생차부터 시작해 빈티지별로 달라지는 맛 확인</b>
+              <p>고수 청병은 <b>신차(1~3년)</b>의 화사한 꽃향·맑은 청량감부터, <b>중기(4~9년)</b>의 꿀향·잘 익은 과일향, <b>노차(10년+)</b>의 묵직한 약향·삼나무향까지 해마다 맛이 변하는 과정을 비교해 마시는 재미가 있습니다.</p>
+            </div>
+            <div class="manual-step">
+              <b>환경만 좋으면 사실상 영구 보관</b>
+              <p>보이차는 유통기한 개념이 아니라 후발효차입니다. <b>직사광선 차단 · 적당한 통풍 · 이취(음식/향수 냄새) 없는 서늘한 곳 · 습도 55~70%</b> 정도만 지켜 주면 수십 년 이상 묵히며 함께 나이 들 수 있어요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grinder-box">
+          <div class="gb-head"><h3>🍵 차 12종별 특징 · 추천 다구</h3><span class="hint">우림 백과</span></div>
+          <div class="manual-list" style="margin-top:8px">
+            <div class="manual-step"><b>고수 생차 (97~100℃ · 개완 ★)</b><p>신차부터 내포성이 좋아 고온·단시간 출수로 화향과 긴 회감을 끌어올립니다.</p></div>
+            <div class="manual-step"><b>보이 노차 (98~100℃ · 자사호 ★)</b><p>10년+ 숙성 청병. 높은 보온력의 자사호로 약향과 묵직한 목넘김을 살립니다.</p></div>
+            <div class="manual-step"><b>보이 숙차 (98~100℃ · 자사호 ★)</b><p>악퇴 발효로 탕색이 붉고 부드러우며 속이 편안합니다. 앞 포수는 짧게 뺍니다.</p></div>
+            <div class="manual-step"><b>백차 · 백호은침 (85~94℃ · 개완 ★)</b><p>가공을 최소화해 은은한 꽃향·밀향이 살아납니다. 싹차인 은침은 85~88℃로 더 순하게.</p></div>
+            <div class="manual-step"><b>노백차 (96~100℃ · 자사호 ★)</b><p>3년 이상 묵힌 백차. 고온에서 대추·한약재 같은 달큰한 약향이 깊어집니다.</p></div>
+            <div class="manual-step"><b>청향 우롱 · 동방미인 (88~95℃ · 개완 ★)</b><p>청향은 첫 포 25초로 알을 펴 주고, 동방미인은 90℃ 전후로 꿀향을 살립니다.</p></div>
+            <div class="manual-step"><b>무이암차 (98~100℃ · 자사호 ★)</b><p>강한 배화의 구운 향과 암운이 매력. 100℃ 물로 뚜껑을 덮지 말고 바로 출수합니다.</p></div>
+            <div class="manual-step"><b>중국 홍차 · 유럽 홍차 · 녹차</b><p>중국 홍차(90~93℃)는 개완 다회 우림, 유럽 홍차(95~98℃)는 티포트에 1:60으로 2분30초, 녹차(75~80℃)는 한 김 식혀 감칠맛을 살립니다.</p></div>
+          </div>
+        </div>
+      </section>
+
       <section class="panel hide" id="refPanelGear">
         <div class="grinder-box">
           <div class="gb-head">
@@ -3779,7 +3846,7 @@
             <span class="hint" id="dripPickHint">하리오 스위치</span>
           </div>
           <div class="grinder-chips" id="dripperChips"></div>
-          <p class="grinder-note">사용할 드리퍼를 하나 고르면 아래에 그 레시피가 나옵니다.</p>
+          <p class="grinder-note">사용할 드리퍼를 고르면 메인 화면에 그 레시피가 적용됩니다.</p>
         </div>
 
         <div class="grinder-box">
@@ -3788,7 +3855,7 @@
             <span class="hint" id="grinderHint">코만단테 C40</span>
           </div>
           <div class="grinder-chips" id="grinderChips"></div>
-          <p class="grinder-note">고른 그라인더만큼 표와 레시피 값이 맞춰집니다. 둘 다 누르면 나란히 비교됩니다.</p>
+          <p class="grinder-note">고른 그라인더 기준으로 레시피 분쇄도가 맞춰집니다. 둘 다 누르면 나란히 표시됩니다.</p>
         </div>
 
         <details class="acc" id="roastBaseAcc">
@@ -3854,7 +3921,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.7</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.0</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -3925,6 +3992,10 @@
               <div class="manual-step">
                 <b>5. 추출 시작 → 확인 → 타이머로 붓기</b>
                 <p><b>☕ 추출 시작하기</b>를 눌러 최종 레시피와 물양을 확인한 뒤 <b>타이머 시작(5초 준비 카운트)</b>을 누르고, 뜸 들이기(0:00~0:40) → 1차·2차 순서대로 부어 내립니다.</p>
+              </div>
+              <div class="manual-step">
+                <b>6. 🍵 차 우림 모드</b>
+                <p>상단에서 <b>🍵 차 우림</b>을 누르면 보이차·백차·우롱·홍차·녹차별 추천 다구(★)와 물 온도·세차·차 잎(g)이 계산됩니다. 마실 때마다 <b>포수 체크</b>를 누르고 <b>우림 일지</b>에 태그와 메모를 남길 수 있어요.</p>
               </div>
               <div class="manual-step">
                 <b>6. 추출 완료 &amp; 맛 진단 남기기</b>
@@ -4150,6 +4221,109 @@
     </div>
     <div id="logList"></div>
   </section>
+
+  <!-- ── 🍵 차 우림 모드 ── -->
+  <div id="teaAppWrap" class="hide" aria-label="차 우림 가이드">
+    <nav class="app-tabs" id="teaTabs" aria-label="차 화면 전환">
+      <button class="app-tab on" data-teatab="brew" type="button">🍵 우림 가이드</button>
+      <button class="app-tab" data-teatab="cellar" type="button">🏺 내 찻장 <span class="cnt" id="teaCellarCnt"></span></button>
+      <button class="app-tab" data-teatab="log" type="button">📓 우림 일지 <span class="cnt" id="teaLogCnt"></span></button>
+    </nav>
+
+    <section id="teaTabBrew">
+      <div id="teaQuickBar" class="hide" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch"></div>
+      <section class="console" style="margin-bottom:12px">
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">1 · 차 종류</div>
+        <div id="teaTypeGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+
+        <div style="margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
+          <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">2 · 다구 · 용량 · 농도</div>
+          <div id="teaVesselGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px"></div>
+          <p id="teaVesselNote" style="font-size:11.5px;color:var(--muted);line-height:1.45;margin:7px 0 0"></p>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap">다구 용량</span>
+              <div class="dose-stepper">
+                <button class="dose-btn" id="teaMlDown" type="button" aria-label="다구 용량 10ml 줄이기">−</button>
+                <label class="dose-field">
+                  <input type="number" id="teaMlInput" value="120" min="60" max="500" step="10" inputmode="numeric" aria-label="다구 용량 ml" style="width:46px">
+                  <span>ml</span>
+                </label>
+                <button class="dose-btn" id="teaMlUp" type="button" aria-label="다구 용량 10ml 늘리기">+</button>
+              </div>
+            </div>
+            <div id="teaMlPresets" style="display:flex;gap:4px">
+              <button type="button" class="ratio-pill" data-tml="100" style="padding:6px 7px;font-size:11px">100</button>
+              <button type="button" class="ratio-pill active" data-tml="120" style="padding:6px 7px;font-size:11px">120</button>
+              <button type="button" class="ratio-pill" data-tml="150" style="padding:6px 7px;font-size:11px">150</button>
+              <button type="button" class="ratio-pill" data-tml="200" style="padding:6px 7px;font-size:11px">200</button>
+            </div>
+          </div>
+
+          <div id="teaRatioGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px">
+            <button type="button" class="ratio-pill" data-tratio="25" style="text-align:center">1:25 연하게</button>
+            <button type="button" class="ratio-pill active" data-tratio="20" style="text-align:center">1:20 표준</button>
+            <button type="button" class="ratio-pill" data-tratio="15" style="text-align:center">1:15 진하게</button>
+          </div>
+        </div>
+
+        <div style="margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
+          <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">3 · 권장 세팅</div>
+          <div class="readout">
+            <div class="ro"><span>물 온도</span><strong id="teaOutTemp">93~96℃</strong></div>
+            <div class="ro"><span>세차</span><strong id="teaOutRinse" style="font-size:13px">1회 · 5초</strong></div>
+            <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf">6.0g / 120ml</strong></div>
+          </div>
+          <p id="teaTypeTip" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)"></p>
+        </div>
+      </section>
+
+      <section class="console" style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
+          <span style="font-size:11.5px;font-weight:800;color:var(--ink)">🍵 포수 체크 <span style="font-weight:600;color:var(--muted)">(마실 때마다 탭)</span></span>
+          <span id="tsDoneCnt" style="font-size:11.5px;font-weight:800;color:#4ade80">0포 진행</span>
+        </div>
+        <div id="teaInfChips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);margin-bottom:9px">
+          <div style="display:flex;align-items:center;gap:7px">
+            <span style="font-size:11px;font-weight:700;color:var(--muted)" id="teaInfStepLbl">1포 · 10초</span>
+            <b id="teaTimerVal" style="font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--ink)">00:10</b>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button type="button" id="teaTimerStartBtn" class="tm-btn" style="padding:5px 10px;font-size:11px">▶ 타이머</button>
+            <button type="button" id="teaTimerResetBtn" class="tm-btn" style="padding:5px 8px;font-size:11px">↺</button>
+          </div>
+        </div>
+        <button type="button" id="teaSaveLogBtn" class="tm-btn pri" style="width:100%;padding:9px 12px;font-size:12.5px;font-weight:800">✓ 우림 일지에 기록</button>
+      </section>
+    </section>
+
+    <section id="teaTabCellar" class="hide">
+      <div class="log-bar">
+        <span class="log-title">🏺 내 찻장</span>
+        <button type="button" id="teaAddCellarToggle" class="tm-btn pri" style="padding:5px 11px;font-size:11.5px">+ 차 추가</button>
+      </div>
+      <div id="teaAddCellarForm" class="hide" style="padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-bottom:10px">
+        <input type="text" id="teaNewName" placeholder="차 이름 (예: 2018 밀장, 동방미인)" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;margin-bottom:6px">
+        <select id="teaNewType" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;margin-bottom:6px"></select>
+        <input type="text" id="teaNewNote" placeholder="메모 (산지, 연도, 특징 등)" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;margin-bottom:8px">
+        <div style="display:flex;gap:6px;justify-content:flex-end">
+          <button type="button" id="teaNewCancel" class="tm-btn" style="padding:6px 12px;font-size:11.5px">취소</button>
+          <button type="button" id="teaNewSave" class="tm-btn pri" style="padding:6px 14px;font-size:11.5px">저장</button>
+        </div>
+      </div>
+      <div id="teaCellarList"></div>
+    </section>
+
+    <section id="teaTabLog" class="hide">
+      <div class="log-bar">
+        <span class="log-title">📓 최근 우림 기록</span>
+        <span class="log-sub" id="teaLogSub"></span>
+      </div>
+      <div id="teaLogList"></div>
+    </section>
+  </div>
 
   <div class="brew-session" id="brewSession" aria-label="집중 추출 모드">
     <div class="bs-wrap">
@@ -7936,10 +8110,15 @@
     report: { title: "🐞 베타 테스트 오류 제보", el: document.getElementById("refPanelReport") }
   };
   function openRefSheet(key) {
+    const useTeaGuide = (appMode === "tea" && (key === "guide" || key === "gear"));
+    const tgEl = document.getElementById("refPanelTeaGuide");
     Object.keys(refPanels).forEach(k => {
-      if (refPanels[k].el) refPanels[k].el.classList.toggle("hide", k !== key);
+      if (refPanels[k].el) refPanels[k].el.classList.toggle("hide", useTeaGuide ? true : (k !== key));
     });
-    if (refSheetTitle && refPanels[key]) refSheetTitle.textContent = refPanels[key].title;
+    if (tgEl) tgEl.classList.toggle("hide", !useTeaGuide);
+    if (refSheetTitle) {
+      refSheetTitle.textContent = useTeaGuide ? "🍵 차 백과 · 고수차 가이드" : (refPanels[key] ? refPanels[key].title : "참고 가이드");
+    }
     if (refSheetBg) refSheetBg.classList.add("open");
   }
   document.querySelectorAll(".ref-btn").forEach(btn => {
@@ -8109,6 +8288,743 @@
         }).catch(() => {});
     }, 2500);
   })();
+})();
+</script>
+<script>
+(function initTeaMode(){
+  const TEA_TYPES = [
+    { id:"sheng_gushu", name:"고수 생차", temp:"97~100℃", rinse:"1회 · 5초", recVessel:"gaiwan",
+      infusions:[8,10,12,15,20,28,38,50],
+      tip:"고수 청병은 신차부터 잎이 두껍고 내포성이 좋아 97~100℃ 높은 온도로 빠르게 출수해야 화향·수목향과 깊은 회감이 살아납니다." },
+    { id:"sheng_aged", name:"보이 노차", temp:"98~100℃", rinse:"2회 · 5~8초", recVessel:"yixing",
+      infusions:[8,10,12,18,25,35,50,70],
+      tip:"10년 이상 숙성된 생차나 노차는 팔팔 끓는 물로 온도를 높여야 진향·약향과 묵직한 회감이 살아납니다." },
+    { id:"shou", name:"보이 숙차", temp:"98~100℃", rinse:"2회 · 8~10초", recVessel:"yixing",
+      infusions:[8,8,12,16,22,30,45,60],
+      tip:"숙차는 앞 포수에서 우러남이 빠르니 1~2포는 짧게 빼고, 중반 이후 물 온도를 유지하면 깔끔하고 달큰한 목넘김이 납니다." },
+    { id:"white", name:"백차", temp:"90~94℃", rinse:"생략 · 3초", recVessel:"gaiwan",
+      infusions:[15,15,20,25,35,45,60,80],
+      tip:"백차는 찻잎이 부드러워 세차를 생략하거나 아주 짧게만 하고, 92℃ 전후 물로 우리면 꽃향과 꿀단맛이 맑게 피어납니다." },
+    { id:"silver_needle", name:"백호은침", temp:"85~88℃", rinse:"생략", recVessel:"gaiwan",
+      infusions:[20,20,25,35,45,60,75,90],
+      tip:"솜털이 풍성한 싹차라 세차 없이 85~88℃로 한 김 식힌 물을 벽면으로 천천히 부어야 맑은 감칠맛과 밀향이 살아납니다." },
+    { id:"aged_white", name:"노백차", temp:"96~100℃", rinse:"1회 · 5초", recVessel:"yixing",
+      infusions:[12,15,20,25,35,45,60,90],
+      tip:"묵은 노백차는 고온에서 약향·대추향이 깊어집니다. 후반부에는 자사호나 주전자에 약불로 살짝 끓여 드셔도 좋아요." },
+    { id:"oolong_light", name:"청향 우롱", temp:"92~95℃", rinse:"1회 · 5초", recVessel:"gaiwan",
+      infusions:[25,20,25,35,45,60,75,90],
+      tip:"알이 단단히 말린 청향 우롱은 첫 포에 25초 정도 두어 잎을 충분히 펴 주고, 2포부터 짧게 끊어 향을 살립니다." },
+    { id:"oriental_beauty", name:"동방미인", temp:"88~92℃", rinse:"생략 · 3초", recVessel:"gaiwan",
+      infusions:[15,15,20,25,35,45,60,80],
+      tip:"벌레 먹은 어린 잎 특유의 꿀향과 잘 익은 과일향이 핵심이라 90℃ 전후로 부드럽게 우리면 단맛이 화사하게 올라옵니다." },
+    { id:"oolong_rock", name:"무이암차", temp:"98~100℃", rinse:"1회 · 5초", recVessel:"yixing",
+      infusions:[10,12,18,25,35,45,60,80],
+      tip:"배화가 강한 암차는 100℃ 높은 열기로 출수해야 암운과 구운 향이 선명합니다. 뚜껑을 살짝 덮어 뜸을 들이지 마세요." },
+    { id:"black", name:"중국 홍차", temp:"90~93℃", rinse:"생략", recVessel:"gaiwan",
+      infusions:[15,15,20,30,40,55,70,90],
+      tip:"전홍·정산소종 등 중국 홍차는 고온에서 오래 우리면 떫어지기 쉬워 92℃ 전후로 짧게 여러 포 출수하면 과일향과 단맛이 깔끔합니다." },
+    { id:"euro_black", name:"유럽 홍차", temp:"95~98℃", rinse:"생략", recVessel:"pot", western:true,
+      infusions:[150,210],
+      tip:"얼그레이·다즐링·잉글리시 브렉퍼스트 등은 티포트에 뚜껑을 덮고 2~3분간 한 번에 우려낸 뒤 찻잎을 모두 건져 내야 떫지 않아요." },
+    { id:"green", name:"녹차", temp:"75~80℃", rinse:"생략", recVessel:"gaiwan",
+      infusions:[40,30,45,60,75,90,90,90],
+      tip:"녹차는 높은 온도에서 금방 떫고 써집니다. 75~80℃로 한 김 충분히 식힌 물로 감칠맛을 살려 주세요." }
+  ];
+  const VESSELS = [
+    { id:"gaiwan", name:"개완", note:"향(香氣)을 선명하게 느끼기 좋아요. 손잡이 테두리를 피해 출수하세요." },
+    { id:"yixing", name:"자사호", note:"보온력이 좋아 노차·숙차·암차의 탕감을 둥글고 묵직하게 모아 줍니다." },
+    { id:"easy", name:"표일배", note:"일정 시간 뒤 버튼으로 한 번에 거를 수 있어 초보자도 농도 실패가 적어요." },
+    { id:"pot", name:"티포트", note:"용량이 크므로 차 잎을 조금 줄이고(1:25~1:30) 1~2분씩 넉넉히 우려내세요." }
+  ];
+
+  let appMode = localStorage.getItem("brew:app_mode") || "coffee";
+  let teaTypeId = localStorage.getItem("tea:type") || "sheng_gushu";
+  let teaVesselId = localStorage.getItem("tea:vessel") || "gaiwan";
+  let teaVesselMlMap = (function(){
+    try { return JSON.parse(localStorage.getItem("tea:vessel_ml") || "null") || { gaiwan: 120, yixing: 150, easy: 200, pot: 300 }; }
+    catch { return { gaiwan: 120, yixing: 150, easy: 200, pot: 300 }; }
+  })();
+  let teaMl = Number(localStorage.getItem("tea:ml") || teaVesselMlMap[teaVesselId] || 120) || 120;
+  let teaRatio = Number(localStorage.getItem("tea:ratio") || 20) || 20;
+  let teaActiveTeaName = "";
+  let teaInfIdx = 0;
+  let teaCheckedPours = [];
+  let teaRemSec = 10;
+  let teaTimerId = null;
+  let teaRunning = false;
+
+  const modeBar = document.getElementById("appModeBar");
+  const coffeeTabs = document.getElementById("appTabs");
+  const coffeeMain = document.getElementById("brewGuide");
+  const coffeeBeans = document.getElementById("beansSection");
+  const coffeeLog = document.getElementById("logSection");
+  const teaWrap = document.getElementById("teaAppWrap");
+
+  function applyAppMode() {
+    const isTea = (appMode === "tea");
+    document.body.classList.toggle("tea-theme", isTea);
+    const h1 = document.querySelector(".title-wrap h1");
+    const mkl = document.querySelector(".maker .mk-label");
+    if (h1) h1.textContent = isTea ? "TEA BREWING" : "BREWING GUIDE";
+    if (mkl) mkl.textContent = isTea ? "GONGFU BREWED" : "BREWED BY";
+    if (modeBar) {
+      modeBar.querySelectorAll("[data-appmode]").forEach(b => {
+        const on = b.getAttribute("data-appmode") === appMode;
+        b.classList.toggle("on", on);
+        b.style.borderColor = on ? (isTea ? "rgba(110,231,183,.5)" : "rgba(224,169,79,.45)") : "transparent";
+        b.style.background = on ? (isTea ? "rgba(110,231,183,.15)" : "rgba(224,169,79,.16)") : "transparent";
+        b.style.color = on ? (isTea ? "#6ee7b7" : "#E0A94F") : "var(--muted)";
+      });
+    }
+    if (teaWrap) teaWrap.classList.toggle("hide", !isTea);
+    if (coffeeTabs) coffeeTabs.classList.toggle("hide", isTea);
+    if (isTea) {
+      if (coffeeMain) coffeeMain.classList.add("hide");
+      if (coffeeBeans) coffeeBeans.classList.add("hide");
+      if (coffeeLog) coffeeLog.classList.add("hide");
+      renderTeaAll();
+    } else {
+      const activeCoffeeTab = coffeeTabs ? coffeeTabs.querySelector(".app-tab.on") : null;
+      const tName = activeCoffeeTab ? activeCoffeeTab.getAttribute("data-tab") : "brew";
+      if (coffeeMain) coffeeMain.classList.toggle("hide", tName !== "brew");
+      if (coffeeBeans) coffeeBeans.classList.toggle("hide", tName !== "beans");
+      if (coffeeLog) coffeeLog.classList.toggle("hide", tName !== "log");
+    }
+  }
+  if (modeBar) {
+    modeBar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-appmode]");
+      if (!b) return;
+      appMode = b.getAttribute("data-appmode");
+      try { localStorage.setItem("brew:app_mode", appMode); } catch {}
+      applyAppMode();
+    });
+  }
+
+  function loadTeaCellar() {
+    try { return JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch { return []; }
+  }
+  function saveTeaCellar(arr) { try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch {} }
+  function loadTeaLogs() {
+    try { return JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch { return []; }
+  }
+  function saveTeaLogs(arr) { try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch {} }
+
+  function curTeaObj() { return TEA_TYPES.find(t => t.id === teaTypeId) || TEA_TYPES[0]; }
+  function curVesselObj() { return VESSELS.find(v => v.id === teaVesselId) || VESSELS[0]; }
+  function fmtTeaSec(s) {
+    const n = Math.max(0, Math.round(Number(s) || 0));
+    return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+  }
+  function stopTeaTimer() {
+    teaRunning = false;
+    if (teaTimerId) { clearInterval(teaTimerId); teaTimerId = null; }
+    const sb = document.getElementById("teaTimerStartBtn");
+    if (sb) sb.textContent = "▶ 시작";
+  }
+  function resetTeaStepSec() {
+    stopTeaTimer();
+    const T = curTeaObj();
+    teaRemSec = T.infusions[teaInfIdx] || 15;
+    const tv = document.getElementById("teaTimerVal");
+    if (tv) tv.textContent = fmtTeaSec(teaRemSec);
+  }
+
+  function renderTeaQuickBar() {
+    const qb = document.getElementById("teaQuickBar");
+    if (!qb) return;
+    const list = loadTeaCellar();
+    if (!list.length) { qb.classList.add("hide"); qb.innerHTML = ""; return; }
+    qb.classList.remove("hide");
+    qb.innerHTML = "";
+    list.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const on = (teaActiveTeaName === c.name);
+      b.className = "ratio-pill" + (on ? " active" : "");
+      b.style.cssText = "padding:5px 10px;font-size:11px;flex-shrink:0";
+      b.textContent = "🏺 " + c.name;
+      b.onclick = () => {
+        if (on) { teaActiveTeaName = ""; }
+        else {
+          teaActiveTeaName = c.name;
+          teaTypeId = c.type || teaTypeId;
+          try { localStorage.setItem("tea:type", teaTypeId); } catch {}
+        }
+        teaInfIdx = 0;
+        teaCheckedPours = [];
+        resetTeaStepSec();
+        renderTeaBrew();
+      };
+      qb.appendChild(b);
+    });
+  }
+
+  function renderTeaBrew() {
+    renderTeaQuickBar();
+    const T = curTeaObj();
+    const V = curVesselObj();
+    const rList = T.western ? [80, 60, 45] : [25, 20, 15];
+    if (rList.indexOf(teaRatio) < 0) teaRatio = rList[1];
+    const rpWrap = document.getElementById("teaRatioPills");
+    if (rpWrap) {
+      const rLabels = ["연하게", "표준", "진하게"];
+      rpWrap.innerHTML = "";
+      rList.forEach((rv, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ratio-pill" + (teaRatio === rv ? " active" : "");
+        b.dataset.tratio = String(rv);
+        b.textContent = "1:" + rv + " " + rLabels[i];
+        b.onclick = () => {
+          teaRatio = rv;
+          try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch {}
+          renderTeaBrew();
+        };
+        rpWrap.appendChild(b);
+      });
+    }
+    const tg = document.getElementById("teaTypeGrid");
+    if (tg) {
+      tg.innerHTML = "";
+      TEA_TYPES.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ratio-pill" + (t.id === teaTypeId ? " active" : "");
+        b.style.cssText = "padding:6px 10px;font-size:11.5px";
+        b.textContent = t.name;
+        b.onclick = () => {
+          teaTypeId = t.id;
+          teaActiveTeaName = "";
+          teaInfIdx = 0;
+          teaCheckedPours = [];
+          if (t.western) {
+            teaVesselId = "pot";
+            teaMl = teaVesselMlMap["pot"] || 300;
+            try {
+              localStorage.setItem("tea:vessel", "pot");
+              localStorage.setItem("tea:ml", String(teaMl));
+            } catch {}
+          }
+          try { localStorage.setItem("tea:type", teaTypeId); } catch {}
+          resetTeaStepSec();
+          renderTeaBrew();
+        };
+        tg.appendChild(b);
+      });
+    }
+
+    const vg = document.getElementById("teaVesselGrid");
+    if (vg) {
+      vg.innerHTML = "";
+      VESSELS.forEach(v => {
+        const isRec = (v.id === T.recVessel);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ratio-pill" + (v.id === teaVesselId ? " active" : "");
+        b.style.cssText = "display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 4px;font-size:11.5px";
+        b.innerHTML = '<span>' + v.name + '</span>' + (isRec ? '<span style="color:#4ade80;font-weight:900">★</span>' : '');
+        b.onclick = () => {
+          teaVesselId = v.id;
+          if (teaVesselMlMap[v.id]) {
+            teaMl = teaVesselMlMap[v.id];
+            try { localStorage.setItem("tea:ml", String(teaMl)); } catch {}
+          }
+          try { localStorage.setItem("tea:vessel", teaVesselId); } catch {}
+          renderTeaBrew();
+        };
+        vg.appendChild(b);
+      });
+    }
+    const vn = document.getElementById("teaVesselNote");
+    if (vn) vn.textContent = V.name + " · " + V.note;
+
+    const mlInp = document.getElementById("teaMlInput");
+    if (mlInp) mlInp.value = String(teaMl);
+    document.querySelectorAll("#teaMlPresets [data-tml]").forEach(b => {
+      b.classList.toggle("active", Number(b.getAttribute("data-tml")) === teaMl);
+    });
+    document.querySelectorAll("#teaRatioGrid [data-tratio]").forEach(b => {
+      b.classList.toggle("active", Number(b.getAttribute("data-tratio")) === teaRatio);
+    });
+
+    const leafG = (teaMl / teaRatio).toFixed(1);
+    const ot = document.getElementById("teaOutTemp"); if (ot) ot.textContent = T.temp;
+    const or = document.getElementById("teaOutRinse"); if (or) or.textContent = T.rinse;
+    const ol = document.getElementById("teaOutLeaf"); if (ol) ol.textContent = leafG + "g / " + teaMl + "ml";
+    const tt = document.getElementById("teaTypeTip"); if (tt) tt.textContent = "💡 " + T.tip;
+
+    const sl = document.getElementById("teaInfStepLbl");
+    const curSec = T.infusions[teaInfIdx] || 15;
+    if (sl) sl.textContent = (teaInfIdx + 1) + (T.western ? "차 · " : "포 · ") + (curSec >= 60 ? Math.floor(curSec/60) + "분" + (curSec%60 ? (curSec%60)+"초" : "") : curSec + "초");
+
+    const tsTitle = document.getElementById("tsTitle");
+    if (tsTitle) tsTitle.textContent = teaActiveTeaName || T.name;
+    const tsSub = document.getElementById("tsSub");
+    if (tsSub) tsSub.textContent = V.name + " · " + teaMl + "ml · " + leafG + "g (1:" + teaRatio + ")";
+    const tsTemp = document.getElementById("tsTemp"); if (tsTemp) tsTemp.textContent = T.temp;
+    const tsRinse = document.getElementById("tsRinse"); if (tsRinse) tsRinse.textContent = T.rinse;
+    const tsTip = document.getElementById("tsTip"); if (tsTip) tsTip.textContent = "💡 " + T.tip;
+    const tsDone = document.getElementById("tsDoneCnt");
+    if (tsDone) tsDone.textContent = teaCheckedPours.length + "포 진행";
+
+    const ic = document.getElementById("teaInfChips");
+    if (ic) {
+      ic.style.gridTemplateColumns = T.western ? "repeat(2,1fr)" : "repeat(4,1fr)";
+      ic.innerHTML = "";
+      T.infusions.forEach((sec, idx) => {
+        const checked = teaCheckedPours.indexOf(idx) >= 0;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ratio-pill" + (checked ? " active" : "");
+        b.style.cssText = "text-align:center;padding:8px 4px;font-size:11.5px;" + (checked ? "border-color:rgba(74,222,128,.65);background:rgba(74,222,128,.16);color:#4ade80;font-weight:800" : "");
+        const timeTxt = sec >= 60 ? (Math.floor(sec/60) + "m" + (sec%60 ? (sec%60)+"s" : "")) : (sec + "s");
+        b.textContent = (checked ? "✓ " : "") + (idx + 1) + (T.western ? "차 · " : "포 · ") + timeTxt;
+        b.onclick = () => {
+          const pos = teaCheckedPours.indexOf(idx);
+          if (pos >= 0) teaCheckedPours.splice(pos, 1);
+          else teaCheckedPours.push(idx);
+          teaInfIdx = idx;
+          resetTeaStepSec();
+          renderTeaBrew();
+        };
+        ic.appendChild(b);
+      });
+    }
+    const tv = document.getElementById("teaTimerVal");
+    if (tv && !teaRunning) tv.textContent = fmtTeaSec(teaRemSec);
+  }
+
+  function renderTeaCellar() {
+    const list = loadTeaCellar();
+    const cnt = document.getElementById("teaCellarCnt");
+    if (cnt) cnt.textContent = list.length ? String(list.length) : "";
+    const host = document.getElementById("teaCellarList");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!list.length) {
+      host.innerHTML = '<p class="deg-empty">아직 찻장에 담긴 차가 없습니다. 위 <b>+ 차 추가</b>로 내 차를 등록해 보세요.</p>';
+      return;
+    }
+    list.forEach(c => {
+      const T = TEA_TYPES.find(t => t.id === c.type) || TEA_TYPES[0];
+      const art = document.createElement("article");
+      art.className = "log-item";
+      art.innerHTML = '<div class="log-top"><div class="log-name">' + c.name + '</div><span class="log-when">' + T.name + '</span></div>'
+        + (c.note ? '<p class="log-memo">' + c.note + '</p>' : '');
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:6px;margin-top:8px";
+      const useBtn = document.createElement("button");
+      useBtn.type = "button";
+      useBtn.className = "tm-btn pri";
+      useBtn.style.cssText = "padding:6px 11px;font-size:11.5px";
+      useBtn.textContent = "🍵 이 차로 우리기";
+      useBtn.onclick = () => {
+        teaTypeId = T.id;
+        teaActiveTeaName = c.name;
+        teaInfIdx = 0;
+        resetTeaStepSec();
+        switchTeaTab("brew");
+        renderTeaBrew();
+      };
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "tm-btn";
+      delBtn.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35)";
+      delBtn.textContent = "🗑️ 삭제";
+      delBtn.onclick = () => {
+        saveTeaCellar(loadTeaCellar().filter(x => x.id !== c.id));
+        renderTeaCellar();
+      };
+      row.appendChild(useBtn); row.appendChild(delBtn);
+      art.appendChild(row);
+      host.appendChild(art);
+    });
+  }
+
+  function renderTeaLogs() {
+    const logs = loadTeaLogs();
+    const cnt = document.getElementById("teaLogCnt");
+    const sub = document.getElementById("teaLogSub");
+    if (cnt) cnt.textContent = logs.length ? String(logs.length) : "";
+    if (sub) sub.textContent = logs.length ? "총 " + logs.length + "건" : "기록 없음";
+    const host = document.getElementById("teaLogList");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!logs.length) {
+      host.innerHTML = '<p class="deg-empty">아직 우림 기록이 없습니다. 우림 가이드 아래 <b>✓ 우림 일지에 기록</b>을 눌러 보세요.</p>';
+      return;
+    }
+    logs.forEach(L => {
+      const d = new Date(L.at);
+      const whenTxt = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+      const art = document.createElement("article");
+      art.className = "log-item";
+      art.innerHTML = '<div class="log-top"><div class="log-name">' + L.title + '</div><span class="log-when">' + whenTxt + '</span></div>'
+        + '<div class="log-meta">' + L.vessel + ' · ' + L.leaf + 'g / ' + L.ml + 'ml (1:' + L.ratio + ') · ' + L.infusion + '포 진행</div>'
+        + (L.memo ? '<p class="log-memo">' + L.memo + '</p>' : '');
+
+      const memoBox = document.createElement("div");
+      memoBox.style.cssText = "display:flex;gap:6px;margin-top:8px";
+      const mInp = document.createElement("input");
+      mInp.type = "text"; mInp.value = L.memo || ""; mInp.placeholder = "향·탕감 메모 남기기";
+      mInp.style.cssText = "flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12px";
+      const mSave = document.createElement("button");
+      mSave.type = "button"; mSave.className = "tm-btn"; mSave.style.cssText = "padding:6px 10px;font-size:11.5px";
+      mSave.textContent = "메모 저장";
+      mSave.onclick = () => {
+        const all = loadTeaLogs().map(x => x.id === L.id ? Object.assign({}, x, { memo: mInp.value.trim() }) : x);
+        saveTeaLogs(all);
+        renderTeaLogs();
+      };
+      memoBox.appendChild(mInp); memoBox.appendChild(mSave);
+      art.appendChild(memoBox);
+
+      const actRow = document.createElement("div");
+      actRow.style.cssText = "display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
+      const replay = document.createElement("button");
+      replay.type = "button"; replay.className = "tm-btn pri";
+      replay.style.cssText = "padding:6px 11px;font-size:11.5px";
+      replay.textContent = "🍵 이 세팅으로 다시 우리기";
+      replay.onclick = () => {
+        if (L.typeId && TEA_TYPES.some(t => t.id === L.typeId)) teaTypeId = L.typeId;
+        if (L.vesselId && VESSELS.some(v => v.id === L.vesselId)) teaVesselId = L.vesselId;
+        if (Number(L.ml)) teaMl = Number(L.ml);
+        if (Number(L.ratio)) teaRatio = Number(L.ratio);
+        teaActiveTeaName = L.title || "";
+        teaInfIdx = 0;
+        teaCheckedPours = [];
+        try {
+          localStorage.setItem("tea:type", teaTypeId);
+          localStorage.setItem("tea:vessel", teaVesselId);
+          localStorage.setItem("tea:ml", String(teaMl));
+          localStorage.setItem("tea:ratio", String(teaRatio));
+        } catch {}
+        resetTeaStepSec();
+        renderTeaBrew();
+        switchTeaTab("brew");
+      };
+      const editBtn = document.createElement("button");
+      editBtn.type = "button"; editBtn.className = "tm-btn";
+      editBtn.style.cssText = "padding:6px 11px;font-size:11.5px";
+      editBtn.textContent = "✏️ 수정";
+      editBtn.onclick = () => openTeaLogEditModal(L.id);
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "tm-btn";
+      del.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35)";
+      del.textContent = "🗑️ 삭제";
+      del.onclick = () => {
+        saveTeaLogs(loadTeaLogs().filter(x => x.id !== L.id));
+        renderTeaLogs();
+      };
+      actRow.appendChild(replay); actRow.appendChild(editBtn); actRow.appendChild(del);
+      art.appendChild(actRow);
+      host.appendChild(art);
+    });
+  }
+
+  function renderTeaAll() {
+    renderTeaBrew();
+    renderTeaCellar();
+    renderTeaLogs();
+  }
+
+  function switchTeaTab(t) {
+    document.querySelectorAll("#teaTabs [data-teatab]").forEach(b => b.classList.toggle("on", b.getAttribute("data-teatab") === t));
+    const bEl = document.getElementById("teaTabBrew"); if (bEl) bEl.classList.toggle("hide", t !== "brew");
+    const cEl = document.getElementById("teaTabCellar"); if (cEl) cEl.classList.toggle("hide", t !== "cellar");
+    const lEl = document.getElementById("teaTabLog"); if (lEl) lEl.classList.toggle("hide", t !== "log");
+  }
+  const teaTabsEl = document.getElementById("teaTabs");
+  if (teaTabsEl) teaTabsEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-teatab]");
+    if (b) switchTeaTab(b.getAttribute("data-teatab"));
+  });
+
+  const mlDown = document.getElementById("teaMlDown");
+  const mlUp = document.getElementById("teaMlUp");
+  const mlInp = document.getElementById("teaMlInput");
+  function setTeaMl(v) {
+    teaMl = Math.min(500, Math.max(60, Math.round(Number(v) || 120)));
+    teaVesselMlMap[teaVesselId] = teaMl;
+    try {
+      localStorage.setItem("tea:ml", String(teaMl));
+      localStorage.setItem("tea:vessel_ml", JSON.stringify(teaVesselMlMap));
+    } catch {}
+    renderTeaBrew();
+  }
+  if (mlDown) mlDown.onclick = () => setTeaMl(teaMl - 10);
+  if (mlUp) mlUp.onclick = () => setTeaMl(teaMl + 10);
+  if (mlInp) mlInp.onchange = () => setTeaMl(mlInp.value);
+  const mlPre = document.getElementById("teaMlPresets");
+  if (mlPre) mlPre.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tml]");
+    if (b) setTeaMl(b.getAttribute("data-tml"));
+  });
+  const trGrid = document.getElementById("teaRatioGrid");
+  if (trGrid) trGrid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tratio]");
+    if (!b) return;
+    teaRatio = Number(b.getAttribute("data-tratio")) || 20;
+    try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch {}
+    renderTeaBrew();
+  });
+
+  const tStart = document.getElementById("teaTimerStartBtn");
+  const tReset = document.getElementById("teaTimerResetBtn");
+  const tOpenModal = document.getElementById("teaStartSessionBtn");
+  const tModal = document.getElementById("teaSessionModal");
+  const tCloseModal = document.getElementById("tsCloseBtn");
+  if (tOpenModal && tModal) tOpenModal.onclick = () => {
+    teaCheckedPours = [];
+    teaInfIdx = 0;
+    resetTeaStepSec();
+    renderTeaBrew();
+    tModal.classList.add("open");
+  };
+  if (tCloseModal && tModal) tCloseModal.onclick = () => {
+    stopTeaTimer();
+    tModal.classList.remove("open");
+  };
+  if (tStart) tStart.onclick = () => {
+    if (teaRunning) { stopTeaTimer(); return; }
+    if (teaRemSec <= 0) teaRemSec = curTeaObj().infusions[teaInfIdx] || 15;
+    teaRunning = true;
+    tStart.textContent = "⏸ 정지";
+    teaTimerId = setInterval(() => {
+      teaRemSec = Math.max(0, teaRemSec - 1);
+      const tv = document.getElementById("teaTimerVal");
+      if (tv) tv.textContent = fmtTeaSec(teaRemSec);
+      if (teaRemSec <= 0) {
+        stopTeaTimer();
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          osc.type = "sine"; osc.frequency.value = 880;
+          osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.18);
+        } catch {}
+      }
+    }, 1000);
+  };
+  if (tReset) tReset.onclick = resetTeaStepSec;
+
+  function openTeaLogEditModal(id) {
+    const cur = loadTeaLogs().find(x => x.id === id);
+    if (!cur) return;
+    const old = document.getElementById("teaLogEditModal");
+    if (old) old.remove();
+    const ov = document.createElement("div");
+    ov.id = "teaLogEditModal";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9945;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7);backdrop-filter:blur(3px)";
+    const box = document.createElement("div");
+    box.style.cssText = "width:100%;max-width:360px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)";
+    const inpCss = "width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;margin-top:4px;";
+    const lblCss = "display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:10px;";
+    const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    box.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+      +   '<div style="font-size:15px;font-weight:800;color:var(--ink)">✏️ 우림 기록 수정</div>'
+      +   '<button type="button" id="tleClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
+      + '</div>'
+      + '<label style="' + lblCss + '">차 이름<input type="text" id="tleTitle" value="' + esc(cur.title || "") + '" style="' + inpCss + '"></label>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+      +   '<label style="' + lblCss + '">다구<input type="text" id="tleVessel" value="' + esc(cur.vessel || "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">물량(ml)<input type="number" id="tleMl" value="' + esc(cur.ml ?? 120) + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">포수<input type="number" min="1" max="20" id="tleInf" value="' + esc(cur.infusion ?? 1) + '" style="' + inpCss + '"></label>'
+      + '</div>'
+      + '<label style="' + lblCss + '">메모<textarea id="tleMemo" rows="2" style="' + inpCss + 'resize:vertical;line-height:1.5">' + esc(cur.memo || "") + '</textarea></label>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
+      +   '<button type="button" id="tleCancel" class="tm-btn" style="padding:8px 14px;font-size:12.5px">취소</button>'
+      +   '<button type="button" id="tleSave" class="tm-btn pri" style="padding:8px 16px;font-size:12.5px">저장</button>'
+      + '</div>';
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    box.querySelector("#tleClose").onclick = close;
+    box.querySelector("#tleCancel").onclick = close;
+    ov.onclick = (e) => { if (e.target === ov) close(); };
+    box.querySelector("#tleSave").onclick = () => {
+      const next = loadTeaLogs().map(x => {
+        if (x.id !== id) return x;
+        const mlVal = Number(box.querySelector("#tleMl").value) || x.ml;
+        const infVal = Math.max(1, Number(box.querySelector("#tleInf").value) || x.infusion);
+        return Object.assign({}, x, {
+          title: box.querySelector("#tleTitle").value.trim() || x.title,
+          vessel: box.querySelector("#tleVessel").value.trim() || x.vessel,
+          ml: mlVal,
+          leaf: (mlVal / (x.ratio || 20)).toFixed(1),
+          infusion: infVal,
+          memo: box.querySelector("#tleMemo").value.trim()
+        });
+      });
+      saveTeaLogs(next);
+      close();
+      renderTeaLogs();
+    };
+  }
+
+  const TEA_TASTE_TAGS = ["꽃향·난향", "단맛·회감", "묵직한 탕감", "깔끔·맑음", "약향·숙향", "조금 떫음", "다음엔 짧게"];
+  function openTeaLogSaveModal() {
+    const T = curTeaObj();
+    const V = curVesselObj();
+    const leafG = (teaMl / teaRatio).toFixed(1);
+    const defPours = teaCheckedPours.length || (teaInfIdx + 1);
+    const old = document.getElementById("teaLogSaveModal");
+    if (old) old.remove();
+
+    const ov = document.createElement("div");
+    ov.id = "teaLogSaveModal";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9945;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7);backdrop-filter:blur(3px)";
+    const box = document.createElement("div");
+    box.style.cssText = "width:100%;max-width:380px;max-height:88dvh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)";
+    const inpCss = "width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;margin-top:4px;";
+    const lblCss = "display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:10px;";
+    const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+    let pickedTags = [];
+    let pours = defPours;
+    const cellarList = loadTeaCellar();
+
+    box.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+      +   '<div style="font-size:15px;font-weight:800;color:#4ade80">🍵 우림 기록 남기기</div>'
+      +   '<button type="button" id="tlClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
+      + '</div>'
+      + '<div style="font-size:11.5px;color:var(--muted);padding:7px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line)">'
+      +   esc(V.name) + ' · ' + esc(leafG) + 'g / ' + esc(teaMl) + 'ml (1:' + esc(teaRatio) + ') · ' + esc(T.temp)
+      + '</div>'
+      + (cellarList.length ? '<div style="margin-top:8px"><span style="font-size:10.5px;font-weight:700;color:var(--muted)">내 찻장에서 고르기</span><div id="tlCellarPick" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px"></div></div>' : '')
+      + '<label style="' + lblCss + '">차 이름<input type="text" id="tlTitle" value="' + esc(teaActiveTeaName || T.name) + '" style="' + inpCss + '"></label>'
+      + '<label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11.5px;color:var(--muted);cursor:pointer"><input type="checkbox" id="tlSaveCellar"> 이 차를 내 찻장에도 추가</label>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">'
+      +   '<span style="font-size:11px;font-weight:700;color:var(--muted)">다포 횟수</span>'
+      +   '<div style="display:flex;align-items:center;gap:8px">'
+      +     '<button type="button" id="tlPourMinus" class="dose-btn" style="width:26px;height:26px">−</button>'
+      +     '<b id="tlPourVal" style="font-size:13px;color:var(--ink);min-width:36px;text-align:center">' + pours + '포</b>'
+      +     '<button type="button" id="tlPourPlus" class="dose-btn" style="width:26px;height:26px">+</button>'
+      +   '</div>'
+      + '</div>'
+      + '<div style="' + lblCss + '">향 · 탕감 빠른 선택 (누르면 바로 추가)</div>'
+      + '<div id="tlTagWrap" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"></div>'
+      + '<label style="' + lblCss + '">메모 (선택)<textarea id="tlMemo" rows="2" placeholder="오늘 우림 느낌, 다음에 바꿀 점" style="' + inpCss + 'resize:vertical;line-height:1.5"></textarea></label>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
+      +   '<button type="button" id="tlCancel" class="tm-btn" style="padding:8px 14px;font-size:12.5px">취소</button>'
+      +   '<button type="button" id="tlSave" class="tm-btn pri" style="padding:8px 16px;font-size:12.5px">저장하기</button>'
+      + '</div>';
+
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+
+    const cpWrap = box.querySelector("#tlCellarPick");
+    if (cpWrap) {
+      cellarList.forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ratio-pill" + (box.querySelector("#tlTitle").value === c.name ? " active" : "");
+        b.style.cssText = "padding:4px 8px;font-size:11px";
+        b.textContent = c.name;
+        b.onclick = () => {
+          box.querySelector("#tlTitle").value = c.name;
+          cpWrap.querySelectorAll(".ratio-pill").forEach(x => x.classList.toggle("active", x === b));
+        };
+        cpWrap.appendChild(b);
+      });
+    }
+
+    const tagWrap = box.querySelector("#tlTagWrap");
+    TEA_TASTE_TAGS.forEach(tg => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ratio-pill";
+      b.style.cssText = "padding:5px 9px;font-size:11px";
+      b.textContent = tg;
+      b.onclick = () => {
+        const idx = pickedTags.indexOf(tg);
+        if (idx >= 0) pickedTags.splice(idx, 1);
+        else pickedTags.push(tg);
+        b.classList.toggle("active", idx < 0);
+      };
+      tagWrap.appendChild(b);
+    });
+
+    const pVal = box.querySelector("#tlPourVal");
+    box.querySelector("#tlPourMinus").onclick = () => { pours = Math.max(1, pours - 1); pVal.textContent = pours + "포"; };
+    box.querySelector("#tlPourPlus").onclick = () => { pours = Math.min(20, pours + 1); pVal.textContent = pours + "포"; };
+
+    const close = () => ov.remove();
+    box.querySelector("#tlClose").onclick = close;
+    box.querySelector("#tlCancel").onclick = close;
+    ov.onclick = (e) => { if (e.target === ov) close(); };
+    box.querySelector("#tlSave").onclick = () => {
+      const title = box.querySelector("#tlTitle").value.trim() || T.name;
+      const memoTxt = box.querySelector("#tlMemo").value.trim();
+      const combinedMemo = [pickedTags.join(" · "), memoTxt].filter(Boolean).join(" — ");
+      if (box.querySelector("#tlSaveCellar").checked) {
+        const curC = loadTeaCellar();
+        if (!curC.some(x => x.name === title)) {
+          curC.unshift({ id: "t-" + Date.now(), name: title, type: T.id, note: "" });
+          saveTeaCellar(curC);
+          renderTeaCellar();
+        }
+      }
+      const logs = loadTeaLogs();
+      logs.unshift({
+        id: "tlog-" + Date.now(),
+        at: new Date().toISOString(),
+        title: title,
+        typeId: T.id,
+        vesselId: V.id,
+        vessel: V.name,
+        ml: teaMl,
+        ratio: teaRatio,
+        leaf: leafG,
+        infusion: pours,
+        memo: combinedMemo
+      });
+      saveTeaLogs(logs.slice(0, 50));
+      close();
+      renderTeaLogs();
+      renderTeaQuickBar();
+      switchTeaTab("log");
+    };
+  }
+
+  const tSaveLog = document.getElementById("teaSaveLogBtn");
+  if (tSaveLog) tSaveLog.onclick = () => {
+    stopTeaTimer();
+    openTeaLogSaveModal();
+  };
+
+  const newTypeSel = document.getElementById("teaNewType");
+  if (newTypeSel) {
+    TEA_TYPES.forEach(t => {
+      const o = document.createElement("option");
+      o.value = t.id; o.textContent = t.name;
+      newTypeSel.appendChild(o);
+    });
+  }
+  const addTog = document.getElementById("teaAddCellarToggle");
+  const addForm = document.getElementById("teaAddCellarForm");
+  const addCan = document.getElementById("teaNewCancel");
+  const addSav = document.getElementById("teaNewSave");
+  if (addTog && addForm) addTog.onclick = () => addForm.classList.toggle("hide");
+  if (addCan && addForm) addCan.onclick = () => addForm.classList.add("hide");
+  if (addSav && addForm) addSav.onclick = () => {
+    const nm = (document.getElementById("teaNewName").value || "").trim();
+    if (!nm) return;
+    const tp = document.getElementById("teaNewType").value;
+    const nt = (document.getElementById("teaNewNote").value || "").trim();
+    const list = loadTeaCellar();
+    list.unshift({ id: "t-" + Date.now(), name: nm, type: tp, note: nt });
+    saveTeaCellar(list);
+    document.getElementById("teaNewName").value = "";
+    document.getElementById("teaNewNote").value = "";
+    addForm.classList.add("hide");
+    renderTeaCellar();
+  };
+
+  resetTeaStepSec();
+  applyAppMode();
 })();
 </script>
 </body>
