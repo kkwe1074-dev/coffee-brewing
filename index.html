@@ -2958,7 +2958,9 @@
     --sig-soft: rgba(110, 231, 183, .12);
     --sig-line: rgba(110, 231, 183, .30);
     --sheet-muted: #a7bdae;
+    --surface-2: #1a211c;
   }
+  body.tea-theme .ref-sheet .grinder-chip.on { background: var(--sig-soft); border-color: var(--sig); color: var(--sig); }
   .ref-sheet { --muted: var(--sheet-muted); }
   .ref-sheet .gb-head h3,
   .ref-sheet .acc > summary h3,
@@ -2974,6 +2976,14 @@
   }
   .ref-sheet .grinder-chip[data-ico] { display: inline-flex; align-items: center; gap: 7px; }
   .ref-sheet .app-ver-foot { opacity: .92; }
+
+  /* ===== SETTINGS SHEET · MODE-SCOPED CARDS (COFFEE / TEA) ===== */
+  body:not(.tea-theme) #refPanelGear .tea-only { display: none; }
+  body.tea-theme #refPanelGear .coffee-only { display: none; }
+  .tea-set-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .tea-set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .tea-set-row b { color: var(--ink); font-weight: 800; font-size: 12.5px; text-align: right; }
+  .tea-set-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--sig-soft); border: 1px solid var(--sig-line); color: var(--sig); font-size: 10.5px; font-weight: 800; }
 
   /* credit footer */
   .brew-credit { margin: 26px auto 6px; padding: 16px 0 4px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); }
@@ -4003,7 +4013,20 @@
             <button type="button" class="grinder-chip" data-startmode="tea" data-ico="teacup">차 고정</button>
           </div>
         </div>
-        <div class="grinder-box">
+        <div class="grinder-box tea-only" id="teaSettingsCard">
+          <div class="gb-head">
+            <h3 data-ico="teacup">차 우림 설정</h3>
+            <span class="hint" id="teaSetHint">차 우림 모드</span>
+          </div>
+          <div class="tea-set-list">
+            <div class="tea-set-row"><span>차 종류</span><b id="teaSetType">—</b></div>
+            <div class="tea-set-row"><span>다구</span><b id="teaSetVessel">—</b></div>
+            <div class="tea-set-row"><span>차 잎 · 물</span><b id="teaSetLeaf">—</b></div>
+            <div class="tea-set-row"><span>비율 · 물 온도</span><b id="teaSetRatio">—</b></div>
+          </div>
+          <p class="grinder-note">차 종류·다구·용량·비율은 차 우림 메인 화면에서 바로 바꿀 수 있어요.</p>
+        </div>
+        <div class="grinder-box coffee-only">
           <div class="gb-head">
             <h3 data-ico="dropper">드리퍼 선택</h3>
             <span class="hint" id="dripPickHint">하리오 스위치</span>
@@ -4012,7 +4035,7 @@
           <p class="grinder-note">사용할 드리퍼를 고르면 메인 화면에 그 레시피가 적용됩니다.</p>
         </div>
 
-        <div class="grinder-box">
+        <div class="grinder-box coffee-only">
           <div class="gb-head">
             <h3 data-ico="gear">그라인더 선택</h3>
             <span class="hint" id="grinderHint">코만단테 C40</span>
@@ -4021,7 +4044,7 @@
           <p class="grinder-note">고른 그라인더 기준으로 레시피 분쇄도가 맞춰집니다. 둘 다 누르면 나란히 표시됩니다.</p>
         </div>
 
-        <details class="acc" id="roastBaseAcc">
+        <details class="acc coffee-only" id="roastBaseAcc">
           <summary>
             <h3 data-ico="sliders">로스트 기준 세팅</h3>
             <span class="hint" id="roastBaseHint">기본값</span>
@@ -4033,7 +4056,7 @@
           </div>
         </details>
 
-        <details class="acc" id="champAcc">
+        <details class="acc coffee-only" id="champAcc">
           <summary>
             <h3 data-ico="trophy">챔피언 레시피</h3>
             <span class="hint" id="champHint">4개</span>
@@ -4043,7 +4066,7 @@
           </div>
         </details>
 
-        <details class="acc" id="myRecAcc">
+        <details class="acc coffee-only" id="myRecAcc">
           <summary>
             <h3 data-ico="tune">내 레시피</h3>
             <span class="hint" id="myRecHint">0개</span>
@@ -4084,7 +4107,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.4</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.5</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -8340,15 +8363,32 @@
     guide: { ico: "book", title: "사용법 · 추출 가이드", el: document.getElementById("refPanelGuide") },
     report: { ico: "bug", title: "오류 제보", el: document.getElementById("refPanelReport") }
   };
+  function refreshTeaSettingsCard() {
+    const setTxt = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v || "—"; };
+    const pick = function(sel) { const el = document.querySelector(sel); return el ? el.textContent.replace(/★/g, "").trim() : ""; };
+    let typeName = pick("#teaTypeGrid .ratio-pill.active");
+    if (!typeName) { const first = document.querySelector("#teaTypeGrid .ratio-pill"); typeName = first ? first.textContent.trim() : ""; }
+    setTxt("teaSetType", typeName);
+    setTxt("teaSetVessel", pick("#teaVesselGrid .ratio-pill.active"));
+    const leafEl = document.getElementById("teaOutLeaf");
+    setTxt("teaSetLeaf", leafEl ? leafEl.textContent.trim() : "");
+    const ratioName = pick("#teaRatioPills .ratio-pill.active");
+    const tempEl = document.getElementById("teaOutTemp");
+    setTxt("teaSetRatio", [ratioName, tempEl ? tempEl.textContent.trim() : ""].filter(Boolean).join(" · "));
+  }
+  window.refreshTeaSettingsCard = refreshTeaSettingsCard;
   function openRefSheet(key) {
-    const useTeaGuide = (document.body.classList.contains("tea-theme") && (key === "guide" || key === "gear"));
+    const isTea = document.body.classList.contains("tea-theme");
+    const useTeaGuide = (isTea && key === "guide");
     const tgEl = document.getElementById("refPanelTeaGuide");
     Object.keys(refPanels).forEach(k => {
       if (refPanels[k].el) refPanels[k].el.classList.toggle("hide", useTeaGuide ? true : (k !== key));
     });
     if (tgEl) tgEl.classList.toggle("hide", !useTeaGuide);
+    if (key === "gear") refreshTeaSettingsCard();
     if (refSheetTitle) {
       if (useTeaGuide) refSheetTitle.innerHTML = svgIcon("teacup") + "<span>차 백과 · 고수차 가이드</span>";
+      else if (isTea && key === "gear") refSheetTitle.innerHTML = svgIcon("sliders") + "<span>설정 · 차 우림</span>";
       else if (refPanels[key]) refSheetTitle.innerHTML = svgIcon(refPanels[key].ico) + "<span>" + brewEsc(refPanels[key].title) + "</span>";
       else refSheetTitle.textContent = "참고 가이드";
     }
