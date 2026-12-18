@@ -3658,6 +3658,24 @@
               <button class="roast-chip" data-roast="gesha" type="button"><span class="roast-dot"></span>GEISHA</button>
             </div>
           </div>
+          <div id="tuneBarWrap" style="margin-top:9px;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
+              <span style="font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted)">✨ 클린컵 베이스 · 밸런스 · 가공 맞춤</span>
+              <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div id="balanceBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="추출 밸런스">
+                <button type="button" class="ratio-pill active" data-bal="clean">✨ 클린컵 (기본)</button>
+                <button type="button" class="ratio-pill" data-bal="sweet">🍯 단맛 위주</button>
+                <button type="button" class="ratio-pill" data-bal="bright">🍋 산미 위주</button>
+              </div>
+              <div id="processBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="원두 가공 방식">
+                <button type="button" class="ratio-pill active" data-proc="none">가공 기본</button>
+                <button type="button" class="ratio-pill" data-proc="washed">💧 워시드</button>
+                <button type="button" class="ratio-pill" data-proc="natural">🍒 내추럴</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:6px">2 · 인원 · 원두량 · 비율</div>
@@ -3839,7 +3857,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.7.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.0</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -5872,6 +5890,88 @@
     clever: { c40: 1, ode: 0.3 },
     kono: { c40: 1, ode: 0.2 }
   };
+  let brewBalance = localStorage.getItem("brew:balance") || "clean";
+  let brewProcess = localStorage.getItem("brew:process") || "none";
+  function shiftTemp(str, delta) {
+    if (!str || !delta) return str;
+    return String(str).replace(/(\d+(?:\.\d+)?)/g, (m) => {
+      const n = Math.max(80, Math.min(98, Math.round(parseFloat(m) + delta)));
+      return String(n);
+    });
+  }
+  function brewTuneInfo() {
+    let tempDelta = 0, clickDelta = 0;
+    const tags = [], notes = [];
+    if (brewBalance === "sweet") {
+      tempDelta -= 1;
+      tags.push("🍯 단맛 위주");
+      notes.push("단맛 위주: 물 온도 -1°C · 중반(2·3차) 푸어 비중을 높이고 가늘고 느린 센터 푸어로 떫음 없이 단맛·질감을 끌어올립니다.");
+    } else if (brewBalance === "bright") {
+      tempDelta += 1;
+      tags.push("🍋 산미 위주");
+      notes.push("산미 위주: 물 온도 +1°C · 스월링을 최소화하고 초반 추출 속도를 살려 화사한 과일 산미·꽃향을 선명하게 남깁니다.");
+    }
+    if (brewProcess === "washed") {
+      tempDelta += 1;
+      tags.push("💧 워시드");
+      notes.push("워시드 맞춤: 밀도가 높아 물 온도 +1°C · 뜸 45초를 충분히 들여 투명한 클린컵과 아로마를 극대화합니다.");
+    } else if (brewProcess === "natural") {
+      tempDelta -= 2;
+      clickDelta += 1;
+      tags.push("🍒 내추럴");
+      notes.push("내추럴 맞춤: 미분·과추출 방지를 위해 온도 -2°C · +1클릭(굵게) · 약한 물줄기(저교반)로 텁텁함 없이 베리 단맛만 뽑아냅니다.");
+    }
+    return {
+      active: (brewBalance !== "clean" || brewProcess !== "none"),
+      tempDelta, clickDelta, tags, notes
+    };
+  }
+  (function initTuneControls(){
+    const balWrap = document.getElementById("balanceBtns");
+    const procWrap = document.getElementById("processBtns");
+    const helpBtn = document.getElementById("brewBalanceHelpBtn");
+    function syncTuneUi() {
+      if (balWrap) balWrap.querySelectorAll("[data-bal]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-bal") === brewBalance);
+      });
+      if (procWrap) procWrap.querySelectorAll("[data-proc]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-proc") === brewProcess);
+      });
+    }
+    if (balWrap) balWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-bal]");
+      if (!btn) return;
+      brewBalance = btn.getAttribute("data-bal");
+      try { localStorage.setItem("brew:balance", brewBalance); } catch {}
+      syncTuneUi();
+      if (typeof renderBrewPanels === "function") renderBrewPanels();
+    });
+    if (procWrap) procWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-proc]");
+      if (!btn) return;
+      brewProcess = btn.getAttribute("data-proc");
+      try { localStorage.setItem("brew:process", brewProcess); } catch {}
+      syncTuneUi();
+      if (typeof renderBrewPanels === "function") renderBrewPanels();
+    });
+    if (helpBtn) helpBtn.addEventListener("click", () => {
+      const old = document.getElementById("tuneHelpModal");
+      if (old) old.remove();
+      const ov = document.createElement("div");
+      ov.id = "tuneHelpModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px";
+      ov.innerHTML = '<div style="max-width:390px;width:100%;max-height:82dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#1a1815;border:1px solid rgba(224,169,79,.35);border-radius:18px;padding:18px 16px;color:#f4efe8;font-family:inherit;line-height:1.55">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px;color:#E0A94F">✨ 클린컵 · 밸런스 · 가공 맞춤 안내</b><button type="button" id="thClose" style="border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#ccc;width:28px;height:28px;border-radius:8px;cursor:pointer;font-weight:800">✕</button></div>'
+        + '<div style="font-size:12.5px;color:#d6cfc5;display:flex;flex-direction:column;gap:9px">'
+        + '<div><b style="color:#fff">1. 클린컵 베이스 (기본)</b><br>원두 본연의 향미가 잡미 없이 투명하게 떨어지는 표준 추출입니다.</div>'
+        + '<div><b style="color:#fff">2. 🍯 단맛 위주 / 🍋 산미 위주</b><br>• <b>단맛 위주</b>: 물 온도를 1°C 낮추고 중반 센터 푸어를 늘려 떫음 없이 둥근 단맛·시럽 질감을 끌어올립니다.<br>• <b>산미 위주</b>: 물 온도를 1°C 높이고 스월링을 줄여 과일 산미와 플로럴 아로마를 선명하게 살립니다.</div>'
+        + '<div><b style="color:#fff">3. 💧 워시드 / 🍒 내추럴</b><br>• <b>워시드</b>: 조직이 단단해 온도 +1°C · 뜸 45초로 투명한 단맛과 꽃향을 끌어냅니다.<br>• <b>내추럴</b>: 발효취·과추출(텁텁함)을 막기 위해 온도 -2°C · 분쇄 +1클릭(굵게) · 저교반 푸어로 깔끔한 베리 단맛만 추출합니다.</div>'
+        + '</div></div>';
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "thClose") ov.remove(); });
+      document.body.appendChild(ov);
+    });
+    syncTuneUi();
+  })();
   function shiftGrind(v, delta, dec) {
     if (v === undefined || v === null || v === "") return v;
     return String(v).replace(/(\d+(?:\.\d+)?)/g, (m) => {
@@ -5912,11 +6012,13 @@
     const rp = ROAST_PROFILES[currentRoast];
     const rpMode = rp[brewMode];
     const rb = roastBase(currentRoast, brewMode);
-    const tempVal = (rec.custom && rec.temp)
+    const tune = brewTuneInfo();
+    const tempValBase = (rec.custom && rec.temp)
       ? rec.temp
       : ((selectedBean && prof && prof[brewMode])
         ? prof[brewMode].temp
         : (isTeaLike() ? TEA_TEMP : rb.temp));
+    const tempVal = tune.tempDelta ? shiftTemp(tempValBase, tune.tempDelta) : tempValBase;
     sub.innerHTML = tempVal + " · " + rec.time + "<br>" +
       (brewMode === "hot"
         ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
@@ -5970,14 +6072,18 @@
     chips.className = "grind-chips";
     const picked = selectedGrinders();
     const soloPick = picked.length === 1 ? picked[0].id : "";
-    const extraShift = (isTeaLike() ? 2 : 0) + doseShift;
-    const chipTag = (isTeaLike() && doseShift > 0)
-      ? " (티라이크·대용량 적용됨)"
-      : (isTeaLike() ? " (티라이크용 적용됨)" : (doseShift > 0 ? " (20g+ 적용됨)" : ""));
+    const extraShift = (isTeaLike() ? 2 : 0) + doseShift + tune.clickDelta;
+    const tagParts = [];
+    if (isTeaLike()) tagParts.push("티라이크");
+    if (doseShift > 0) tagParts.push("대용량");
+    if (tune.clickDelta > 0) tagParts.push("내추럴 +1");
+    const chipTag = tagParts.length ? (" (" + tagParts.join("·") + " 적용됨)") : "";
     picked.map(gr => [gr.name, gr.id === "c40" ? "클릭" : "",
       (rec.grinds && rec.grinds[gr.id])
         ? (extraShift > 0 ? shiftGrind(rec.grinds[gr.id], extraShift, gr.id === "c40" ? 0 : 1) : rec.grinds[gr.id])
-        : ((rec.custom && rec.grind && gr.id === soloPick) ? (extraShift > 0 ? shiftGrind(rec.grind, extraShift, gr.id === "c40" ? 0 : 1) : rec.grind) : (gr.id === "c40" ? c40Val : odeVal))
+        : ((rec.custom && rec.grind && gr.id === soloPick)
+          ? (extraShift > 0 ? shiftGrind(rec.grind, extraShift, gr.id === "c40" ? 0 : 1) : rec.grind)
+          : (tune.clickDelta > 0 ? shiftGrind(gr.id === "c40" ? c40Val : odeVal, tune.clickDelta, gr.id === "c40" ? 0 : 1) : (gr.id === "c40" ? c40Val : odeVal)))
     ]).forEach(([gname, unit, v]) => {
       const c = document.createElement("span");
       c.className = "gchip";
@@ -6002,6 +6108,17 @@
       tb.textContent = "🍵 티라이크 · +2클릭(눈금) 자동 반영됨";
       tea.appendChild(tb);
       chips.appendChild(tea);
+    }
+    if (tune.active) {
+      const tc = document.createElement("span");
+      tc.className = "gchip tea";
+      const tb2 = document.createElement("b");
+      const deltaTxt = [];
+      if (tune.tempDelta !== 0) deltaTxt.push((tune.tempDelta > 0 ? "+" : "") + tune.tempDelta + "°C");
+      if (tune.clickDelta !== 0) deltaTxt.push("+" + tune.clickDelta + "클릭");
+      tb2.textContent = tune.tags.join(" · ") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : "");
+      tc.appendChild(tb2);
+      chips.appendChild(tc);
     }
     const recWater = selectedBean
       ? (/카리미쿠이|케냐/.test(selectedBean.title) ? "백산수 · 평창수" : "삼다수 · 백산수")
@@ -6076,8 +6193,9 @@
     const b = document.createElement("b");
     b.textContent = "추출 포인트";
     const rpTip = ROAST_PROFILES[currentRoast][brewMode].note;
-    const tipText = rec.tip || ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].note : rpTip);
-    tip.append(b, document.createTextNode(" " + tipText));
+    const baseTipText = rec.tip || ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].note : rpTip);
+    const fullTipText = tune.notes.length ? (baseTipText + " / " + tune.notes.join(" ")) : baseTipText;
+    tip.append(b, document.createTextNode(" " + fullTipText));
 
     const foot = document.createElement("div");
     foot.className = "rcp-foot";
@@ -6444,7 +6562,9 @@
       const sb = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
       const pr = sb ? inferBeanProfile(sb) : null;
       const rb2 = roastBase(currentRoast, brewMode);
-      const tVal = (sb && pr && pr[brewMode]) ? pr[brewMode].temp : (isTeaLike() ? TEA_TEMP : rb2.temp);
+      const tValBase = (sb && pr && pr[brewMode]) ? pr[brewMode].temp : (isTeaLike() ? TEA_TEMP : rb2.temp);
+      const tune0 = brewTuneInfo();
+      const tVal = tune0.tempDelta ? shiftTemp(tValBase, tune0.tempDelta) : tValBase;
       const gg = isTeaLike() ? (TEA_GRIND[activeD] || TEA_GRIND.v60)[brewMode] : (GRIND[activeD] || GRIND.v60)[brewMode];
       const rpM = ROAST_PROFILES[currentRoast][brewMode];
       const rpG = rpM[activeD] || rpM.v60;
@@ -6459,6 +6579,10 @@
       } else if (DRIP_SHIFT[activeD]) {
         c40v = shiftGrind(c40v, DRIP_SHIFT[activeD].c40, 0);
         odev = shiftGrind(odev, DRIP_SHIFT[activeD].ode, 1);
+      }
+      if (tune0.clickDelta > 0) {
+        c40v = shiftGrind(c40v, tune0.clickDelta, 0);
+        odev = shiftGrind(odev, tune0.clickDelta, 1);
       }
       const teaSuffix = isTeaLike() ? "(티라이크용)" : "";
       const pGr = selectedGrinders().map(gr => gr.id === "c40" ? "C40 " + String(c40v || "").replace(/클릭+$/, "") + "클릭" + teaSuffix : "오드2 " + odev + teaSuffix).join(" · ");
