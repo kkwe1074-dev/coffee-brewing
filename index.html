@@ -273,10 +273,8 @@
     font-size: 12px;
     color: var(--muted);
   }
-  .ratio-pills { display: flex; gap: 5px; flex-wrap: wrap; }
-  @media (max-width: 480px) {
-    .ratio-pills { flex: 1 1 100%; }
-  }
+  .ratio-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+  .ratio-pills .ratio-pill { text-align: center; padding: 7px 3px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
   .ratio-pill {
     border: 1px solid var(--line);
     background: transparent;
@@ -3658,12 +3656,15 @@
               <button class="roast-chip" data-roast="gesha" type="button"><span class="roast-dot"></span>GEISHA</button>
             </div>
           </div>
-          <div id="tuneBarWrap" style="margin-top:9px;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
-              <span style="font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--muted)">✨ 클린컵 베이스 · 밸런스 · 가공 맞춤</span>
-              <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
+          <div id="tuneBarWrap" style="margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
+            <div id="tuneToggleHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer">
+              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">✨ 클린컵 · 가공 기본</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                <span id="tuneToggleChevron" style="font-size:10.5px;font-weight:700;color:var(--muted)">변경 ▾</span>
+                <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
+              </div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:6px">
+            <div id="tuneBody" style="display:none;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">
               <div id="balanceBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="추출 밸런스">
                 <button type="button" class="ratio-pill active" data-bal="clean">✨ 클린컵 (기본)</button>
                 <button type="button" class="ratio-pill" data-bal="sweet">🍯 단맛 위주</button>
@@ -3677,19 +3678,26 @@
             </div>
           </div>
         </div>
-        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
+        <div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08)">
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:6px">2 · 인원 · 원두량 · 비율</div>
-          <div id="servingsWrap" style="margin:0 0 10px;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
+          <div id="servingsWrap" style="margin:0 0 8px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <span style="font-size:11.5px;font-weight:800;color:var(--muted)">👥 인원</span>
-              <div id="servingsBtns" style="display:flex;gap:5px">
-                <button type="button" class="ratio-pill active" data-srv="1">1인분</button>
-                <button type="button" class="ratio-pill" data-srv="2">2인분</button>
-                <button type="button" class="ratio-pill" data-srv="3">3인분</button>
-                <button type="button" class="ratio-pill" data-srv="4">4인분</button>
+              <div class="dose-stepper">
+                <button class="dose-btn" data-dose="-0.5" type="button" aria-label="도징 0.5g 줄이기">−</button>
+                <label class="dose-field">
+                  <input type="number" id="beanGrams" value="15" min="10" max="85" step="0.5" inputmode="decimal" aria-label="원두 도징량 그램">
+                  <span>g</span>
+                </label>
+                <button class="dose-btn" data-dose="0.5" type="button" aria-label="도징 0.5g 늘리기">+</button>
+              </div>
+              <div id="servingsBtns" style="display:flex;gap:4px">
+                <button type="button" class="ratio-pill active" data-srv="1">1인</button>
+                <button type="button" class="ratio-pill" data-srv="2">2인</button>
+                <button type="button" class="ratio-pill" data-srv="3">3인</button>
+                <button type="button" class="ratio-pill" data-srv="4">4인</button>
               </div>
             </div>
-            <div id="cupMlRow" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)">
+            <div id="cupMlRow" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
                 <span style="font-size:11.5px;font-weight:800;color:var(--muted)">1인당 음료량</span>
                 <div style="display:flex;align-items:center;gap:5px">
@@ -3704,23 +3712,15 @@
             </div>
           </div>
           <div class="console-mid">
-            <div class="dose-stepper">
-              <button class="dose-btn" data-dose="-0.5" type="button" aria-label="도징 0.5g 줄이기">−</button>
-              <label class="dose-field">
-                <input type="number" id="beanGrams" value="15" min="10" max="85" step="0.5" inputmode="decimal" aria-label="원두 도징량 그램">
-                <span>g</span>
-              </label>
-              <button class="dose-btn" data-dose="0.5" type="button" aria-label="도징 0.5g 늘리기">+</button>
-            </div>
             <div class="ratio-pills" id="ratioPills" role="group" aria-label="추출 비율">
               <button class="ratio-pill" data-ratio="14" type="button">1:14 진하게</button>
               <button class="ratio-pill active" data-ratio="15" type="button">1:15 표준</button>
               <button class="ratio-pill" data-ratio="16" type="button">1:16 깔끔</button>
-              <button class="ratio-pill tea" data-ratio="16.5" type="button">🍵 1:16.5 티라이크</button>
+              <button class="ratio-pill tea" data-ratio="16.5" type="button">🍵 1:16.5 티</button>
             </div>
           </div>
         </div>
-        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
+        <div style="margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08)">
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:6px">3 · 계산 결과 (물양 · 분쇄도)</div>
           <div class="readout">
             <div class="ro"><span id="roLabel2">뜸 물 · 20%</span><strong id="roWater">45g</strong></div>
@@ -3728,7 +3728,7 @@
             <div class="ro main"><span id="roLabel">총 물양</span><strong id="roTotal">225g</strong></div>
           </div>
           <div class="console-quick-grind" id="consoleQuickGrind">하리오 스위치 · 93°C · C40 23클릭</div>
-          <p class="brew-scale-note" id="brewScaleNote">선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.</p>
+          <p class="brew-scale-note" id="brewScaleNote" style="display:none"></p>
         </div>
       </div>
       <button type="button" id="consoleFoldBottomBtn" aria-expanded="true" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(224,169,79,.55);background:rgba(224,169,79,.14);color:#E0A94F;font-size:12.5px;font-weight:900;cursor:pointer;letter-spacing:.02em">▴ 추출 세팅 접기</button>
@@ -3857,7 +3857,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.1</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.8.2</div>
       </section>
 
       <section class="panel hide" id="refPanelReport" aria-label="오류 제보">
@@ -5528,12 +5528,11 @@
     }
     if (brewScaleNote) {
       if (servings > 1) {
-        brewScaleNote.textContent = "👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) — 원두가 물을 머금는 양(×2)까지 계산해 원두 " + dose + "g · 총 물양 " + t.total + "g으로 세팅했습니다."
-          + (dose >= 35 ? " (30g 이상 대용량이라 분쇄도를 2~3클릭 풀어 주세요!)" : "");
+        brewScaleNote.style.display = "";
+        brewScaleNote.textContent = "👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) · 원두 " + dose + "g / 총 물양 " + t.total + "g"
+          + (dose >= 35 ? " (대용량이라 2~3클릭 풀어 주세요!)" : "");
       } else {
-        brewScaleNote.textContent = isTeaLike()
-          ? "🍵 티라이크 — 물양은 도징량 × 16.5로 잡히고, 레시피 카드의 온도·분쇄도·포인트도 차처럼 맑게 내리는 세팅으로 바뀝니다."
-          : "선택한 드리퍼 레시피의 물양·분쇄도·단계가 이 값에 맞춰 바로 바뀝니다.";
+        brewScaleNote.style.display = "none";
       }
     }
     if (brewMode === "hot") {
@@ -6053,12 +6052,29 @@
     const balWrap = document.getElementById("balanceBtns");
     const procWrap = document.getElementById("processBtns");
     const helpBtn = document.getElementById("brewBalanceHelpBtn");
+    const head = document.getElementById("tuneToggleHead");
+    const body = document.getElementById("tuneBody");
+    const sumEl = document.getElementById("tuneSummary");
+    const chevEl = document.getElementById("tuneToggleChevron");
     function syncTuneUi() {
       if (balWrap) balWrap.querySelectorAll("[data-bal]").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-bal") === brewBalance);
       });
       if (procWrap) procWrap.querySelectorAll("[data-proc]").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-proc") === brewProcess);
+      });
+      if (sumEl) {
+        const bTxt = brewBalance === "sweet" ? "🍯 단맛 위주" : (brewBalance === "bright" ? "🍋 산미 위주" : "✨ 클린컵");
+        const pTxt = brewProcess === "washed" ? "💧 워시드" : (brewProcess === "natural" ? "🍒 내추럴" : "가공 기본");
+        sumEl.textContent = bTxt + " · " + pTxt;
+      }
+    }
+    if (head && body) {
+      head.addEventListener("click", (e) => {
+        if (e.target.closest("#brewBalanceHelpBtn")) return;
+        const open = body.style.display === "flex";
+        body.style.display = open ? "none" : "flex";
+        if (chevEl) chevEl.textContent = open ? "변경 ▾" : "접기 ▴";
       });
     }
     if (balWrap) balWrap.addEventListener("click", (e) => {
