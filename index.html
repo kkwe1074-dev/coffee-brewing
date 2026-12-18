@@ -3640,11 +3640,6 @@
     </div>
   </header>
 
-  <div id="appModeBar" role="group" aria-label="앱 모드 전환" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px;padding:4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)">
-    <button type="button" class="app-mode-btn on" data-appmode="coffee" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(224,169,79,.45);background:rgba(224,169,79,.16);color:#E0A94F;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit">☕ 커피 브루잉</button>
-    <button type="button" class="app-mode-btn" data-appmode="tea" style="padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit">🍵 차 우림</button>
-  </div>
-
   <nav class="app-tabs" id="appTabs" aria-label="화면 전환">
     <button class="app-tab on" data-tab="brew" type="button">⏱️ 브루잉</button>
     <button class="app-tab" data-tab="beans" type="button">🫘 원두 관리 <span class="cnt" id="beanTotalCnt"></span></button>
@@ -3793,8 +3788,12 @@
 
       <section class="panel hide" id="refPanelTeaGuide" aria-label="차 백과 · 보관 · 차별 안내">
         <div class="grinder-box" style="margin-bottom:10px">
-          <div class="gb-head"><h3>🚀 시작 화면</h3><span class="hint">앱 열 때 기본 모드</span></div>
-          <div class="grinder-chips start-mode-chips" style="margin-top:8px">
+          <div class="gb-head"><h3>🎛️ 모드 전환 · 시작 화면</h3><span class="hint">커피 / 차</span></div>
+          <div class="grinder-chips app-mode-chips" style="margin-top:8px">
+            <button type="button" class="grinder-chip" data-appmode="coffee">☕ 커피 브루잉</button>
+            <button type="button" class="grinder-chip on" data-appmode="tea">🍵 차 우림</button>
+          </div>
+          <div class="grinder-chips start-mode-chips" style="margin-top:6px">
             <button type="button" class="grinder-chip" data-startmode="last">마지막 모드</button>
             <button type="button" class="grinder-chip" data-startmode="coffee">☕ 커피 고정</button>
             <button type="button" class="grinder-chip" data-startmode="tea">🍵 차 고정</button>
@@ -3849,8 +3848,12 @@
 
       <section class="panel hide" id="refPanelGear">
         <div class="grinder-box" style="margin-bottom:10px">
-          <div class="gb-head"><h3>🚀 시작 화면</h3><span class="hint">앱 열 때 기본 모드</span></div>
-          <div class="grinder-chips start-mode-chips" style="margin-top:8px">
+          <div class="gb-head"><h3>🎛️ 모드 전환 · 시작 화면</h3><span class="hint">커피 / 차</span></div>
+          <div class="grinder-chips app-mode-chips" style="margin-top:8px">
+            <button type="button" class="grinder-chip on" data-appmode="coffee">☕ 커피 브루잉</button>
+            <button type="button" class="grinder-chip" data-appmode="tea">🍵 차 우림</button>
+          </div>
+          <div class="grinder-chips start-mode-chips" style="margin-top:6px">
             <button type="button" class="grinder-chip" data-startmode="last">마지막 모드</button>
             <button type="button" class="grinder-chip" data-startmode="coffee">☕ 커피 고정</button>
             <button type="button" class="grinder-chip" data-startmode="tea">🍵 차 고정</button>
@@ -4289,7 +4292,7 @@
           <div class="readout">
             <div class="ro"><span>물 온도</span><strong id="teaOutTemp">93~96℃</strong></div>
             <div class="ro"><span>세차</span><strong id="teaOutRinse" style="font-size:13px">1회 · 5초</strong></div>
-            <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf">6.0g / 120ml</strong></div>
+            <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf" style="font-size:15px;white-space:nowrap">6.0g / 120ml</strong></div>
           </div>
           <p id="teaTypeTip" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)"></p>
         </div>
@@ -4298,20 +4301,10 @@
       <section class="console" style="margin-bottom:12px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
           <span style="font-size:11.5px;font-weight:800;color:var(--ink)">🍵 포수 체크 <span style="font-weight:600;color:var(--muted)">(마실 때마다 탭)</span></span>
-          <span id="tsDoneCnt" style="font-size:11.5px;font-weight:800;color:#4ade80">0포 진행</span>
+          <span id="tsDoneCnt" style="font-size:11.5px;font-weight:800;color:#6ee7b7">0포 진행</span>
         </div>
-        <div id="teaInfChips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px"></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);margin-bottom:9px">
-          <div style="display:flex;align-items:center;gap:7px">
-            <span style="font-size:11px;font-weight:700;color:var(--muted)" id="teaInfStepLbl">1포 · 10초</span>
-            <b id="teaTimerVal" style="font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--ink)">00:10</b>
-          </div>
-          <div style="display:flex;gap:5px">
-            <button type="button" id="teaTimerStartBtn" class="tm-btn" style="padding:5px 10px;font-size:11px">▶ 타이머</button>
-            <button type="button" id="teaTimerResetBtn" class="tm-btn" style="padding:5px 8px;font-size:11px">↺</button>
-          </div>
-        </div>
-        <button type="button" id="teaSaveLogBtn" class="tm-btn pri" style="width:100%;padding:9px 12px;font-size:12.5px;font-weight:800">✓ 우림 일지에 기록</button>
+        <div id="teaInfChips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px"></div>
+        <button type="button" id="teaSaveLogBtn" class="tm-btn pri" style="width:100%;padding:10px 12px;font-size:12.5px;font-weight:800">✓ 우림 일지에 기록</button>
       </section>
     </section>
 
@@ -8397,17 +8390,13 @@
     const mkl = document.querySelector(".maker .mk-label");
     if (h1) h1.textContent = isTea ? "TEA BREWING" : "BREWING GUIDE";
     if (mkl) mkl.textContent = isTea ? "GONGFU BREWED" : "BREWED BY";
-    if (modeBar) {
-      modeBar.querySelectorAll("[data-appmode]").forEach(b => {
-        const on = b.getAttribute("data-appmode") === appMode;
-        b.classList.toggle("on", on);
-        b.style.borderColor = on ? (isTea ? "rgba(110,231,183,.5)" : "rgba(224,169,79,.45)") : "transparent";
-        b.style.background = on ? (isTea ? "rgba(110,231,183,.15)" : "rgba(224,169,79,.16)") : "transparent";
-        b.style.color = on ? (isTea ? "#6ee7b7" : "#E0A94F") : "var(--muted)";
-      });
-    }
+    document.querySelectorAll(".app-mode-chips [data-appmode]").forEach(b => {
+      b.classList.toggle("on", b.getAttribute("data-appmode") === appMode);
+    });
     if (teaWrap) teaWrap.classList.toggle("hide", !isTea);
     if (coffeeTabs) coffeeTabs.classList.toggle("hide", isTea);
+    const tDock = document.getElementById("timerDock");
+    if (tDock) tDock.classList.toggle("hide", isTea);
     if (isTea) {
       if (coffeeMain) coffeeMain.classList.add("hide");
       if (coffeeBeans) coffeeBeans.classList.add("hide");
@@ -8421,15 +8410,15 @@
       if (coffeeLog) coffeeLog.classList.toggle("hide", tName !== "log");
     }
   }
-  if (modeBar) {
-    modeBar.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-appmode]");
-      if (!b) return;
-      appMode = b.getAttribute("data-appmode");
-      try { localStorage.setItem("brew:app_mode", appMode); } catch {}
-      applyAppMode();
-    });
-  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".app-mode-chips [data-appmode]");
+    if (!b) return;
+    appMode = b.getAttribute("data-appmode");
+    try { localStorage.setItem("brew:app_mode", appMode); } catch {}
+    applyAppMode();
+    const rbg = document.getElementById("refSheetBg");
+    if (rbg) rbg.classList.remove("open");
+  });
 
   function loadTeaCellar() {
     try { return JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch { return []; }
