@@ -3078,12 +3078,14 @@
   #teaMlPresets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
   #teaMlPresets .ratio-pill { padding: 7px 0; font-size: 11.5px; text-align: center; }
   /* 3 · 권장 세팅 — one type scale, even columns */
-  #teaTabBrew .readout { display: grid; grid-template-columns: 1fr .94fr 1.32fr; gap: 0; align-items: start; }
-  #teaTabBrew .readout .ro { padding: 0 10px; border-left: 1px solid rgba(134, 189, 150, .16); }
+  #teaTabBrew .readout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, 1.3fr); gap: 0; align-items: start; }
+  #teaTabBrew .readout .ro { min-width: 0; padding: 0 8px; border-left: 1px solid rgba(134, 189, 150, .16); }
   #teaTabBrew .readout .ro:first-child { padding-left: 0; border-left: 0; }
   #teaTabBrew .readout .ro span { font-size: 9.5px; letter-spacing: .12em; line-height: 1.4; }
-  #teaTabBrew .readout .ro strong { font-size: 15.5px; line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
+  #teaTabBrew .readout .ro strong { font-size: clamp(12.5px, 3.5vw, 14.5px); line-height: 1.3; letter-spacing: -.015em; white-space: nowrap; }
   #teaTabBrew .readout .ro.main { text-align: left; padding-right: 0; }
+  #teaInfChips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; }
+  #teaInfChips > * { min-width: 0; padding: 7px 3px !important; font-size: clamp(10px, 2.7vw, 11.5px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 
 </style>
 </head>
@@ -4201,7 +4203,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.18</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.19</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
