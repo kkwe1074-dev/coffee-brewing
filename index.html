@@ -3230,7 +3230,6 @@
   .gear-row-txt b { font-size: 12.5px; color: var(--ink); }
   .gear-row-txt span { font-size: 11px; line-height: 1.4; color: var(--muted); word-break: keep-all; }
   .gear-row .tm-btn { flex: 0 0 auto; padding: 7px 11px; font-size: 11.5px; }
-  body.tea-theme #quickScanBtn { display: none; }
   .taste-chip { min-height: 34px; }
   .share-summary { margin: 10px 0 0; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 1.62; color: var(--ink); word-break: keep-all; }
   .share-summary b { color: var(--accent); }
@@ -3332,32 +3331,6 @@
       appId: "1:637618100784:web:3df86a6b211de48ffb6bf5"
     };
 
-    window.brewConfirmModal = function(opts){
-      const old = document.getElementById("brewConfirmModal");
-      if (old) old.remove();
-      const ov = document.createElement("div");
-      ov.id = "brewConfirmModal";
-      ov.style.cssText = "position:fixed;inset:0;z-index:9950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)";
-      const box = document.createElement("div");
-      box.style.cssText = "width:100%;max-width:350px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)";
-      box.innerHTML = ''
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-        +   '<div style="font-size:15px;font-weight:800;color:' + (opts.color || 'var(--ink)') + '">' + opts.title + '</div>'
-        +   '<button type="button" id="bcClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
-        + '</div>'
-        + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);padding:11px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:14px">' + opts.bodyHtml + '</div>'
-        + '<div style="display:flex;gap:8px">'
-        +   '<button type="button" id="bcNo" class="tm-btn" style="flex:1;padding:10px">취소</button>'
-        +   '<button type="button" id="bcOk" class="tm-btn pri" style="flex:1;padding:10px">' + (opts.okLabel || '확인') + '</button>'
-        + '</div>';
-      ov.appendChild(box);
-      document.body.appendChild(ov);
-      const close = () => ov.remove();
-      ov.addEventListener("click", e => { if (e.target === ov) close(); });
-      box.querySelector("#bcClose").addEventListener("click", close);
-      box.querySelector("#bcNo").addEventListener("click", close);
-      box.querySelector("#bcOk").addEventListener("click", () => { close(); if (opts.onOk) opts.onOk(); });
-    };
     const fbApp = initializeApp(firebaseConfig);
     const auth = getAuth(fbApp);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -3693,15 +3666,21 @@
     };
     window.BREW_ADMIN = false;
 
-    /* ── ☁️ 클라우드 동기화 (v1.9.25) ──
+    /* ── ☁️ 클라우드 동기화 (v1.9.26) ──
        Firestore 경로: brewing_userdata/{소문자 이메일} — firestore.rules에서 허용된 경로
        (allow read, write: request.auth != null && 이메일 일치).
        저장: 내 원두(bean:*, bean_custom_ids) · 추출 일지(brewlog:*, brew_log_ids)
              · 차 우림 일지/찻장(tea:logs, tea:cellar) · 입맛 학습(brew:taste_learn, tea:taste_learn)
              · 드리퍼 사이즈·비율 등 brew:* / tea:* 설정 전부.
+       삭제 전파: brew:sync_tombstones(로컬) ↔ 문서의 tombstones 필드.
+             키는 bean:<id> · brewlog:<id> · tealog:<id> · teacellar:<id>, 값은 삭제 시각(ms).
+             병합할 때 tombstone 시각이 항목의 생성·수정 시각보다 최신이면 양쪽에서 제외하고,
+             90일이 지난 tombstone은 정리한다.
        비로그인 · 오프라인(미니앱)에서는 localStorage만 사용한다. */
     const BREW_SYNC_LOCAL_AT = "brew:sync_localAt";
     const BREW_SYNC_REMOTE_AT = "brew:sync_remoteAt";
+    const BREW_TOMBSTONE_KEY = "brew:sync_tombstones";
+    const BREW_TOMBSTONE_TTL = 90 * 24 * 60 * 60 * 1000;
     const SYNC_LIST_KEYS = ["brew_log_ids", "bean_custom_ids"];
     function brewSyncEligibleKey(k){
       if (!k) return false;
@@ -3718,6 +3697,55 @@
     }
     function parseSyncList(raw){
       try { const a = JSON.parse(raw || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function brewTsNum(v){
+      if (v === null || v === undefined || v === "") return 0;
+      if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+      const sv = String(v);
+      if (/^\d{10,}$/.test(sv)) { const n = Number(sv); return Number.isFinite(n) ? n : 0; }
+      const t = Date.parse(sv);
+      return Number.isFinite(t) ? t : 0;
+    }
+    /* 항목의 생성·수정 시각(ms): updatedAt/deletedAt/at 우선, 없으면 id 끝의 타임스탬프 */
+    function brewItemTs(kind, obj, idHint){
+      if (!obj || typeof obj !== "object") return 0;
+      let t = 0;
+      t = Math.max(t, brewTsNum(obj.updatedAt), brewTsNum(obj.modifiedAt), brewTsNum(obj.deletedAt), brewTsNum(obj.createdAt));
+      if (kind === "brewlog" || kind === "tealog") t = Math.max(t, brewTsNum(obj.at));
+      if (!t) {
+        const m = String(idHint || obj.id || "").match(/(\d{12,})$/);
+        if (m) t = Number(m[1]) || 0;
+      }
+      return t;
+    }
+    function brewItemTsRaw(kind, raw, idHint){
+      if (raw === null || raw === undefined) return 0;
+      if (typeof raw === "string") {
+        try { return brewItemTs(kind, JSON.parse(raw), idHint); } catch (e) { return brewTsNum(raw); }
+      }
+      return brewItemTs(kind, raw, idHint);
+    }
+    /* 90일이 지난 tombstone은 쌓이지 않도록 정리한다. */
+    function brewTombstonesClean(map){
+      const now = Date.now();
+      const out = {};
+      if (!map || typeof map !== "object") return out;
+      Object.keys(map).forEach((k) => {
+        const t = Number(map[k]);
+        if (!k || !Number.isFinite(t) || t <= 0) return;
+        if (now - t > BREW_TOMBSTONE_TTL) return;
+        out[k] = t;
+      });
+      return out;
+    }
+    function brewTombstonesLoad(){
+      let raw = null;
+      try { raw = JSON.parse(localStorage.getItem(BREW_TOMBSTONE_KEY) || "{}"); } catch (e) { raw = null; }
+      return brewTombstonesClean(raw);
+    }
+    function brewTombstonesSig(map){
+      const clean = brewTombstonesClean(map);
+      return Object.keys(clean).sort().map((k) => k + "=" + clean[k]).join("|");
     }
     function collectBrewData(){
       const out = {};
@@ -3768,12 +3796,15 @@
         if (!email) return false;
         try {
           const u = auth.currentUser || {};
+          const tombstones = brewTombstonesLoad();
           await setDoc(doc(db, "brewing_userdata", email), {
             data: payload,
+            tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.25",
-            keyCount: Object.keys(payload || {}).length
+            ver: "1.9.26",
+            keyCount: Object.keys(payload || {}).length,
+            tombstoneCount: Object.keys(tombstones).length
           });
           brewSyncSetStatus("클라우드에 저장됨 · " + brewSyncClock(), "ok");
           return true;
@@ -3788,6 +3819,21 @@
     const _brewOrigRem = localStorage.removeItem.bind(localStorage);
     let brewSyncTimer = null;
     let brewSyncSuspended = false;
+    function brewTombstonesWrite(map){
+      const clean = brewTombstonesClean(map);
+      try { _brewOrigSet(BREW_TOMBSTONE_KEY, JSON.stringify(clean)); } catch (e) {}
+      return clean;
+    }
+    /* 삭제 tombstone 기록: 다른 기기·클라우드에 삭제를 전파한다. */
+    function brewTombstoneRecord(key){
+      if (!key) return;
+      const map = brewTombstonesLoad();
+      map[String(key)] = Date.now();
+      brewTombstonesWrite(map);
+      try { _brewOrigSet(BREW_SYNC_LOCAL_AT, String(Date.now())); } catch (e) {}
+      if (auth && auth.currentUser && !brewSyncSuspended) scheduleBrewSync();
+    }
+    window.brewRecordTombstone = brewTombstoneRecord;
     function scheduleBrewSync(delay){
       if (!auth.currentUser || brewSyncSuspended) return;
       clearTimeout(brewSyncTimer);
@@ -3817,15 +3863,34 @@
       };
     } catch (e) {}
 
-    function mergeBrewCloudData(remoteData, remoteUpdatedAt){
+    function mergeBrewCloudData(remoteData, remoteUpdatedAt, remoteTombstones){
       const rData = (remoteData && typeof remoteData === "object") ? remoteData : null;
-      if (!rData) return { changes: {}, changed: false };
+      const localTombs = brewTombstonesLoad();
+      if (!rData) return { changes: {}, removals: [], tombstones: localTombs, changed: false };
       const local = collectBrewData();
       const merged = Object.assign({}, local);
       const changes = {};
+      const removalSet = {};
+      const removals = [];
       function setIfDiff(k, v){
         if (merged[k] !== v) { merged[k] = v; changes[k] = v; }
       }
+      function markRemoval(k){
+        delete merged[k];
+        if (k in changes) delete changes[k];
+        if (local[k] !== undefined && !removalSet[k]) { removalSet[k] = 1; removals.push(k); }
+      }
+      /* 0) tombstone 맵 병합: 양쪽의 삭제 기록 중 더 최신 시각을 채택하고 90일 초과분은 정리 */
+      const tombPool = {};
+      Object.keys(remoteTombstones || {}).forEach((k) => {
+        const t = Number(remoteTombstones[k]);
+        if (k && Number.isFinite(t) && t > 0) tombPool[k] = t;
+      });
+      Object.keys(localTombs).forEach((k) => {
+        const t = Number(localTombs[k]);
+        if (k && Number.isFinite(t) && t > 0 && !(tombPool[k] >= t)) tombPool[k] = t;
+      });
+      const tombs = brewTombstonesClean(tombPool);
       /* 1) 원격에만 있는 키는 복원 (원두·일지·입맛 학습·설정 누락분 채움) */
       Object.keys(rData).forEach((k) => {
         if (!brewSyncEligibleKey(k)) return;
@@ -3844,14 +3909,15 @@
         lArr.forEach((id) => { if (id && !seen[id]) { seen[id] = 1; union.push(id); } });
         rArr.forEach((id) => { if (id && !seen[id]) { seen[id] = 1; union.push(id); } });
         if (k === "brew_log_ids") {
-          const tsOf = (id) => { try { const L = JSON.parse(merged["brewlog:" + id] || "null"); const t = L && Date.parse(L.at || ""); return Number.isFinite(t) ? t : 0; } catch (e) { return 0; } };
+          const tsOf = (id) => brewItemTsRaw("brewlog", merged["brewlog:" + id], id);
           union.sort((a, b) => tsOf(b) - tsOf(a));
         }
         if (JSON.stringify(union) !== JSON.stringify(lArr)) setIfDiff(k, JSON.stringify(union));
       });
       /* 3) 양쪽에 있는 값이 다르면:
+         - 원두·추출 일지 레코드(JSON 객체)는 수정 시각이 더 최신인 쪽을 통째로 사용
          - JSON 객체(입맛 학습·기록 설정 등)는 키 단위로 합치고, 겹치면 최신 쪽 사용
-         - JSON 배열(내 레시피·차 일지 등 id 객체 배열)은 id 단위로 합치고, 겹치면 최신 쪽 사용
+         - JSON 배열(내 레시피·차 일지 등 id 객체 배열)은 id 단위로 합치고, 겹치면 항목 수정 시각이 최신 쪽 사용
          - 일반 값은 원격이 내 마지막 기기 변경보다 최신이면 원격 값 사용 */
       const localAt = Number((function(){ try { return localStorage.getItem(BREW_SYNC_LOCAL_AT); } catch (e) { return "0"; } })() || 0);
       const remoteAt = Number(remoteUpdatedAt || 0);
@@ -3864,16 +3930,46 @@
         const lv = merged[k];
         if (lv === undefined || lv === null) return;
         if (String(lv) === String(rv)) return;
+        if (k.indexOf("bean:") === 0 || k.indexOf("brewlog:") === 0) {
+          const kind = k.indexOf("bean:") === 0 ? "bean" : "brewlog";
+          const id = k.slice(k.indexOf(":") + 1);
+          const lt = brewItemTsRaw(kind, lv, id);
+          const rt = brewItemTsRaw(kind, rv, id);
+          const pickRemote = rt > lt ? true : (lt > rt ? false : remoteWins);
+          if (pickRemote) setIfDiff(k, String(rv));
+          return;
+        }
         let combined = null;
         try {
           const lj = JSON.parse(lv), rj = JSON.parse(rv);
           if (Array.isArray(lj) && Array.isArray(rj)) {
             const allId = (a) => a.every((x) => x && typeof x === "object" && x.id != null);
             if (allId(lj) && allId(rj)) {
+              const arrKind = k === "tea:logs" ? "tealog" : (k === "tea:cellar" ? "teacellar" : "");
               const byId = {};
+              const byIdTs = {};
               const order = [];
-              lj.forEach((x) => { const id = String(x.id); if (!(id in byId)) order.push(id); byId[id] = x; });
-              rj.forEach((x) => { const id = String(x.id); if (!(id in byId)) order.push(id); if (remoteWins || !(id in byId)) byId[id] = x; });
+              lj.forEach((x) => {
+                const id = String(x.id);
+                if (!(id in byId)) order.push(id);
+                byId[id] = x;
+                byIdTs[id] = arrKind ? brewItemTs(arrKind, x, id) : 0;
+              });
+              rj.forEach((x) => {
+                const id = String(x.id);
+                if (!(id in byId)) {
+                  order.push(id); byId[id] = x;
+                  byIdTs[id] = arrKind ? brewItemTs(arrKind, x, id) : 0;
+                  return;
+                }
+                if (arrKind) {
+                  const rt = brewItemTs(arrKind, x, id);
+                  const lt = byIdTs[id] || 0;
+                  if (rt > lt || (rt === lt && remoteWins)) { byId[id] = x; byIdTs[id] = rt; }
+                } else if (remoteWins) {
+                  byId[id] = x;
+                }
+              });
               combined = JSON.stringify(order.map((id) => byId[id]));
             } else if (remoteWins) {
               combined = String(rv);
@@ -3890,17 +3986,84 @@
         }
         if (combined !== null && combined !== String(lv)) setIfDiff(k, combined);
       });
-      return { changes, changed: Object.keys(changes).length > 0 };
+      /* 4) 삭제 tombstone 전파: tombstone 시각이 항목의 생성·수정 시각보다 최신(또는 동일)이면 제외 */
+      const dropped = { bean: {}, brewlog: {} };
+      Object.keys(merged).forEach((k) => {
+        if (k.indexOf("bean:") === 0) {
+          const id = k.slice(5);
+          let obj = null;
+          try { obj = JSON.parse(merged[k]); } catch (e) { obj = null; }
+          if (obj && obj.deleted) {
+            const dts = Math.max(brewTsNum(obj.deletedAt), brewTsNum(obj.updatedAt), brewTsNum(obj.createdAt)) || Date.now();
+            if (!(Number(tombs[k] || 0) >= dts)) tombs[k] = dts;
+            dropped.bean[id] = 1;
+            markRemoval(k);
+            return;
+          }
+          const tb = Number(tombs[k] || 0);
+          if (tb && tb >= brewItemTs("bean", obj, id)) {
+            dropped.bean[id] = 1;
+            markRemoval(k);
+          }
+        } else if (k.indexOf("brewlog:") === 0) {
+          const id = k.slice(8);
+          const tb = Number(tombs[k] || 0);
+          if (tb && tb >= brewItemTsRaw("brewlog", merged[k], id)) {
+            dropped.brewlog[id] = 1;
+            markRemoval(k);
+          }
+        }
+      });
+      [["bean_custom_ids", "bean", dropped.bean], ["brew_log_ids", "brewlog", dropped.brewlog]].forEach((item) => {
+        const listKey = item[0], kind = item[1], dropMap = item[2];
+        const arr = parseSyncList(merged[listKey]);
+        if (!arr.length) return;
+        const next = arr.filter((id) => {
+          if (dropMap[id]) return false;
+          const k = kind + ":" + id;
+          const tb = Number(tombs[k] || 0);
+          if (!tb) return true;
+          const raw = merged[k];
+          if (raw === undefined || raw === null) return false;
+          return tb < brewItemTsRaw(kind, raw, id);
+        });
+        if (JSON.stringify(next) !== JSON.stringify(arr)) setIfDiff(listKey, JSON.stringify(next));
+      });
+      ["tea:logs", "tea:cellar"].forEach((k) => {
+        const kind = k === "tea:logs" ? "tealog" : "teacellar";
+        const cur = merged[k];
+        if (cur === undefined || cur === null) return;
+        let arr = null;
+        try { arr = JSON.parse(cur); } catch (e) { return; }
+        if (!Array.isArray(arr)) return;
+        const next = arr.filter((x) => {
+          if (!x || typeof x !== "object" || x.id === undefined || x.id === null) return true;
+          const id = String(x.id);
+          const tb = Number(tombs[kind + ":" + id] || 0);
+          if (!tb) return true;
+          return tb < brewItemTs(kind, x, id);
+        });
+        if (next.length !== arr.length) setIfDiff(k, JSON.stringify(next));
+      });
+      return { changes: changes, removals: removals, tombstones: tombs, changed: Object.keys(changes).length > 0 || removals.length > 0 };
     }
 
-    function applyBrewMergeChanges(changes){
+    function applyBrewMergeChanges(res){
+      const changes = (res && res.changes) ? res.changes : {};
+      const removals = (res && Array.isArray(res.removals)) ? res.removals : [];
+      const tombs = (res && res.tombstones) ? res.tombstones : null;
       const keys = Object.keys(changes || {});
-      if (!keys.length) return false;
+      let dataChanged = false;
       brewSyncSuspended = true;
       try {
         keys.forEach((k) => { try { _brewOrigSet(k, String(changes[k])); } catch (e) {} });
+        removals.forEach((k) => { try { _brewOrigRem(k); } catch (e) {} });
+        if (tombs) {
+          if (brewTombstonesSig(brewTombstonesLoad()) !== brewTombstonesSig(tombs)) brewTombstonesWrite(tombs);
+        }
+        dataChanged = keys.length > 0 || removals.length > 0;
       } finally { brewSyncSuspended = false; }
-      return true;
+      return dataChanged;
     }
 
     let brewCloudSyncing = false;
@@ -3914,14 +4077,16 @@
         const rData = (remote && remote.data && typeof remote.data === "object") ? remote.data : null;
         let changed = false;
         if (rData) {
-          const res = mergeBrewCloudData(rData, remote.updatedAt || 0);
-          changed = applyBrewMergeChanges(res.changes);
+          const res = mergeBrewCloudData(rData, remote.updatedAt || 0, remote.tombstones || null);
+          changed = applyBrewMergeChanges(res);
           const localSnapshot = collectBrewData();
           const localKeys = Object.keys(localSnapshot);
           const remoteKeys = Object.keys(rData).filter(brewSyncEligibleKey);
+          const tombsDiffer = brewTombstonesSig(brewTombstonesLoad()) !== brewTombstonesSig(remote.tombstones || {});
           const differs = localKeys.length !== remoteKeys.length
             || localKeys.some((k) => rData[k] === undefined || String(rData[k]) !== String(localSnapshot[k]))
-            || remoteKeys.some((k) => localSnapshot[k] === undefined);
+            || remoteKeys.some((k) => localSnapshot[k] === undefined)
+            || tombsDiffer;
           if (changed || differs) {
             try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Number(remote.updatedAt || 0))); } catch (e) {}
             const ok = await window.BrewCloud.save(localSnapshot);
@@ -4251,6 +4416,32 @@
       }
     })();
     }
+    window.brewConfirmModal = function(opts){
+      const old = document.getElementById("brewConfirmModal");
+      if (old) old.remove();
+      const ov = document.createElement("div");
+      ov.id = "brewConfirmModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:9950;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)";
+      const box = document.createElement("div");
+      box.style.cssText = "width:100%;max-width:350px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)";
+      box.innerHTML = ''
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+        +   '<div style="font-size:15px;font-weight:800;color:' + (opts.color || 'var(--ink)') + '">' + opts.title + '</div>'
+        +   '<button type="button" id="bcClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
+        + '</div>'
+        + '<div style="font-size:12.5px;line-height:1.6;color:var(--ink);padding:11px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:14px">' + opts.bodyHtml + '</div>'
+        + '<div style="display:flex;gap:8px">'
+        +   '<button type="button" id="bcNo" class="tm-btn" style="flex:1;padding:10px">취소</button>'
+        +   '<button type="button" id="bcOk" class="tm-btn pri" style="flex:1;padding:10px">' + (opts.okLabel || '확인') + '</button>'
+        + '</div>';
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+      const close = () => ov.remove();
+      ov.addEventListener("click", e => { if (e.target === ov) close(); });
+      box.querySelector("#bcClose").addEventListener("click", close);
+      box.querySelector("#bcNo").addEventListener("click", close);
+      box.querySelector("#bcOk").addEventListener("click", () => { close(); if (opts.onOk) opts.onOk(); });
+    };
     bootBrewCloud();
   </script>
   <header>
@@ -4260,7 +4451,6 @@
     </div>
     <div class="hdr-actions">
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
-      <button class="hdr-gear-btn hdr-refresh-btn" id="quickScanBtn" type="button" aria-label="라벨 스캔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="hdr-gear-btn hdr-refresh-btn hdr-guide-btn" id="openGuideBtn" type="button" aria-label="사용 설명서 · 추출 가이드">?</button>
       <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></button>
     </div>
@@ -4611,7 +4801,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.25</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.26</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -6062,6 +6252,7 @@
     if (!L) return;
     L.taste = keys;
     L.fix = tasteFix(keys);
+    L.updatedAt = Date.now();
     try { localStorage.setItem("brewlog:" + id, JSON.stringify(L)); } catch (e) {}
     recordCoffeeTaste(L);
   }
@@ -6274,6 +6465,7 @@
   }
   function loadLogs() { return loadLogIds().map(loadLog).filter(Boolean); }
   function saveLog(entry) {
+    entry.updatedAt = Date.now();
     try { localStorage.setItem("brewlog:" + entry.id, JSON.stringify(entry)); } catch (e) {}
     const ids = loadLogIds();
     if (ids.indexOf(entry.id) < 0) {
@@ -6281,12 +6473,20 @@
       saveLogIds(ids);
     }
   }
+  function brewRecordTombstoneSafe(key) {
+    if (typeof window.brewRecordTombstone !== "function") return;
+    try { window.brewRecordTombstone(key); } catch (e) {}
+  }
   function deleteLog(id) {
     try { localStorage.removeItem("brewlog:" + id); } catch (e) {}
     saveLogIds(loadLogIds().filter(x => x !== id));
+    brewRecordTombstoneSafe("brewlog:" + id);
   }
   function clearAllLogs() {
-    loadLogIds().forEach(id => { try { localStorage.removeItem("brewlog:" + id); } catch (e) {} });
+    loadLogIds().forEach(id => {
+      try { localStorage.removeItem("brewlog:" + id); } catch (e) {}
+      brewRecordTombstoneSafe("brewlog:" + id);
+    });
     saveLogIds([]);
   }
 
@@ -6784,6 +6984,7 @@
     try { p = JSON.parse(localStorage.getItem("bean:" + id) || "{}") || {}; } catch (e) { p = {}; }
     if (value === "") delete p[key];
     else p[key] = value;
+    p.updatedAt = Date.now();
     try { localStorage.setItem("bean:" + id, JSON.stringify(p)); } catch (e) {}
   }
   function degasDays(iso) {
@@ -8542,7 +8743,14 @@
     const raw = localStorage.getItem("bean:" + id);
     if (raw) { try { cur = Object.assign(cur, JSON.parse(raw)); } catch (e) {} }
     Object.assign(cur, patch);
+    const now = Date.now();
+    if (patch && patch.deleted) {
+      cur.deleted = true;
+      if (!cur.deletedAt) cur.deletedAt = now;
+    }
+    cur.updatedAt = now;
     localStorage.setItem("bean:" + id, JSON.stringify(cur));
+    if (patch && patch.deleted) brewRecordTombstoneSafe("bean:" + id);
   }
 
   let activeAppTab = (function () {
@@ -9226,37 +9434,6 @@
     return String(name || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_\-+]+/g, " ").replace(/\s+/g, " ").trim();
   }
 
-  function openScanIntroModal() {
-    let m = document.getElementById("scanIntroModal");
-    if (!m) {
-      m = document.createElement("div");
-      m.id = "scanIntroModal";
-      m.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;";
-      m.innerHTML = '<div style="width:100%;max-width:360px;background:var(--card,#14171c);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;padding:20px 18px 16px;color:var(--ink,#f2f3f5);box-shadow:0 18px 44px rgba(0,0,0,.48)">'
-        + '<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:8px">'
-        + '<span style="display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px;background:var(--sig-soft);border:1px solid var(--sig-line);color:var(--sig)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>'
-        + '<span>원두 라벨 스캔</span></div>'
-        + '<p style="margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--muted)">원두 봉투의 라벨을 촬영하거나 앨범에서 선택하시면 <b style="color:var(--ink)">원두명 · 배전도 · 가공 방식 · 테이스팅 노트</b>를 자동으로 읽어 채워 드립니다.</p>'
-        + '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--muted);margin-bottom:14px">'
-        + '<div><b style="color:var(--sig)">1.</b> 라벨 글자가 또렷하게 보이도록 정면에서 촬영해 주십시오.</div>'
-        + '<div><b style="color:var(--sig)">2.</b> 인식 후 <b style="color:var(--ink)">원두 관리</b> 화면에 자동 입력되며 바로 수정하실 수 있습니다.</div>'
-        + '<div><b style="color:var(--sig)">3.</b> 읽어 들인 배전도·가공에 맞춰 브루잉 레시피도 함께 추천해 드립니다.</div>'
-        + '</div>'
-        + '<div style="display:flex;gap:8px">'
-        + '<button type="button" id="scanIntroCancel" style="flex:1;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">닫기</button>'
-        + '<button type="button" id="scanIntroGo" style="flex:1.6;padding:11px 12px;border-radius:11px;border:none;background:var(--sig,var(--accent));color:#111317;font-size:13px;font-weight:800;cursor:pointer">촬영 · 사진 선택</button>'
-        + '</div></div>';
-      document.body.appendChild(m);
-      m.addEventListener("click", (e) => { if (e.target === m) m.style.display = "none"; });
-      m.querySelector("#scanIntroCancel").addEventListener("click", () => { m.style.display = "none"; });
-      m.querySelector("#scanIntroGo").addEventListener("click", () => { m.style.display = "none"; bScanInput.click(); });
-    }
-    m.style.display = "flex";
-  }
-  const quickScanBtn = document.getElementById("quickScanBtn");
-  if (quickScanBtn && bScanInput) {
-    quickScanBtn.addEventListener("click", openScanIntroModal);
-  }
   if (bScanBtn && bScanInput) {
     bScanBtn.addEventListener("click", () => bScanInput.click());
     bScanInput.addEventListener("change", async () => {
@@ -9342,7 +9519,8 @@
       rebuy: false,
       roastDate: document.getElementById("bRoastDate").value.trim(),
       roastLevel: document.getElementById("bRoastLevel").value || "medium",
-      process: document.getElementById("bProcess").value || "none"
+      process: document.getElementById("bProcess").value || "none",
+      updatedAt: Date.now()
     };
     localStorage.setItem("bean:" + id, JSON.stringify(item));
     const ids = getCustomBeanIds();
@@ -10233,11 +10411,34 @@
   function loadTeaCellar() {
     try { return JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch (e) { return []; }
   }
-  function saveTeaCellar(arr) { try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch (e) {} }
+  function teaRecordRemovedTombstones(prev, kind, nextArr) {
+    if (!Array.isArray(prev)) return;
+    const nextSet = {};
+    (Array.isArray(nextArr) ? nextArr : []).forEach(x => { if (x && x.id != null) nextSet[String(x.id)] = 1; });
+    prev.forEach(x => {
+      if (!x || x.id == null) return;
+      const id = String(x.id);
+      if (nextSet[id]) return;
+      if (typeof window.brewRecordTombstone === "function") {
+        try { window.brewRecordTombstone(kind + ":" + id); } catch (e) {}
+      }
+    });
+  }
+  function saveTeaCellar(arr) {
+    let prev = [];
+    try { prev = JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch (e) { prev = []; }
+    try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch (e) {}
+    teaRecordRemovedTombstones(prev, "teacellar", arr);
+  }
   function loadTeaLogs() {
     try { return JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch (e) { return []; }
   }
-  function saveTeaLogs(arr) { try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch (e) {} }
+  function saveTeaLogs(arr) {
+    let prev = [];
+    try { prev = JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch (e) { prev = []; }
+    try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch (e) {}
+    teaRecordRemovedTombstones(prev, "tealog", arr);
+  }
 
   /* ── 🧠 차 우림 입맛 학습 · 공유 (v1.9.24) ── */
   const TEA_TASTE_OPTS = [
@@ -10721,6 +10922,7 @@
             curT2 = curT2.filter(x => x !== "good");
           }
           hit.taste = curT2;
+          hit.updatedAt = Date.now();
           saveTeaLogs(logs);
           recordTeaTaste(hit);
           renderTeaLogs();
@@ -10738,7 +10940,7 @@
       mSave.type = "button"; mSave.className = "tm-btn"; mSave.style.cssText = "padding:6px 10px;font-size:11.5px";
       mSave.textContent = "메모 저장";
       mSave.onclick = () => {
-        const all = loadTeaLogs().map(x => x.id === L.id ? Object.assign({}, x, { memo: mInp.value.trim() }) : x);
+        const all = loadTeaLogs().map(x => x.id === L.id ? Object.assign({}, x, { memo: mInp.value.trim(), updatedAt: Date.now() }) : x);
         saveTeaLogs(all);
         renderTeaLogs();
       };
@@ -10922,7 +11124,8 @@
           ml: mlVal,
           leaf: (mlVal / (x.ratio || 20)).toFixed(1),
           infusion: infVal,
-          memo: box.querySelector("#tleMemo").value.trim()
+          memo: box.querySelector("#tleMemo").value.trim(),
+          updatedAt: Date.now()
         });
       });
       saveTeaLogs(next);
@@ -11057,7 +11260,7 @@
       if (box.querySelector("#tlSaveCellar").checked) {
         const curC = loadTeaCellar();
         if (!curC.some(x => x.name === title)) {
-          curC.unshift({ id: "t-" + Date.now(), name: title, type: T.id, note: "" });
+          curC.unshift({ id: "t-" + Date.now(), name: title, type: T.id, note: "", updatedAt: Date.now() });
           saveTeaCellar(curC);
           renderTeaCellar();
         }
@@ -11077,7 +11280,8 @@
         temp: teaTempNow(T),
         infusions: teaInfusionsNow(T),
         taste: pickedTaste.slice(),
-        memo: combinedMemo
+        memo: combinedMemo,
+        updatedAt: Date.now()
       };
       logs.unshift(newLog);
       saveTeaLogs(logs.slice(0, 50));
@@ -11115,7 +11319,7 @@
     const tp = document.getElementById("teaNewType").value;
     const nt = (document.getElementById("teaNewNote").value || "").trim();
     const list = loadTeaCellar();
-    list.unshift({ id: "t-" + Date.now(), name: nm, type: tp, note: nt });
+    list.unshift({ id: "t-" + Date.now(), name: nm, type: tp, note: nt, updatedAt: Date.now() });
     saveTeaCellar(list);
     document.getElementById("teaNewName").value = "";
     document.getElementById("teaNewNote").value = "";
