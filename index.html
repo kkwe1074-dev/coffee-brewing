@@ -3042,10 +3042,12 @@
   }
 
   /* ===== 🍵 TEA THEME POLISH (v1.9.18) ===== */
+  :root { --rep-accent: #c8874b; }
   body.tea-theme {
     --accent: #86bd96;
     --accent-soft: rgba(134, 189, 150, .14);
     --halo: rgba(134, 189, 150, .10);
+    --rep-accent: #86bd96;
   }
   body.tea-theme .title-wrap h1 { color: #e8f1eb; }
   body.tea-theme header { border-bottom-color: rgba(134, 189, 150, .26); }
@@ -4212,7 +4214,7 @@
           <div id="repCats" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>
           <textarea id="repMsg" rows="4" placeholder="어떤 화면에서 어떤 문제가 있었는지 편하게 적어 주십시오." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font-size:13.5px;line-height:1.5;resize:vertical"></textarea>
           <p class="auth-msg" id="repStatus"></p>
-          <button id="repSendBtn" type="button" style="width:100%;margin-top:6px;padding:12px;border-radius:11px;border:0;background:#c8874b;color:#111;font-weight:800;font-size:14px;cursor:pointer">제보 보내기</button>
+          <button id="repSendBtn" type="button" style="width:100%;margin-top:6px;padding:12px;border-radius:11px;border:0;background:var(--rep-accent);color:#111;font-weight:800;font-size:14px;cursor:pointer">제보 보내기</button>
         </div>
         <div class="adm-box hide" id="repDoneWrap" style="display:none;margin-top:0;text-align:center;padding:24px 16px">
           <div style="width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:rgba(200,135,75,.16);border:1px solid rgba(200,135,75,.4);display:flex;align-items:center;justify-content:center;color:#e6a96e">
@@ -4220,7 +4222,7 @@
           </div>
           <h4 style="margin:0 0 6px;font-size:16px;font-weight:800;color:var(--ink)">소중한 제보 감사합니다.</h4>
           <p class="rbase-note" style="margin:0 0 18px;font-size:13px;line-height:1.55">보내주신 내용은 확인 후 빠르게 반영하겠습니다.</p>
-          <button id="repDoneOkBtn" type="button" style="width:100%;padding:12px;border-radius:11px;border:0;background:#c8874b;color:#111;font-weight:800;font-size:14px;cursor:pointer">확인</button>
+          <button id="repDoneOkBtn" type="button" style="width:100%;padding:12px;border-radius:11px;border:0;background:var(--rep-accent);color:#111;font-weight:800;font-size:14px;cursor:pointer">확인</button>
         </div>
       </section>
 
@@ -8589,11 +8591,11 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = c;
-      b.style.cssText = "padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.16);" + (i === 0 ? "background:#c8874b;color:#111;border-color:#c8874b" : "background:transparent;color:inherit");
+      b.style.cssText = "padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.16);" + (i === 0 ? "background:var(--rep-accent);color:#111;border-color:var(--rep-accent)" : "background:transparent;color:inherit");
       b.onclick = () => {
         selCat = c;
         Array.from(catsWrap.children).forEach(ch => { ch.style.background = "transparent"; ch.style.color = "inherit"; ch.style.borderColor = "rgba(255,255,255,.16)"; });
-        b.style.background = "#c8874b"; b.style.color = "#111"; b.style.borderColor = "#c8874b";
+        b.style.background = "var(--rep-accent)"; b.style.color = "#111"; b.style.borderColor = "var(--rep-accent)";
       };
       catsWrap.appendChild(b);
     });
