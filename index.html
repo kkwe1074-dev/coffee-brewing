@@ -3163,6 +3163,17 @@
   #teaInfChips .tea-pour-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #teaInfChips .tea-rinse-skip { border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); opacity: .72; cursor: default; }
 
+  /* ===== ☕ 내 기본 드리퍼 (v1.9.30) ===== */
+  .default-dripper-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .default-dripper-chips .grinder-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-width: 0; box-sizing: border-box; min-height: 44px;
+    padding: 9px 6px; text-align: center; white-space: nowrap;
+  }
+  .default-dripper-chips .grinder-chip.dd-auto { grid-column: 1 / -1; }
+  .default-dripper-chips .grinder-chip .ico-svg { flex: 0 0 auto; }
+  #defaultDripperHint { white-space: normal; overflow-wrap: anywhere; min-width: 0; text-align: right; line-height: 1.35; }
+
   /* ===== ☕ 드리퍼 사이즈(01/02/03) · 대용량 자동 분할 (v1.9.23) ===== */
   .dripper-size-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .size-chip {
@@ -3900,7 +3911,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.29",
+            ver: "1.9.30",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4795,6 +4806,15 @@
           <p class="grinder-note">사용할 드리퍼를 고르면 메인 화면에 그 레시피가 적용됩니다.</p>
         </div>
 
+        <div class="grinder-box coffee-only" id="defaultDripperBox">
+          <div class="gb-head">
+            <h3 data-ico="dropper">내 기본 드리퍼</h3>
+            <span class="hint" id="defaultDripperHint">자동 추천</span>
+          </div>
+          <div class="default-dripper-chips" id="defaultDripperChips" role="group" aria-label="내 기본 드리퍼"></div>
+          <p class="grinder-note">고른 드리퍼로는 원두를 바꾸거나 앱을 다시 열어도 그대로 시작합니다. 자동 추천을 고르면 원두별 추천 드리퍼를 따릅니다. 메인 화면에서 다른 드리퍼 칩을 누르면 잠시 그 레시피를 확인할 수 있습니다.</p>
+        </div>
+
         <div class="grinder-box coffee-only">
           <div class="gb-head">
             <h3 data-ico="dropper">드리퍼 사이즈</h3>
@@ -4899,7 +4919,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.29</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.30</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4934,7 +4954,7 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 장비 고르기 (처음 한 번만)</b>
-                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다. 드리퍼 사이즈(01·02·03)도 함께 고르며, 기본값은 02입니다.</p>
+                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다. <b>내 기본 드리퍼</b>를 고르면 원두를 바꾸어도 늘 그 드리퍼로 시작하며, 자동 추천은 원두별 추천 드리퍼를 따릅니다. 드리퍼 사이즈(01·02·03)도 함께 고르며, 기본값은 02입니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
@@ -4965,7 +4985,7 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 내 장비 고르기 (처음 한 번)</b>
-                <p>오른쪽 위 <b data-ico="gear">설정</b>에서 내가 쓰는 <b>드리퍼</b>와 <b>그라인더</b>를 선택합니다. 다음부터는 자동으로 유지됩니다.</p>
+                <p>오른쪽 위 <b data-ico="gear">설정</b>에서 내가 쓰는 <b>드리퍼</b>와 <b>그라인더</b>를 선택합니다. <b>내 기본 드리퍼</b>를 고르면 다음부터는 원두와 관계없이 그 드리퍼로 시작합니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 배전도 · 밸런스 선택 (또는 내 원두 고르기)</b>
@@ -5766,7 +5786,21 @@
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
   const DRIP_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
   const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
+  /* ── 내 기본 드리퍼 (v1.9.30): "auto"면 원두별 추천·brew:dripper를 따르고, 특정 드리퍼면 원두를 바꿔도 그 드리퍼로 시작 ── */
+  const DEFAULT_DRIPPER_KEY = "brew:defaultDripper";
+  let defaultDripper = (function () {
+    let v = "auto";
+    try { v = localStorage.getItem(DEFAULT_DRIPPER_KEY) || "auto"; } catch (e) { v = "auto"; }
+    if (v !== "auto" && DRIP_ORDER.indexOf(v) < 0) v = "auto";
+    return v;
+  })();
+  function saveDefaultDripper(v) {
+    if (v !== "auto" && DRIP_ORDER.indexOf(v) < 0) return;
+    defaultDripper = v;
+    try { localStorage.setItem(DEFAULT_DRIPPER_KEY, v); } catch (e) {}
+  }
   let dripperSel = (function () {
+    if (defaultDripper !== "auto") return [defaultDripper];
     let raw = "";
     try { raw = localStorage.getItem("brew:dripper") || "switch"; } catch (e) { raw = "switch"; }
     if (raw === "all") return ["switch"];
@@ -6070,6 +6104,44 @@
       });
     }
     renderDripperSizePicker();
+  }
+  function renderDefaultDripperPicker() {
+    const host = document.getElementById("defaultDripperChips");
+    const hint = document.getElementById("defaultDripperHint");
+    if (hint) hint.textContent = defaultDripper === "auto" ? "자동 추천" : (DRIP_LABELS[defaultDripper] || "");
+    if (!host) return;
+    host.innerHTML = "";
+    const opts = [{ id: "auto", label: "자동 추천 (원두별)" }].concat(DRIP_ORDER.map(id => ({ id: id, label: DRIP_LABELS[id] })));
+    opts.forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const on = defaultDripper === o.id;
+      b.className = "grinder-chip" + (o.id === "auto" ? " dd-auto" : "") + (on ? " on" : "");
+      b.dataset.defaultDrip = o.id;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = (on ? svgIcon("check", "ico-sm") : "") + "<span>" + brewEsc(o.label) + "</span>";
+      host.appendChild(b);
+    });
+  }
+  function setDefaultDripper(id) {
+    if (id !== "auto" && DRIP_ORDER.indexOf(id) < 0) return;
+    saveDefaultDripper(id);
+    if (id !== "auto") dripperSel = [id];
+    saveDripper();
+    renderDefaultDripperPicker();
+    renderBrewPanels();
+    renderActiveBean();
+  }
+  function initDefaultDripperControls() {
+    const host = document.getElementById("defaultDripperChips");
+    if (host) {
+      host.addEventListener("click", ev => {
+        const btn = ev.target.closest("[data-default-drip]");
+        if (!btn) return;
+        setDefaultDripper(btn.dataset.defaultDrip);
+      });
+    }
+    renderDefaultDripperPicker();
   }
 
   let currentRoast = localStorage.getItem("brew:roast") || "light";
@@ -10071,7 +10143,10 @@
     const prof = inferBeanProfile(b);
     if (prof.ratio && RATIOS.indexOf(prof.ratio) >= 0) currentRatio = prof.ratio;
     if (prof.dose) dose = safeDose(prof.dose, 15);
-    if (prof.dripper) {
+    if (defaultDripper !== "auto") {
+      dripperSel = [defaultDripper];
+      saveDripper();
+    } else if (prof.dripper) {
       const dk = prof.dripper.indexOf("V60") >= 0 ? "v60"
         : (prof.dripper.indexOf("칼리타") >= 0 ? "kalita"
         : (prof.dripper.indexOf("트리콜") >= 0 ? "tri" : "switch"));
@@ -10170,7 +10245,8 @@
     const left = document.createElement("div");
     const kicker = document.createElement("div");
     kicker.className = "abc-kicker";
-    kicker.innerHTML = icoText((brewMode === "hot" ? "🔥 HOT 맞춤" : "🧊 ICE 맞춤") + " · 추천 드리퍼 " + prof.dripper);
+    kicker.innerHTML = icoText((brewMode === "hot" ? "🔥 HOT 맞춤" : "🧊 ICE 맞춤") + " · "
+      + (defaultDripper !== "auto" ? ("내 기본 드리퍼 " + (DRIP_LABELS[defaultDripper] || defaultDripper)) : ("추천 드리퍼 " + prof.dripper)));
     const title = document.createElement("h3");
     title.className = "abc-title";
     title.textContent = bean.en || bean.title;
@@ -10527,6 +10603,7 @@
   }
   renderGrinderPicker();
   initDripperSizeControls();
+  initDefaultDripperControls();
   renderMyRecipes();
   renderBrewPanels();
   renderBeans();
