@@ -3041,6 +3041,48 @@
     .hdr-guide-btn { font-size: 12px; }
   }
 
+  /* ===== 🍵 TEA THEME POLISH (v1.9.18) ===== */
+  body.tea-theme {
+    --accent: #86bd96;
+    --accent-soft: rgba(134, 189, 150, .14);
+    --halo: rgba(134, 189, 150, .10);
+  }
+  body.tea-theme .title-wrap h1 { color: #e8f1eb; }
+  body.tea-theme header { border-bottom-color: rgba(134, 189, 150, .26); }
+  body.tea-theme header::after { width: 44px; background: linear-gradient(90deg, #3fa374, #86bd96); }
+  body.tea-theme .console::before { background: linear-gradient(90deg, #3fa374, #86bd96 55%, transparent); opacity: .85; }
+  body.tea-theme .ro.main strong { color: #a9dcb7; }
+  body.tea-theme .brew-credit .bc-brand { color: #86bd96; }
+  /* header icons — one weight set in tea mode */
+  body.tea-theme .hdr-gear-btn { background: rgba(134, 189, 150, .12); border-color: rgba(134, 189, 150, .34); color: #dcefe3; box-shadow: none; }
+  @media (hover: hover) {
+    body.tea-theme .hdr-gear-btn:hover { background: rgba(134, 189, 150, .2); border-color: rgba(134, 189, 150, .5); color: #f1f8f3; }
+  }
+  /* 1 · 차 종류 — even 3-column grid */
+  #teaTypeGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  #teaTypeGrid .ratio-pill { padding: 9px 4px; font-size: 11.5px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.tea-theme #teaTypeGrid .ratio-pill.active { box-shadow: 0 0 0 1px rgba(134, 189, 150, .35), 0 4px 14px rgba(63, 163, 116, .16); }
+  /* recommended vessel — dot instead of ★ */
+  .tea-rec-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .8; display: inline-block; flex: 0 0 auto; }
+  /* 2 · 다구 용량 — full-width stepper like the coffee dose box */
+  .tea-ml-wrap { margin-top: 12px; }
+  .tea-ml-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  .tea-ml-wrap .dose-stepper { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 4px 7px; border-radius: 14px; }
+  .tea-ml-wrap .dose-btn { width: 44px; height: 44px; border-radius: 11px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(134, 189, 150, .18); }
+  .tea-ml-wrap .dose-btn:active { background: rgba(134, 189, 150, .18); color: #e8f1eb; }
+  .tea-ml-wrap .dose-field { flex: 1 1 auto; justify-content: center; gap: 4px; }
+  .tea-ml-wrap .dose-field input { width: auto; min-width: 58px; text-align: center; font-size: 24px; }
+  .tea-ml-wrap .dose-field > span { font-size: 13px; letter-spacing: .02em; }
+  #teaMlPresets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+  #teaMlPresets .ratio-pill { padding: 7px 0; font-size: 11.5px; text-align: center; }
+  /* 3 · 권장 세팅 — one type scale, even columns */
+  #teaTabBrew .readout { display: grid; grid-template-columns: 1fr .94fr 1.32fr; gap: 0; align-items: start; }
+  #teaTabBrew .readout .ro { padding: 0 10px; border-left: 1px solid rgba(134, 189, 150, .16); }
+  #teaTabBrew .readout .ro:first-child { padding-left: 0; border-left: 0; }
+  #teaTabBrew .readout .ro span { font-size: 9.5px; letter-spacing: .12em; line-height: 1.4; }
+  #teaTabBrew .readout .ro strong { font-size: 15.5px; line-height: 1.3; letter-spacing: -.01em; white-space: nowrap; }
+  #teaTabBrew .readout .ro.main { text-align: left; padding-right: 0; }
+
 </style>
 </head>
 <body>
@@ -4157,7 +4199,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.17</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.18</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4478,30 +4520,28 @@
       <div id="teaQuickBar" class="hide" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch"></div>
       <section class="console" style="margin-bottom:12px">
         <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">1 · 차 종류</div>
-        <div id="teaTypeGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <div id="teaTypeGrid"></div>
 
         <div style="margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">2 · 다구 · 용량 · 농도</div>
           <div id="teaVesselGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px"></div>
           <p id="teaVesselNote" style="font-size:11.5px;color:var(--muted);line-height:1.45;margin:7px 0 0"></p>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap">
-            <div style="display:flex;align-items:center;gap:6px">
-              <span style="font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap">다구 용량</span>
-              <div class="dose-stepper">
-                <button class="dose-btn" id="teaMlDown" type="button" aria-label="다구 용량 10ml 줄이기">−</button>
-                <label class="dose-field">
-                  <input type="number" id="teaMlInput" value="120" min="60" max="500" step="10" inputmode="numeric" aria-label="다구 용량 ml" style="width:46px">
-                  <span>ml</span>
-                </label>
-                <button class="dose-btn" id="teaMlUp" type="button" aria-label="다구 용량 10ml 늘리기">+</button>
-              </div>
+          <div class="tea-ml-wrap">
+            <span class="tea-ml-label">다구 용량</span>
+            <div class="dose-stepper">
+              <button class="dose-btn" id="teaMlDown" type="button" aria-label="다구 용량 10ml 줄이기">−</button>
+              <label class="dose-field">
+                <input type="number" id="teaMlInput" value="120" min="60" max="500" step="10" inputmode="numeric" aria-label="다구 용량 ml">
+                <span>ml</span>
+              </label>
+              <button class="dose-btn" id="teaMlUp" type="button" aria-label="다구 용량 10ml 늘리기">+</button>
             </div>
-            <div id="teaMlPresets" style="display:flex;gap:4px">
-              <button type="button" class="ratio-pill" data-tml="100" style="padding:6px 7px;font-size:11px">100</button>
-              <button type="button" class="ratio-pill active" data-tml="120" style="padding:6px 7px;font-size:11px">120</button>
-              <button type="button" class="ratio-pill" data-tml="150" style="padding:6px 7px;font-size:11px">150</button>
-              <button type="button" class="ratio-pill" data-tml="200" style="padding:6px 7px;font-size:11px">200</button>
+            <div id="teaMlPresets">
+              <button type="button" class="ratio-pill" data-tml="100">100</button>
+              <button type="button" class="ratio-pill active" data-tml="120">120</button>
+              <button type="button" class="ratio-pill" data-tml="150">150</button>
+              <button type="button" class="ratio-pill" data-tml="200">200</button>
             </div>
           </div>
 
@@ -4516,8 +4556,8 @@
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">3 · 권장 세팅</div>
           <div class="readout">
             <div class="ro"><span>물 온도</span><strong id="teaOutTemp">93~96℃</strong></div>
-            <div class="ro"><span>세차</span><strong id="teaOutRinse" style="font-size:13px">1회 · 5초</strong></div>
-            <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf" style="font-size:15px;white-space:nowrap">6.0g / 120ml</strong></div>
+            <div class="ro"><span>세차</span><strong id="teaOutRinse">1회 · 5초</strong></div>
+            <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf">6.0g / 120ml</strong></div>
           </div>
           <p id="teaTypeTip" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)"></p>
         </div>
@@ -8897,7 +8937,6 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ratio-pill" + (t.id === teaTypeId ? " active" : "");
-        b.style.cssText = "padding:6px 10px;font-size:11.5px";
         b.textContent = t.name;
         b.onclick = () => {
           teaTypeId = t.id;
@@ -8929,7 +8968,7 @@
         b.type = "button";
         b.className = "ratio-pill" + (v.id === teaVesselId ? " active" : "");
         b.style.cssText = "display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 4px;font-size:11.5px";
-        b.innerHTML = '<span>' + v.name + '</span>' + (isRec ? '<span style="color:#4ade80;font-weight:900">★</span>' : '');
+        b.innerHTML = '<span>' + v.name + '</span>' + (isRec ? '<span class="tea-rec-dot" aria-label="추천 다구"></span>' : '');
         b.onclick = () => {
           teaVesselId = v.id;
           if (teaVesselMlMap[v.id]) {
