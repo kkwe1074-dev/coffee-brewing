@@ -3163,7 +3163,7 @@
   #teaInfChips .tea-pour-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #teaInfChips .tea-rinse-skip { border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); opacity: .72; cursor: default; }
 
-  /* ===== ☕ 내 보유 드리퍼 (v1.9.31) ===== */
+  /* ===== ☕ 내 보유 드리퍼 (v1.9.31 · v1.9.32 마지막 선택 유지) ===== */
   .owned-dripper-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .owned-dripper-chips .grinder-chip {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -3911,7 +3911,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.31",
+            ver: "1.9.32",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4803,7 +4803,7 @@
             <span class="hint" id="ownedDripperHint">하리오 V60 · 하리오 스위치</span>
           </div>
           <div class="owned-dripper-chips" id="ownedDripperChips" role="group" aria-label="내 보유 드리퍼"></div>
-          <p class="grinder-note">가지고 있는 드리퍼를 모두 고르십시오. 1개만 고르면 원두를 바꾸어도 늘 그 드리퍼로 시작하고, 2개 이상이면 그중에서 원두에 맞는 드리퍼를 추천합니다. 최소 1개는 선택되어 있어야 합니다.</p>
+          <p class="grinder-note">가지고 있는 드리퍼를 모두 고르십시오. 1개만 고르면 원두를 바꾸어도 늘 그 드리퍼로 시작하고, 2개 이상이면 그중에서 원두에 맞는 드리퍼를 추천합니다. 원두를 골라 자동 추천 레시피가 짜여도 메인 화면의 드리퍼 퀵바에서 언제든 다른 드리퍼로 바로 수정할 수 있으며, 마지막으로 고른 드리퍼가 그대로 저장됩니다. 최소 1개는 선택되어 있어야 합니다.</p>
         </div>
 
         <div class="grinder-box coffee-only">
@@ -4910,7 +4910,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.31</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.32</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4945,7 +4945,7 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 장비 고르기 (처음 한 번만)</b>
-                <p>오른쪽 위 <b>설정</b>에서 <b>내 보유 드리퍼</b>(V60·스위치·트리콜레이트·칼리타 등 9종, 복수 선택)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다. 보유 드리퍼를 1개만 고르면 원두를 바꾸어도 늘 그 드리퍼로 시작하고, 2개 이상 고르면 원두별 추천 드리퍼를 보유 목록 안에서 따릅니다. 드리퍼 사이즈(01·02·03)도 함께 고르며, 기본값은 02입니다.</p>
+                <p>오른쪽 위 <b>설정</b>에서 <b>내 보유 드리퍼</b>(V60·스위치·트리콜레이트·칼리타 등 9종, 복수 선택)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다. 보유 드리퍼를 1개만 고르면 원두를 바꾸어도 늘 그 드리퍼로 시작하고, 2개 이상 고르면 원두별 추천 드리퍼를 보유 목록 안에서 따릅니다. 원두를 골라 보유 드리퍼 중 하나로 자동 추천 레시피가 짜여도, 메인 화면의 드리퍼 퀵바에서 언제든 다른 드리퍼로 바로 수정할 수 있으며 마지막으로 고른 드리퍼가 그대로 저장됩니다. 드리퍼 사이즈(01·02·03)도 함께 고르며, 기본값은 02입니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
@@ -4976,7 +4976,7 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 내 장비 고르기 (처음 한 번)</b>
-                <p>오른쪽 위 <b data-ico="gear">설정</b>에서 내가 쓰는 <b>내 보유 드리퍼</b>와 <b>그라인더</b>를 선택합니다. 보유 드리퍼를 1개만 고르면 다음부터는 원두와 관계없이 그 드리퍼로 시작하고, 2개 이상이면 그중에서 원두에 맞는 드리퍼를 추천합니다.</p>
+                <p>오른쪽 위 <b data-ico="gear">설정</b>에서 내가 쓰는 <b>내 보유 드리퍼</b>와 <b>그라인더</b>를 선택합니다. 보유 드리퍼를 1개만 고르면 다음부터는 원두와 관계없이 그 드리퍼로 시작하고, 2개 이상이면 그중에서 원두에 맞는 드리퍼를 추천합니다. 원두를 골라 자동 추천 레시피가 짜여도 메인 화면의 드리퍼 퀵바에서 언제든 다른 드리퍼로 바로 수정할 수 있으며, 마지막으로 고른 드리퍼가 그대로 저장됩니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 배전도 · 밸런스 선택 (또는 내 원두 고르기)</b>
@@ -5777,10 +5777,10 @@
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
   const DRIP_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
   const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
-  /* ── 내 보유 드리퍼 (v1.9.31): 설정에서 복수 선택.
-     · 1개만 보유 → 원두를 바꾸어도 늘 그 드리퍼로 고정
-     · 2개 이상 보유 → 앱 시작 시 brew:dripper가 보유 목록 안이면 그것, 밖이면 보유 목록 첫 번째로 시작
-     · 원두 선택 시에는 원두 추천 드리퍼가 보유 목록 안이면 그것, 밖이면 보유 목록 중 v60/switch 우선으로 추천 ── */
+  /* ── 내 보유 드리퍼 (v1.9.31): 설정에서 복수 선택. (v1.9.32: 마지막 선택 드리퍼 최우선 유지)
+     · 앱 시작 시 brew:dripper에 유효한 드리퍼가 있으면 보유 목록 밖이어도 그 값 그대로 복원, 비어 있거나 잘못된 값일 때만 ownedDrippers[0] || "v60"
+     · 설정에서 드리퍼를 켜면 그 드리퍼로, 끄면 현재 활성 드리퍼가 꺼진 경우에만 ownedDrippers[0]으로 바꿔 brew:dripper에 저장
+     · 원두 선택 시에는 원두 추천 드리퍼가 보유 목록 안이면 그것, 밖이면 보유 목록 중 v60/switch 우선으로 추천(그 값도 brew:dripper에 저장) ── */
   const OWNED_DRIPPERS_KEY = "brew:ownedDrippers";
   const LEGACY_DEFAULT_DRIPPER_KEY = "brew:defaultDripper";
   function normalizeOwnedDrippers(list) {
@@ -5828,13 +5828,13 @@
     return ownedDrippers[0] || "v60";
   }
   let dripperSel = (function () {
-    if (ownedDrippers.length === 1) return [ownedDrippers[0]];
+    /* v1.9.32: 마지막으로 선택·수정한 드리퍼(brew:dripper)를 최우선 복원. 보유 목록 밖이어도 그대로 유지. */
     let raw = "";
     try { raw = localStorage.getItem("brew:dripper") || ""; } catch (e) { raw = ""; }
     if (raw === "all") raw = "";
     const arr = raw.split(",").map(x => x.trim()).filter(k => DRIP_ORDER.indexOf(k) >= 0);
-    const ownedPick = arr.find(k => ownedDrippers.indexOf(k) >= 0);
-    return [ownedPick || ownedDrippers[0] || "v60"];
+    if (arr.length) return [arr[0]];
+    return [ownedDrippers[0] || "v60"];
   })();
   function saveDripper() {
     try { localStorage.setItem("brew:dripper", dripperSel.join(",")); } catch (e) {}
@@ -6165,11 +6165,14 @@
     if (on) next.push(id);
     else next.splice(next.indexOf(id), 1);
     saveOwnedDrippers(next);
-    let cur = dripperPrimary();
-    if (ownedDrippers.length === 1) cur = ownedDrippers[0];
-    else if (on) cur = id;
-    else if (ownedDrippers.indexOf(cur) < 0) cur = bestOwnedDripper("");
-    dripperSel = [cur];
+    /* v1.9.32: 가장 최근 수정 동작이 brew:dripper에 그대로 남습니다.
+       · 켰을 때 → 그 드리퍼를 바로 선택
+       · 껐을 때 → 현재 활성 드리퍼가 꺼진 것이면 보유 목록 첫 번째로, 아니면 현재 활성 드리퍼 유지 */
+    if (on) {
+      dripperSel = [id];
+    } else if (dripperSel.indexOf(id) >= 0) {
+      dripperSel = [ownedDrippers[0] || "v60"];
+    }
     saveDripper();
     renderOwnedDripperPicker();
     renderBrewPanels();
