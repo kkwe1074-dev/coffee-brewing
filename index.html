@@ -3295,6 +3295,46 @@
   .brew-toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 10080; max-width: calc(100vw - 32px); padding: 10px 15px; border-radius: 999px; background: #1f1c18; color: #f5f0e8; font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.4); opacity: 0; transition: opacity .18s; pointer-events: none; }
   .brew-toast.show { opacity: 1; }
 
+  /* ===== ⏱ 차 모드 순수 타이머 · 🔔 소리/진동 알림 (v1.9.28) ===== */
+  #teaTimerBar { padding: 12px 12px 13px; margin-bottom: 12px; }
+  .tea-qt-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .tea-qt-ico { flex: 0 0 auto; width: 16px; height: 16px; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+  .tea-qt-ico .ico-svg { width: 16px; height: 16px; }
+  .tea-qt-step { flex: 0 0 auto; min-height: 34px; padding: 0 6px; border-radius: 999px; border: 1px solid rgba(134, 189, 150, .28); background: rgba(134, 189, 150, .06); color: #cfe6d6; font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .tea-qt-step:active { transform: scale(.96); background: rgba(134, 189, 150, .18); }
+  .tea-qt-time { flex: 1 1 auto; min-width: 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; letter-spacing: .01em; font-variant-numeric: tabular-nums; line-height: 1.1; color: #e8f1eb; }
+  #teaTimerBar.run .tea-qt-time { color: #6ee7b7; }
+  #teaTimerBar.done .tea-qt-time { color: #fcd34d; }
+  .tea-qt-mode { flex: 0 0 auto; display: inline-flex; padding: 2px; gap: 2px; border-radius: 999px; border: 1px solid rgba(134, 189, 150, .26); background: rgba(12, 16, 13, .55); }
+  .tea-qt-mode-btn { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .tea-qt-mode-btn .ico-svg { width: 11px; height: 11px; }
+  .tea-qt-mode-btn.on { background: rgba(110, 231, 183, .16); color: #6ee7b7; box-shadow: inset 0 0 0 1px rgba(110, 231, 183, .45); }
+  .tea-qt-presets { display: flex; gap: 4px; margin-top: 8px; }
+  .tea-qt-preset { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 2px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-family: inherit; font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tea-qt-preset.on { border-color: rgba(110, 231, 183, .65); background: rgba(110, 231, 183, .14); color: #6ee7b7; }
+  .tea-qt-preset.rec { border-style: dashed; border-color: rgba(134, 189, 150, .5); color: #a9dcb7; }
+  .tea-qt-preset.rec.on { border-style: solid; }
+  .tea-qt-preset:active { transform: scale(.97); }
+  .tea-qt-pre { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 7px; font-size: 11px; font-weight: 800; color: #fcd34d; }
+  .tea-qt-pre.hide { display: none; }
+  .tea-qt-pre .ico-svg { width: 12px; height: 12px; }
+  .tea-qt-actions { display: grid; grid-template-columns: 1.7fr 1fr; gap: 6px; margin-top: 8px; }
+  .tea-qt-actions .tm-btn { padding: 8px 10px; font-size: 12.5px; font-weight: 800; border-radius: 10px; min-height: 38px; }
+  #teaTimerBar.pre-alert { border-color: rgba(252, 211, 77, .6); }
+  #teaTimerBar.pre-alert .tea-qt-time { color: #fcd34d; }
+  @keyframes teaQtPulse { 0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, .55); } 70% { box-shadow: 0 0 0 12px rgba(110, 231, 183, 0); } 100% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0); } }
+  #teaTimerBar.pulse { animation: teaQtPulse .6s ease 2; border-color: #6ee7b7; }
+  @keyframes bsAlertPulse { 0% { box-shadow: 0 0 0 0 rgba(196, 109, 59, .55); } 70% { box-shadow: 0 0 0 14px rgba(196, 109, 59, 0); } 100% { box-shadow: 0 0 0 0 rgba(196, 109, 59, 0); } }
+  .bs-timer-card.flash { animation: bsAlertPulse .55s ease 2; border-color: var(--accent); }
+  .bs-pre-cue { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 800; letter-spacing: .01em; }
+  .bs-pre-cue.hide { display: none; }
+  .bs-pre-cue .ico-svg { width: 12px; height: 12px; }
+  .bs-timer-card.pre-alert { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(196, 109, 59, .35), 0 10px 30px rgba(36,28,22,.08); }
+  #bsSoundBtn[data-mode="vibrate"] { color: var(--accent); border-color: var(--accent); }
+  #bsSoundBtn[data-mode="off"] { opacity: .6; }
+  #bsSoundBtn > .ico-svg { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; }
+  @media (prefers-reduced-motion: reduce) { #teaTimerBar.pulse, .bs-timer-card.flash { animation: none !important; } }
+
 </style>
 </head>
 <body>
@@ -3860,7 +3900,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.27",
+            ver: "1.9.28",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4859,7 +4899,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.27</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.28</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -5249,6 +5289,25 @@
         <div id="teaInfChips" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px"></div>
         <button type="button" id="teaSaveLogBtn" class="tm-btn pri" style="width:100%;padding:10px 12px;font-size:12.5px;font-weight:800" data-ico="check">우림 일지에 기록</button>
       </section>
+
+      <section class="console" id="teaTimerBar" style="margin-bottom:12px" aria-label="간단 타이머">
+        <div class="tea-qt-top">
+          <span class="tea-qt-ico" id="teaQtIco" aria-hidden="true"></span>
+          <button type="button" id="teaQtMinus" class="tea-qt-step" aria-label="10초 줄이기">−10초</button>
+          <span class="tea-qt-time" id="teaQtTime" role="timer" aria-live="off">01:00</span>
+          <button type="button" id="teaQtPlus" class="tea-qt-step" aria-label="10초 늘리기">+10초</button>
+          <div class="tea-qt-mode" id="teaQtMode" role="group" aria-label="알림 방식">
+            <button type="button" class="tea-qt-mode-btn" data-teaalert="sound" aria-pressed="false">소리</button>
+            <button type="button" class="tea-qt-mode-btn" data-teaalert="vibrate" aria-pressed="false">진동</button>
+          </div>
+        </div>
+        <div class="tea-qt-presets" id="teaQtPresets" role="group" aria-label="타이머 시간 프리셋"></div>
+        <div class="tea-qt-pre hide" id="teaQtPre" aria-live="polite"></div>
+        <div class="tea-qt-actions">
+          <button type="button" id="teaQtStart" class="tm-btn pri">시작</button>
+          <button type="button" id="teaQtReset" class="tm-btn">초기화</button>
+        </div>
+      </section>
     </section>
 
     <section id="teaTabCellar" class="hide">
@@ -5304,7 +5363,7 @@
           <p id="bsSub">HOT · 1:15 · 하리오 스위치</p>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button class="bs-close" id="bsSoundBtn" type="button" title="구간 알림음 켜기/끄기">켜짐</button>
+          <button class="bs-close" id="bsSoundBtn" type="button" title="알림 방식 (소리 · 진동 · 꺼짐)" data-mode="sound">소리</button>
           <button class="bs-close" id="bsCloseBtn" type="button">✕ 닫기</button>
         </div>
       </div>
@@ -5326,6 +5385,7 @@
         <div class="bs-clock" id="bsClock">00:00</div>
         <div class="bs-cue hide" id="bsCue"></div>
         <div class="bs-next hide" id="bsNext" aria-live="polite"></div>
+        <div class="bs-pre-cue hide" id="bsPreCue" aria-live="polite"></div>
         <div class="bs-timer-actions">
           <button class="tm-btn" id="bsResetBtn" type="button">↺ 리셋</button>
           <button class="tm-btn pri" id="bsToggleBtn" type="button">▶ 시작</button>
@@ -5398,6 +5458,7 @@
     moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
     bell: '<path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.8 7.5-2.8 7.5h17.6S18 15 18 8.5z"/><path d="M13.7 19.5a2 2 0 0 1-3.4 0"/>',
     bellOff: '<path d="M13.7 19.5a2 2 0 0 1-3.4 0"/><path d="M17.5 14.5c.3-1.3.5-3.2.5-6a6 6 0 0 0-9.4-4.9"/><path d="M6.2 6.2C6.1 7 6 7.7 6 8.5c0 6.5-2.8 7.5-2.8 7.5h12"/><path d="M3.5 3.5l17 17"/>',
+    vibrate: '<rect x="8.5" y="5" width="7" height="14" rx="2"/><path d="M5.2 9.2v5.6M2.6 10.6v2.8M18.8 9.2v5.6M21.4 10.6v2.8"/>',
     bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>',
     users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.6a4.4 4.4 0 0 1 4.2 5.4"/>',
     trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.2 7l.9 12.5A2 2 0 0 0 9 21.4h6a2 2 0 0 0 2-1.9L17.8 7"/><path d="M10 11v6.5M14 11v6.5"/>',
@@ -5481,6 +5542,63 @@
       setTimeout(function(){ el.classList.remove("show"); setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 240); }, ms || 2400);
     } catch (e) {}
   };
+
+  /* ── 🔔 공통 알림 유틸 (소리 Web Audio · 진동) (v1.9.28) ── */
+  var BREW_ALERT_VIB = { pre: [90], step: [260, 110, 260], done: [300, 120, 300, 120, 300] };
+  var brewAlertAudioCtx = null;
+  function brewAlertEnsureAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!brewAlertAudioCtx) brewAlertAudioCtx = new AC();
+      if (brewAlertAudioCtx.state === "suspended") { try { brewAlertAudioCtx.resume(); } catch (e) {} }
+      return brewAlertAudioCtx;
+    } catch (e) { return null; }
+  }
+  function brewAlertTone(ctx, freq, startAt, dur, vol) {
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, startAt);
+    osc.frequency.setValueAtTime(freq * 1.25, startAt + Math.min(0.09, dur * 0.3));
+    g.gain.setValueAtTime(0.001, startAt);
+    g.gain.exponentialRampToValueAtTime(vol || 0.09, startAt + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + dur + 0.02);
+  }
+  function brewAlertChime(freq, kind) {
+    var ctx = brewAlertEnsureAudio();
+    if (!ctx) return false;
+    try {
+      var now = ctx.currentTime + 0.01;
+      var f = Number(freq) || 880;
+      if (kind === "done") {
+        brewAlertTone(ctx, f, now, 0.42, 0.11);
+        brewAlertTone(ctx, f * 1.25, now + 0.24, 0.42, 0.11);
+        brewAlertTone(ctx, f * 1.5, now + 0.48, 0.6, 0.12);
+      } else if (kind === "tea") {
+        brewAlertTone(ctx, 659.25, now, 0.5, 0.1);
+        brewAlertTone(ctx, 783.99, now + 0.2, 0.5, 0.1);
+        brewAlertTone(ctx, 1046.5, now + 0.4, 0.7, 0.11);
+      } else {
+        brewAlertTone(ctx, f, now, 0.3, 0.09);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function brewAlertVibrate(pattern) {
+    try {
+      if (navigator.vibrate && typeof navigator.vibrate === "function") return !!navigator.vibrate(pattern);
+    } catch (e) {}
+    return false;
+  }
+  window.BREW_ALERT_VIB = BREW_ALERT_VIB;
+  window.brewAlertEnsureAudio = brewAlertEnsureAudio;
+  window.brewAlertChime = brewAlertChime;
+  window.brewAlertVibrate = brewAlertVibrate;
   window.__brewShareOpenLinkModal = function(url, copied, summaryHtml) {
     try {
       var old = document.getElementById("brewShareLinkModal");
@@ -8880,54 +8998,87 @@
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
   const bsSoundBtn = document.getElementById("bsSoundBtn");
-  let soundOn = (function () { try { return localStorage.getItem("brew:sound") !== "0"; } catch (e) { return true; } })();
-  let audioCtx = null;
+  const BREW_SOUND_MODES = ["sound", "vibrate", "off"];
+  let soundMode = (function () {
+    try {
+      const saved = localStorage.getItem("brew:soundMode");
+      if (saved === "sound" || saved === "vibrate" || saved === "off") return saved;
+      return localStorage.getItem("brew:sound") === "0" ? "off" : "sound";
+    } catch (e) { return "sound"; }
+  })();
   let lastChimeStepIdx = -1;
+  let lastPreAlertKey = "";
+  let bsFlashTimer = null;
+  function soundModeLabel(m) { return m === "vibrate" ? "진동" : (m === "off" ? "꺼짐" : "소리"); }
   function updateSoundBtn() {
     if (!bsSoundBtn) return;
-    bsSoundBtn.innerHTML = icoText(soundOn ? "🔔 켜짐" : "🔕 꺼짐");
-    bsSoundBtn.style.opacity = soundOn ? "1" : "0.65";
+    const ic = soundMode === "vibrate" ? "vibrate" : (soundMode === "off" ? "bellOff" : "bell");
+    bsSoundBtn.innerHTML = svgIcon(ic) + "<span>" + soundModeLabel(soundMode) + "</span>";
+    bsSoundBtn.dataset.mode = soundMode;
+    bsSoundBtn.title = "알림 방식: " + soundModeLabel(soundMode) + " (누르면 소리 → 진동 → 꺼짐 순서로 바뀝니다)";
+    bsSoundBtn.style.opacity = soundMode === "off" ? "0.65" : "1";
+  }
+  function saveSoundMode() {
+    try {
+      localStorage.setItem("brew:soundMode", soundMode);
+      localStorage.setItem("brew:sound", soundMode === "off" ? "0" : "1");
+    } catch (e) {}
+  }
+  function bsFlashCard() {
+    try {
+      const card = document.getElementById("bsTimerCard");
+      if (!card) return;
+      card.classList.remove("flash");
+      void card.offsetWidth;
+      card.classList.add("flash");
+      if (bsFlashTimer) clearTimeout(bsFlashTimer);
+      bsFlashTimer = setTimeout(() => { const c2 = document.getElementById("bsTimerCard"); if (c2) c2.classList.remove("flash"); }, 1400);
+    } catch (e) {}
   }
   function playStepChime(freq) {
-    if (!soundOn) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq || 880, now);
-      osc.frequency.setValueAtTime((freq || 880) * 1.25, now + 0.09);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.3);
-    } catch (e) {}
+    if (soundMode !== "sound") return;
+    brewAlertChime(freq || 880, "step");
+  }
+  function fireBrewStepAlert(isDoneStep, curIdx) {
+    const freq = curIdx === 0 ? 1046 : 880;
+    if (soundMode === "sound") {
+      brewAlertChime(freq, isDoneStep ? "done" : "step");
+      return;
+    }
+    if (soundMode !== "vibrate") return;
+    if (isDoneStep) {
+      brewAlertVibrate(BREW_ALERT_VIB.done);
+      bsFlashCard();
+      if (window.brewToast) window.brewToast("추출 시간이 끝났습니다. 드로다운이 끝나면 추출 완료를 눌러 주십시오.");
+    } else {
+      brewAlertVibrate(BREW_ALERT_VIB.step);
+      bsFlashCard();
+      if (window.brewToast) window.brewToast(curIdx === 0 ? "추출을 시작합니다." : "다음 단계로 넘어갑니다.");
+    }
+  }
+  function fireBrewPreAlert() {
+    if (soundMode === "vibrate") brewAlertVibrate(BREW_ALERT_VIB.pre);
   }
   updateSoundBtn();
   if (bsSoundBtn) {
     bsSoundBtn.addEventListener("click", () => {
-      soundOn = !soundOn;
-      try { localStorage.setItem("brew:sound", soundOn ? "1" : "0"); } catch (e) {}
+      const i = BREW_SOUND_MODES.indexOf(soundMode);
+      soundMode = BREW_SOUND_MODES[(i + 1) % BREW_SOUND_MODES.length];
+      saveSoundMode();
       updateSoundBtn();
-      if (soundOn) playStepChime(880);
+      if (soundMode === "sound") {
+        brewAlertEnsureAudio();
+        brewAlertChime(880, "step");
+      } else if (soundMode === "vibrate") {
+        brewAlertVibrate(BREW_ALERT_VIB.pre);
+      }
     });
   }
   const bsToggleBtnRef = document.getElementById("bsToggleBtn");
   if (bsToggleBtnRef) {
     bsToggleBtnRef.addEventListener("click", () => {
-      try {
-        if (!soundOn) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC && !audioCtx) audioCtx = new AC();
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-      } catch (e) {}
+      if (soundMode !== "sound") return;
+      try { brewAlertEnsureAudio(); } catch (e) {}
     });
   }
 
@@ -8957,10 +9108,23 @@
         bsNext.classList.remove("soon", "done");
         bsNext.innerHTML = "";
       };
+      const preCueEl = document.getElementById("bsPreCue");
+      const setPreCue = (on) => {
+        if (preCueEl) {
+          preCueEl.classList.toggle("hide", !on);
+          if (on && !preCueEl.dataset.ready) {
+            preCueEl.innerHTML = svgIcon("timer") + "<span>10초 후 알림</span>";
+            preCueEl.dataset.ready = "1";
+          }
+        }
+        const bc = document.getElementById("bsTimerCard");
+        if (bc) bc.classList.toggle("pre-alert", !!on);
+      };
       if (!steps.length || (!tmRunning && sec === 0 && tmPrepLeft === 0)) {
         bsCue.classList.add("hide");
         bsCue.classList.remove("soon");
         hideNext();
+        setPreCue(false);
         return;
       }
       const getStepInfo = el => {
@@ -9053,11 +9217,13 @@
       }
       if (tmRunning && curIdx >= 0 && curIdx !== lastChimeStepIdx) {
         lastChimeStepIdx = curIdx;
-        playStepChime(curIdx === 0 ? 1046 : 880);
+        fireBrewStepAlert(getStepInfo(steps[curIdx]).isFinal, curIdx);
       } else if (!tmRunning && sec === 0) {
         lastChimeStepIdx = -1;
+        lastPreAlertKey = "";
       }
       const nextStep = curIdx + 1 < steps.length ? steps[curIdx + 1] : null;
+      let preOn = false;
       if (curIdx >= 0) {
         const curInfo = getStepInfo(steps[curIdx]);
         bsCue.classList.remove("hide", "soon");
@@ -9067,6 +9233,15 @@
           const nextInfo = getStepInfo(nextStep);
           const diff = nextInfo.sec - sec;
           setNext(nextInfo, diff > 0 ? diff : 0, false);
+          const segLen = nextInfo.sec - curInfo.sec;
+          if (tmRunning && diff > 0 && diff <= 10 && segLen >= 15) {
+            preOn = true;
+            const preKey = curIdx + ":" + nextInfo.sec;
+            if (lastPreAlertKey !== preKey) {
+              lastPreAlertKey = preKey;
+              fireBrewPreAlert();
+            }
+          }
         } else {
           setNext(null, null, true);
         }
@@ -9075,6 +9250,7 @@
         bsCue.classList.remove("soon");
         hideNext();
       }
+      setPreCue(preOn);
     }
   }
 
@@ -10486,6 +10662,12 @@
       if (coffeeMain) coffeeMain.classList.toggle("hide", tName !== "brew");
       if (coffeeBeans) coffeeBeans.classList.toggle("hide", tName !== "beans");
       if (coffeeLog) coffeeLog.classList.toggle("hide", tName !== "log");
+      if (typeof teaQtStopTimer === "function") {
+        teaQtStopTimer();
+        teaQtRem = teaQtDur;
+        teaQtPreFired = false;
+        if (typeof renderTeaQuickTimer === "function") renderTeaQuickTimer();
+      }
     }
   }
   document.addEventListener("click", (e) => {
@@ -10765,6 +10947,179 @@
     if (tv) tv.textContent = fmtTeaSec(teaRemSec);
   }
 
+  /* ── ⏱ 차 모드 순수 독립 타이머 · 소리/진동 (v1.9.28) ── */
+  const TEA_QT_PRESETS = [30, 60, 120, 180];
+  let teaQtDur = 60;
+  let teaQtRem = 60;
+  let teaQtIv = null;
+  let teaQtRunning = false;
+  let teaQtPreFired = false;
+  let teaQtPulseTimer = null;
+  let teaQtMode = (function () {
+    try { return localStorage.getItem("tea:alertMode") === "vibrate" ? "vibrate" : "sound"; }
+    catch (e) { return "sound"; }
+  })();
+  function teaQtSuggestedSec() {
+    const T = curTeaObj();
+    const list = (typeof teaInfusionsNow === "function" ? teaInfusionsNow(T) : T.infusions) || [];
+    for (let i = 0; i < list.length; i++) {
+      const n = Math.round(Number(list[i]) || 0);
+      if (n >= 30) return n;
+    }
+    return 60;
+  }
+  function teaQtShort(sec) {
+    sec = Math.round(Number(sec) || 0);
+    if (sec >= 60) return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+    return sec + "초";
+  }
+  function teaQtStopTimer() {
+    teaQtRunning = false;
+    if (teaQtIv) { clearInterval(teaQtIv); teaQtIv = null; }
+  }
+  function teaQtSaveMode() { try { localStorage.setItem("tea:alertMode", teaQtMode); } catch (e) {} }
+  function teaQtPulse() {
+    const bar = document.getElementById("teaTimerBar");
+    if (!bar) return;
+    bar.classList.remove("pulse");
+    void bar.offsetWidth;
+    bar.classList.add("pulse");
+    if (teaQtPulseTimer) clearTimeout(teaQtPulseTimer);
+    teaQtPulseTimer = setTimeout(function () { const b2 = document.getElementById("teaTimerBar"); if (b2) b2.classList.remove("pulse"); }, 1400);
+  }
+  function teaQtAlertPre() {
+    if (teaQtMode === "vibrate") brewAlertVibrate(BREW_ALERT_VIB.pre);
+  }
+  function teaQtAlertDone() {
+    if (teaQtMode === "vibrate") {
+      brewAlertVibrate(BREW_ALERT_VIB.done);
+    } else {
+      brewAlertEnsureAudio();
+      brewAlertChime(1046, "tea");
+    }
+    teaQtPulse();
+    if (window.brewToast) window.brewToast("타이머가 끝났습니다. 차를 내리십시오.");
+  }
+  function teaQtSetDur(sec) {
+    const n = Math.max(10, Math.min(1800, Math.round(Number(sec) || 0)));
+    teaQtStopTimer();
+    teaQtDur = n;
+    teaQtRem = n;
+    teaQtPreFired = false;
+    renderTeaQuickTimer();
+  }
+  function teaQtResetForTea() {
+    teaQtStopTimer();
+    teaQtDur = teaQtSuggestedSec();
+    teaQtRem = teaQtDur;
+    teaQtPreFired = false;
+    const bar = document.getElementById("teaTimerBar");
+    if (bar) bar.classList.remove("done", "pulse", "pre-alert", "run");
+    renderTeaQuickTimer();
+  }
+  function teaQtTick() {
+    teaQtRem = Math.max(0, teaQtRem - 1);
+    if (teaQtRem === 10 && teaQtDur >= 15 && !teaQtPreFired) {
+      teaQtPreFired = true;
+      teaQtAlertPre();
+    }
+    if (teaQtRem <= 0) {
+      teaQtStopTimer();
+      renderTeaQuickTimer();
+      teaQtAlertDone();
+      return;
+    }
+    renderTeaQuickTimer();
+  }
+  function teaQtToggleStart() {
+    if (teaQtRunning) {
+      teaQtStopTimer();
+      renderTeaQuickTimer();
+      return;
+    }
+    if (teaQtRem <= 0) { teaQtRem = teaQtDur; teaQtPreFired = false; }
+    if (teaQtRem === teaQtDur) teaQtPreFired = false;
+    if (teaQtMode !== "vibrate") brewAlertEnsureAudio();
+    teaQtRunning = true;
+    const bar = document.getElementById("teaTimerBar");
+    if (bar) bar.classList.remove("done", "pulse");
+    teaQtIv = setInterval(teaQtTick, 1000);
+    renderTeaQuickTimer();
+  }
+  function teaQtRenderPresets() {
+    const host = document.getElementById("teaQtPresets");
+    if (!host) return;
+    const sug = teaQtSuggestedSec();
+    const isRec = TEA_QT_PRESETS.indexOf(sug) < 0;
+    const items = TEA_QT_PRESETS.slice();
+    if (isRec) { items.push(sug); items.sort(function (a, b) { return a - b; }); }
+    host.innerHTML = "";
+    items.forEach(function (sec) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tea-qt-preset" + ((sec === sug && isRec) ? " rec" : "") + (teaQtDur === sec ? " on" : "");
+      b.dataset.teaQtPreset = String(sec);
+      b.textContent = teaQtShort(sec) + ((sec === sug && isRec) ? " 추천" : "");
+      b.setAttribute("aria-pressed", teaQtDur === sec ? "true" : "false");
+      b.onclick = function () { teaQtSetDur(sec); };
+      host.appendChild(b);
+    });
+  }
+  function renderTeaQuickTimer() {
+    const timeEl = document.getElementById("teaQtTime");
+    const startBtn = document.getElementById("teaQtStart");
+    const bar = document.getElementById("teaTimerBar");
+    const preEl = document.getElementById("teaQtPre");
+    if (timeEl) timeEl.textContent = fmtTeaSec(teaQtRem);
+    const pre = teaQtRunning && teaQtRem > 0 && teaQtRem <= 10 && teaQtDur >= 15;
+    if (bar) {
+      bar.classList.toggle("run", teaQtRunning);
+      bar.classList.toggle("done", !teaQtRunning && teaQtRem <= 0);
+      bar.classList.toggle("pre-alert", pre);
+    }
+    if (preEl) {
+      preEl.classList.toggle("hide", !pre);
+      if (pre && !preEl.dataset.ready) { preEl.innerHTML = svgIcon("timer") + "<span>10초 후 알림</span>"; preEl.dataset.ready = "1"; }
+    }
+    if (startBtn) startBtn.textContent = teaQtRunning ? "일시정지" : (teaQtRem <= 0 ? "다시 시작" : (teaQtRem < teaQtDur ? "계속" : "시작"));
+    teaQtRenderPresets();
+    document.querySelectorAll("#teaQtMode [data-teaalert]").forEach(function (b) {
+      const on = b.getAttribute("data-teaalert") === teaQtMode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function initTeaQuickTimer() {
+    const icoHost = document.getElementById("teaQtIco");
+    if (icoHost) icoHost.innerHTML = svgIcon("timer");
+    document.querySelectorAll("#teaQtMode [data-teaalert]").forEach(function (b) {
+      const m = b.getAttribute("data-teaalert") === "vibrate" ? "vibrate" : "sound";
+      b.innerHTML = svgIcon(m === "vibrate" ? "vibrate" : "bell") + "<span>" + (m === "vibrate" ? "진동" : "소리") + "</span>";
+      b.onclick = function () {
+        teaQtMode = m;
+        teaQtSaveMode();
+        if (teaQtMode === "vibrate") {
+          brewAlertVibrate(BREW_ALERT_VIB.pre);
+        } else {
+          brewAlertEnsureAudio();
+          brewAlertChime(880, "step");
+        }
+        renderTeaQuickTimer();
+      };
+    });
+    const minus = document.getElementById("teaQtMinus");
+    const plus = document.getElementById("teaQtPlus");
+    const start = document.getElementById("teaQtStart");
+    const reset = document.getElementById("teaQtReset");
+    if (minus) minus.onclick = function () { teaQtSetDur(teaQtDur - 10); };
+    if (plus) plus.onclick = function () { teaQtSetDur(teaQtDur + 10); };
+    if (start) start.onclick = teaQtToggleStart;
+    if (reset) reset.onclick = function () { teaQtSetDur(teaQtDur); };
+    teaQtDur = teaQtSuggestedSec();
+    teaQtRem = teaQtDur;
+    renderTeaQuickTimer();
+  }
+
   function renderTeaQuickBar() {
     const qb = document.getElementById("teaQuickBar");
     if (!qb) return;
@@ -10793,6 +11148,7 @@
         teaCheckedPours = [];
         teaRinseDone = false;
         resetTeaStepSec();
+        teaQtResetForTea();
         renderTeaBrew();
       };
       qb.appendChild(b);
@@ -10866,6 +11222,7 @@
       teaCheckedPours = [];
       teaRinseDone = false;
       resetTeaStepSec();
+      teaQtResetForTea();
       renderTeaBrew();
     };
     el.append(ico, body, clr);
@@ -10925,6 +11282,7 @@
           }
           try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
           resetTeaStepSec();
+          teaQtResetForTea();
           renderTeaBrew();
         };
         tg.appendChild(b);
@@ -10958,6 +11316,7 @@
           }
           try { localStorage.setItem("tea:vessel", teaVesselId); } catch (e) {}
           renderTeaBrew();
+          teaQtResetForTea();
         };
         vg.appendChild(b);
       });
@@ -11047,6 +11406,7 @@
     }
     const tv = document.getElementById("teaTimerVal");
     if (tv && !teaRunning) tv.textContent = fmtTeaSec(teaRemSec);
+    renderTeaQuickTimer();
     const tShare = document.getElementById("teaShareBtn");
     if (tShare && !tShare.dataset.bound) {
       tShare.dataset.bound = "1";
@@ -11111,6 +11471,7 @@
       teaCheckedPours = [];
       teaRinseDone = false;
       resetTeaStepSec();
+      teaQtResetForTea();
       switchTeaTab("brew");
       renderTeaAll();
     };
@@ -11133,6 +11494,7 @@
         teaCheckedPours = [];
         teaRinseDone = false;
         resetTeaStepSec();
+        teaQtResetForTea();
       }
       if (teaCellarEditingId != null && String(teaCellarEditingId) === String(c.id)) {
         if (typeof resetTeaCellarForm === "function") resetTeaCellarForm();
@@ -11278,6 +11640,7 @@
           localStorage.setItem("tea:ratio", String(teaRatio));
         } catch (e) {}
         resetTeaStepSec();
+        teaQtResetForTea();
         renderTeaBrew();
         switchTeaTab("brew");
       };
@@ -11311,6 +11674,12 @@
     const bEl = document.getElementById("teaTabBrew"); if (bEl) bEl.classList.toggle("hide", t !== "brew");
     const cEl = document.getElementById("teaTabCellar"); if (cEl) cEl.classList.toggle("hide", t !== "cellar");
     const lEl = document.getElementById("teaTabLog"); if (lEl) lEl.classList.toggle("hide", t !== "log");
+    if (t !== "brew" && typeof teaQtStopTimer === "function") {
+      teaQtStopTimer();
+      teaQtRem = teaQtDur;
+      teaQtPreFired = false;
+      if (typeof renderTeaQuickTimer === "function") renderTeaQuickTimer();
+    }
   }
   const teaTabsEl = document.getElementById("teaTabs");
   if (teaTabsEl) teaTabsEl.addEventListener("click", (e) => {
@@ -11711,6 +12080,7 @@
           teaCheckedPours = [];
           teaRinseDone = false;
           resetTeaStepSec();
+          teaQtResetForTea();
         }
       }
     } else {
@@ -11767,12 +12137,14 @@
       teaInfIdx = 0;
       teaCheckedPours = [];
       resetTeaStepSec();
+      teaQtResetForTea();
       switchTeaTab("brew");
       renderTeaAll();
       return true;
     } catch (e) { return false; }
   };
 
+  initTeaQuickTimer();
   resetTeaStepSec();
   applyAppMode();
 })();
