@@ -3911,7 +3911,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.32",
+            ver: "1.9.33",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -3953,6 +3953,9 @@
         });
       }, typeof delay === "number" ? delay : 1500);
     }
+    /* v1.9.33: 드리퍼 등 즉시 반영이 중요한 변경은 기본 디바운스(1500ms)를 기다리지 않고 150ms 뒤 클라우드에 올린다.
+       (앱을 바로 닫아도 클라우드에 반영되도록 일반 스크립트의 saveDripper · saveOwnedDrippers · saveDripperSize에서 호출) */
+    window.__brewFlushCloudSync = function(){ scheduleBrewSync(150); };
     try {
       localStorage.setItem = function(k, v){
         _brewOrigSet(k, v);
@@ -4031,13 +4034,38 @@
       const localAt = Number((function(){ try { return localStorage.getItem(BREW_SYNC_LOCAL_AT); } catch (e) { return "0"; } })() || 0);
       const remoteAt = Number(remoteUpdatedAt || 0);
       const remoteWins = remoteAt > localAt;
+      /* v1.9.33: 드리퍼·보유 드리퍼는 문서 전체 updatedAt 대신 개별 변경 시각(brew:dripperAt · brew:ownedDrippersAt)으로 승자를 정한다.
+         한쪽에만 시각이 있으면 그쪽이 이기고, 양쪽에 있으면 더 최신 시각을 가진 쪽이 이긴다. 시각 키 자체도 같은 승자를 따른다. */
+      const BREW_TS_PAIR = { "brew:dripper": "brew:dripperAt", "brew:ownedDrippers": "brew:ownedDrippersAt" };
+      const BREW_TS_VALUE = { "brew:dripperAt": 1, "brew:ownedDrippersAt": 1 };
       Object.keys(rData).forEach((k) => {
         if (!brewSyncEligibleKey(k)) return;
         if (SYNC_LIST_KEYS.indexOf(k) >= 0) return;
+        if (BREW_TS_VALUE[k]) return; /* 시각 키는 대응 값 키의 승자를 따라 별도 처리 */
         const rv = rData[k];
         if (rv === null || rv === undefined) return;
         const lv = merged[k];
         if (lv === undefined || lv === null) return;
+        if (BREW_TS_PAIR[k]) {
+          const tsKey = BREW_TS_PAIR[k];
+          const ltsRaw = local[tsKey];
+          const rtsRaw = rData[tsKey];
+          const lt = brewTsNum(ltsRaw);
+          const rt = brewTsNum(rtsRaw);
+          const sameVal = String(lv) === String(rv);
+          let pickRemote;
+          if (rt > 0 && lt === 0) pickRemote = true;
+          else if (lt > 0 && rt === 0) pickRemote = false;
+          else if (rt > lt) pickRemote = true;
+          else if (lt > rt) pickRemote = false;
+          else if (sameVal) pickRemote = false;
+          else pickRemote = remoteWins;
+          if (pickRemote && !sameVal) setIfDiff(k, String(rv));
+          const winTsRaw = pickRemote ? rtsRaw : ltsRaw;
+          const winTs = pickRemote ? rt : lt;
+          if (winTs > 0 && winTsRaw !== undefined && winTsRaw !== null) setIfDiff(tsKey, String(winTsRaw));
+          return;
+        }
         if (String(lv) === String(rv)) return;
         if (k.indexOf("bean:") === 0 || k.indexOf("brewlog:") === 0) {
           const kind = k.indexOf("bean:") === 0 ? "bean" : "brewlog";
@@ -4910,7 +4938,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.32</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.33</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -5777,7 +5805,7 @@
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
   const DRIP_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
   const DRIP_LABELS = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
-  /* ── 내 보유 드리퍼 (v1.9.31): 설정에서 복수 선택. (v1.9.32: 마지막 선택 드리퍼 최우선 유지)
+  /* ── 내 보유 드리퍼 (v1.9.31): 설정에서 복수 선택. (v1.9.32: 마지막 선택 드리퍼 최우선 유지 · v1.9.33: 변경 시각 기록·즉시 클라우드 반영)
      · 앱 시작 시 brew:dripper에 유효한 드리퍼가 있으면 보유 목록 밖이어도 그 값 그대로 복원, 비어 있거나 잘못된 값일 때만 ownedDrippers[0] || "v60"
      · 설정에서 드리퍼를 켜면 그 드리퍼로, 끄면 현재 활성 드리퍼가 꺼진 경우에만 ownedDrippers[0]으로 바꿔 brew:dripper에 저장
      · 원두 선택 시에는 원두 추천 드리퍼가 보유 목록 안이면 그것, 밖이면 보유 목록 중 v60/switch 우선으로 추천(그 값도 brew:dripper에 저장) ── */
@@ -5812,6 +5840,9 @@
     const norm = normalizeOwnedDrippers(list);
     ownedDrippers = norm.length ? norm : ["v60"];
     try { localStorage.setItem(OWNED_DRIPPERS_KEY, JSON.stringify(ownedDrippers)); } catch (e) {}
+    /* v1.9.33: 보유 드리퍼 변경 시각(brew:ownedDrippersAt)을 함께 기록하고 거의 즉시 클라우드에 올린다. */
+    try { localStorage.setItem("brew:ownedDrippersAt", String(Date.now())); } catch (e) {}
+    try { if (typeof window.__brewFlushCloudSync === "function") window.__brewFlushCloudSync(); } catch (e) {}
   }
   function beanProfileDripperKey(prof) {
     const d = (prof && prof.dripper) ? String(prof.dripper) : "";
@@ -5838,6 +5869,10 @@
   })();
   function saveDripper() {
     try { localStorage.setItem("brew:dripper", dripperSel.join(",")); } catch (e) {}
+    /* v1.9.33: 드리퍼 변경 시각(brew:dripperAt)을 함께 기록하고 거의 즉시 클라우드에 올린다.
+       (문서 전체 updatedAt과 무관하게 최신 드리퍼 선택이 클라우드 병합에서 이기도록) */
+    try { localStorage.setItem("brew:dripperAt", String(Date.now())); } catch (e) {}
+    try { if (typeof window.__brewFlushCloudSync === "function") window.__brewFlushCloudSync(); } catch (e) {}
   }
   function dripperAll() { return dripperSel.length === DRIP_ORDER.length; }
   function dripperPrimary() { return dripperSel[0] || "switch"; }
@@ -5868,6 +5903,8 @@
     if (!DRIPPER_SIZES[v]) return;
     dripperSize = v;
     try { localStorage.setItem(DRIPPER_SIZE_KEY, v); } catch (e) {}
+    /* v1.9.33: 드리퍼 사이즈 변경도 바로 클라우드에 반영 */
+    try { if (typeof window.__brewFlushCloudSync === "function") window.__brewFlushCloudSync(); } catch (e) {}
   }
   function dripperSizeInfo() { return DRIPPER_SIZES[dripperSize] || DRIPPER_SIZES["02"]; }
   function sizeClock(sec) {
