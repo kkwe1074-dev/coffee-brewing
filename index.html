@@ -56,7 +56,7 @@
     line-height: 1.5;
   }
   body {
-    padding: 16px 16px calc(98px + env(safe-area-inset-bottom));
+    padding: 16px 16px calc(118px + env(safe-area-inset-bottom, 0px));
     max-width: 960px;
     margin: 0 auto;
   }
@@ -713,7 +713,8 @@
     color: var(--muted);
   }
 
-  .rcp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+  #brewGuide { padding-bottom: 12px; }
+  .rcp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; padding-bottom: 10px; }
   @media (min-width: 720px) {
     .rcp-grid { grid-template-columns: 1fr 1fr; align-items: start; }
     .rcp-grid.single { grid-template-columns: 1fr; }
@@ -1693,21 +1694,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+  }
+  .bs-head-info {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .bs-head-info h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: clamp(15px, 4.5vw, 18px);
     font-weight: 800;
     color: var(--ink);
     letter-spacing: -0.02em;
+    line-height: 1.28;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .bs-head-info p {
     margin: 3px 0 0;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
+  .bs-head-info p .bs-sub-item { display: inline-block; white-space: nowrap; }
+  .bs-head-info p .bs-sub-item .ico-svg { vertical-align: -2px; margin-right: 2px; }
+  .bs-head-info p .bs-sub-sep { opacity: .65; }
   .bs-close {
     border: 1px solid var(--line);
     background: var(--surface);
@@ -1813,8 +1828,8 @@
     justify-content: center;
   }
   .bs-cue {
-    margin: 0 0 16px;
-    padding: 12px 14px;
+    margin: 0 0 8px;
+    padding: 11px 13px;
     border-radius: 12px;
     background: var(--surface-2);
     border: 1px solid var(--line);
@@ -1829,25 +1844,72 @@
     background: var(--accent-soft);
     border-color: var(--accent);
     color: var(--accent);
-    font-size: 15.5px;
   }
   .bs-cue.hide { display: none; }
+  .bs-cue-main { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bs-cue-g {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     color: var(--accent);
     margin: 0 2px;
   }
   .bs-cue-sub {
     display: block;
-    margin-top: 4px;
+    margin-top: 3px;
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
     line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .bs-cue.soon .bs-cue-sub { color: var(--accent); opacity: 0.88; }
+  /* 다음 단계 예고 (타이머 진행 중 현재 단계 아래) */
+  .bs-next {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 0 0 14px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    font-variant-numeric: tabular-nums;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .bs-next.hide { display: none; }
+  .bs-next-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  .bs-next-time { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--ink); }
+  .bs-next-cum b { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--accent); }
+  .bs-next-act { color: var(--ink); font-weight: 700; }
+  .bs-next-rem { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--muted); }
+  .bs-next-sep { opacity: .45; }
+  .bs-next.soon { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .bs-next.soon .bs-next-label { background: var(--accent); color: #fff; }
+  .bs-next.soon .bs-next-time, .bs-next.soon .bs-next-act, .bs-next.soon .bs-next-rem { color: var(--accent); }
+  .bs-next.done { border-style: solid; border-color: var(--line); background: var(--surface-2); }
+  .bs-next.done .bs-next-label { background: var(--ink); color: var(--surface); }
+  .bs-next.done .bs-next-act { color: var(--ink); font-weight: 700; }
   .bs-confirm-bar {
     margin-top: 10px;
     padding: 10px 12px;
@@ -2428,7 +2490,7 @@
   @media (hover: hover) { .drip-chip:not(.readonly):hover { border-color: var(--ink); color: var(--ink); } }
 
   /* 레시피 카드 */
-  .rcp { padding: 16px 15px 15px; }
+  .rcp { padding: 16px 15px 18px; }
   .rcp h3 { font-size: 19px; line-height: 1.28; letter-spacing: -0.005em; }
   .rcp .sub { margin-top: 5px; }
   .rcp-top { gap: 12px; }
@@ -3151,11 +3213,24 @@
   .tea-taste-slot { margin-bottom: 10px; }
   .tea-taste-slot .taste-banner { margin-bottom: 0; }
   .tea-log-taste { margin-top: 8px; }
-  .bf-scan-preview { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
-  .bf-scan-preview.hide { display: none; }
-  .bf-scan-preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: 0 0 auto; background: #000; }
-  .bf-scan-preview .bsp-txt { min-width: 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
-  .bf-scan-preview .bsp-txt b { display: block; font-size: 12px; color: var(--ink); margin-bottom: 2px; }
+  .bf-scan-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 12px; border: 1px dashed var(--line); background: var(--surface-2); }
+  .bf-scan-card.has-photo { border-style: solid; }
+  .bf-scan-head { flex: 1 1 auto; min-width: 0; }
+  .bf-scan-title { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+  .bf-scan-status { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .bf-scan-card img { display: none; width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: 0 0 auto; background: #000; }
+  .bf-scan-card.has-photo img { display: block; }
+  .bf-scan-card.has-photo .bf-scan-title { display: none; }
+  .bf-scan-card.has-photo .bf-scan-status { margin-top: 0; font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bf-scan-card.pending .bf-scan-status { color: var(--accent); }
+  .bf-scan-btn { flex: 0 0 auto; padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+  .gear-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; }
+  .gear-row + .gear-row { border-top: 1px solid var(--line); }
+  .gear-row-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .gear-row-txt b { font-size: 12.5px; color: var(--ink); }
+  .gear-row-txt span { font-size: 11px; line-height: 1.4; color: var(--muted); word-break: keep-all; }
+  .gear-row .tm-btn { flex: 0 0 auto; padding: 7px 11px; font-size: 11.5px; }
+  body.tea-theme #quickScanBtn { display: none; }
   .taste-chip { min-height: 34px; }
   .share-summary { margin: 10px 0 0; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 1.62; color: var(--ink); word-break: keep-all; }
   .share-summary b { color: var(--accent); }
@@ -3209,12 +3284,44 @@
         var g = document.getElementById("authGate");
         if (g) g.classList.remove("on");
       }
+      try {
+        if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
+      } catch (e) {}
     })();
   </script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, isSignInWithEmailLink, signInWithEmailLink } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    /* 오프라인(미니앱 포함)에서도 localStorage 폴백으로 동작하도록 Firebase 모듈을 동적 import로 감쌉니다. */
+    let initializeApp, getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, isSignInWithEmailLink, signInWithEmailLink, getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection;
+    async function bootBrewCloud(){
+      try {
+        const mods = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        const mApp = mods[0], mAuth = mods[1], mDb = mods[2];
+        initializeApp = mApp.initializeApp;
+        getAuth = mAuth.getAuth; setPersistence = mAuth.setPersistence; browserLocalPersistence = mAuth.browserLocalPersistence;
+        GoogleAuthProvider = mAuth.GoogleAuthProvider; onAuthStateChanged = mAuth.onAuthStateChanged;
+        signInWithPopup = mAuth.signInWithPopup; signInWithRedirect = mAuth.signInWithRedirect;
+        getRedirectResult = mAuth.getRedirectResult; signOut = mAuth.signOut;
+        signInWithEmailAndPassword = mAuth.signInWithEmailAndPassword;
+        createUserWithEmailAndPassword = mAuth.createUserWithEmailAndPassword;
+        sendPasswordResetEmail = mAuth.sendPasswordResetEmail;
+        isSignInWithEmailLink = mAuth.isSignInWithEmailLink;
+        signInWithEmailLink = mAuth.signInWithEmailLink;
+        getFirestore = mDb.getFirestore; doc = mDb.doc; getDoc = mDb.getDoc; getDocs = mDb.getDocs;
+        setDoc = mDb.setDoc; addDoc = mDb.addDoc; updateDoc = mDb.updateDoc; deleteDoc = mDb.deleteDoc; collection = mDb.collection;
+      } catch (e) {
+        try {
+          window.BrewCloud = { ready: false, pending: false, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
+          var st = document.getElementById("cloudSyncStatus");
+          if (st) st.textContent = "오프라인 모드 · 이 기기에 저장됩니다";
+          var nb = document.getElementById("cloudSyncNowBtn");
+          if (nb) nb.style.display = "none";
+        } catch (e2) {}
+        return;
+      }
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtR9Rq5hj0zfRqEznNnppo1ceR8TsZawY",
@@ -3586,80 +3693,277 @@
     };
     window.BREW_ADMIN = false;
 
-    window.BrewCloud = {
-      load: async function(){
-        const u = auth.currentUser;
-        const email = (u && u.email) ? String(u.email).trim().toLowerCase() : "";
-        if (!email) return null;
-        try {
-          const snap = await getDoc(doc(db, "brewing_userdata", email));
-          return snap.exists() ? (snap.data() || null) : null;
-        } catch (e) { return null; }
-      },
-      save: async function(payload){
-        const u = auth.currentUser;
-        const email = (u && u.email) ? String(u.email).trim().toLowerCase() : "";
-        if (!email) return false;
-        try {
-          await setDoc(doc(db, "brewing_userdata", email), { data: payload, updatedAt: Date.now() });
-          return true;
-        } catch (e) { return false; }
-      }
-    };
-
+    /* ── ☁️ 클라우드 동기화 (v1.9.25) ──
+       Firestore 경로: brewing_userdata/{소문자 이메일} — firestore.rules에서 허용된 경로
+       (allow read, write: request.auth != null && 이메일 일치).
+       저장: 내 원두(bean:*, bean_custom_ids) · 추출 일지(brewlog:*, brew_log_ids)
+             · 차 우림 일지/찻장(tea:logs, tea:cellar) · 입맛 학습(brew:taste_learn, tea:taste_learn)
+             · 드리퍼 사이즈·비율 등 brew:* / tea:* 설정 전부.
+       비로그인 · 오프라인(미니앱)에서는 localStorage만 사용한다. */
+    const BREW_SYNC_LOCAL_AT = "brew:sync_localAt";
+    const BREW_SYNC_REMOTE_AT = "brew:sync_remoteAt";
+    const SYNC_LIST_KEYS = ["brew_log_ids", "bean_custom_ids"];
+    function brewSyncEligibleKey(k){
+      if (!k) return false;
+      const key = String(k);
+      if (key === ALLOW_KEY || key === "brew:emailForSignIn") return false;
+      if (key === BREW_SYNC_LOCAL_AT || key === BREW_SYNC_REMOTE_AT) return false;
+      if (key.indexOf("brew:sync") === 0) return false;
+      if (SYNC_LIST_KEYS.indexOf(key) >= 0) return true;
+      return key.indexOf("brew:") === 0 || key.indexOf("brewlog:") === 0 || key.indexOf("bean:") === 0 || key.indexOf("tea:") === 0;
+    }
+    function brewSyncEmail(){
+      const u = auth && auth.currentUser;
+      return (u && u.email) ? String(u.email).trim().toLowerCase() : "";
+    }
+    function parseSyncList(raw){
+      try { const a = JSON.parse(raw || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
     function collectBrewData(){
       const out = {};
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k || k.indexOf("brew:") !== 0) continue;
-          if (k === ALLOW_KEY || k === "brew:emailForSignIn") continue;
-          out[k] = localStorage.getItem(k);
+          if (!brewSyncEligibleKey(k)) continue;
+          const v = localStorage.getItem(k);
+          if (v !== null) out[k] = v;
         }
       } catch (e) {}
       return out;
     }
+    function brewSyncSetStatus(text, state){
+      try {
+        const el = document.getElementById("cloudSyncStatus");
+        if (el) { el.textContent = text; el.dataset.state = state || ""; }
+        const box = document.getElementById("gearManageBox");
+        if (box) box.dataset.sync = state || "";
+      } catch (e) {}
+    }
+    function brewSyncClock(ts){
+      try {
+        const d = new Date(Number(ts) || Date.now());
+        const hh = (d.getHours() < 10 ? "0" : "") + d.getHours();
+        const mm = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+        return hh + ":" + mm;
+      } catch (e) { return ""; }
+    }
+    window.BrewCloud = {
+      ready: true,
+      pending: false,
+      path: "brewing_userdata",
+      eligible: brewSyncEligibleKey,
+      load: async function(){
+        const email = brewSyncEmail();
+        if (!email) return null;
+        try {
+          const snap = await getDoc(doc(db, "brewing_userdata", email));
+          return snap.exists() ? (snap.data() || null) : null;
+        } catch (e) {
+          brewSyncSetStatus("오프라인 · 이 기기에 저장 중", "offline");
+          return null;
+        }
+      },
+      save: async function(payload){
+        const email = brewSyncEmail();
+        if (!email) return false;
+        try {
+          const u = auth.currentUser || {};
+          await setDoc(doc(db, "brewing_userdata", email), {
+            data: payload,
+            updatedAt: Date.now(),
+            uid: u.uid || "",
+            ver: "1.9.25",
+            keyCount: Object.keys(payload || {}).length
+          });
+          brewSyncSetStatus("클라우드에 저장됨 · " + brewSyncClock(), "ok");
+          return true;
+        } catch (e) {
+          brewSyncSetStatus("오프라인 · 이 기기에 저장됨", "offline");
+          return false;
+        }
+      }
+    };
 
+    const _brewOrigSet = localStorage.setItem.bind(localStorage);
+    const _brewOrigRem = localStorage.removeItem.bind(localStorage);
     let brewSyncTimer = null;
-    function scheduleBrewSync(){
-      if (!auth.currentUser) return;
+    let brewSyncSuspended = false;
+    function scheduleBrewSync(delay){
+      if (!auth.currentUser || brewSyncSuspended) return;
       clearTimeout(brewSyncTimer);
       brewSyncTimer = setTimeout(() => {
-        window.BrewCloud.save(collectBrewData()).catch(() => {});
-      }, 2000);
+        if (!brewSyncEmail()) return;
+        window.BrewCloud.save(collectBrewData()).then((ok) => {
+          if (ok) { try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Date.now())); } catch (e) {} }
+        });
+      }, typeof delay === "number" ? delay : 1500);
     }
     try {
-      const origSet = localStorage.setItem.bind(localStorage);
-      const origRem = localStorage.removeItem.bind(localStorage);
       localStorage.setItem = function(k, v){
-        origSet(k, v);
-        if (k && String(k).indexOf("brew:") === 0 && k !== ALLOW_KEY && k !== "brew:emailForSignIn") scheduleBrewSync();
+        _brewOrigSet(k, v);
+        if (brewSyncSuspended) return;
+        if (brewSyncEligibleKey(k)) {
+          try { _brewOrigSet(BREW_SYNC_LOCAL_AT, String(Date.now())); } catch (e) {}
+          scheduleBrewSync();
+        }
       };
       localStorage.removeItem = function(k){
-        origRem(k);
-        if (k && String(k).indexOf("brew:") === 0 && k !== ALLOW_KEY && k !== "brew:emailForSignIn") scheduleBrewSync();
+        _brewOrigRem(k);
+        if (brewSyncSuspended) return;
+        if (brewSyncEligibleKey(k)) {
+          try { _brewOrigSet(BREW_SYNC_LOCAL_AT, String(Date.now())); } catch (e) {}
+          scheduleBrewSync();
+        }
       };
     } catch (e) {}
 
-    async function syncBrewCloudOnUnlock(){
-      const remote = await window.BrewCloud.load();
-      if (remote && remote.data && typeof remote.data === "object") {
-        const localNow = collectBrewData();
-        const localCnt = Object.keys(localNow).length;
-        const remoteCnt = Object.keys(remote.data).length;
-        const missingCore = (!localNow["brew:beans"] && !!remote.data["brew:beans"]) || (!localNow["brew:logs"] && !!remote.data["brew:logs"]);
-        if ((localCnt === 0 || missingCore) && remoteCnt > 0) {
-          let restored = false;
-          Object.keys(remote.data).forEach((k) => {
-            if (!localNow[k] && remote.data[k] !== null && remote.data[k] !== undefined) {
-              try { localStorage.setItem(k, String(remote.data[k])); restored = true; } catch (e) {}
-            }
-          });
-          if (restored) { location.reload(); return; }
-        }
+    function mergeBrewCloudData(remoteData, remoteUpdatedAt){
+      const rData = (remoteData && typeof remoteData === "object") ? remoteData : null;
+      if (!rData) return { changes: {}, changed: false };
+      const local = collectBrewData();
+      const merged = Object.assign({}, local);
+      const changes = {};
+      function setIfDiff(k, v){
+        if (merged[k] !== v) { merged[k] = v; changes[k] = v; }
       }
-      scheduleBrewSync();
+      /* 1) 원격에만 있는 키는 복원 (원두·일지·입맛 학습·설정 누락분 채움) */
+      Object.keys(rData).forEach((k) => {
+        if (!brewSyncEligibleKey(k)) return;
+        const v = rData[k];
+        if (v === null || v === undefined) return;
+        if (merged[k] === undefined || merged[k] === null) setIfDiff(k, String(v));
+      });
+      /* 2) 일지 ID · 원두 ID 목록은 합집합 병합 */
+      SYNC_LIST_KEYS.forEach((k) => {
+        const rv = rData[k];
+        if (rv === undefined || rv === null) return;
+        const lArr = parseSyncList(merged[k]);
+        const rArr = parseSyncList(rv);
+        const seen = {};
+        const union = [];
+        lArr.forEach((id) => { if (id && !seen[id]) { seen[id] = 1; union.push(id); } });
+        rArr.forEach((id) => { if (id && !seen[id]) { seen[id] = 1; union.push(id); } });
+        if (k === "brew_log_ids") {
+          const tsOf = (id) => { try { const L = JSON.parse(merged["brewlog:" + id] || "null"); const t = L && Date.parse(L.at || ""); return Number.isFinite(t) ? t : 0; } catch (e) { return 0; } };
+          union.sort((a, b) => tsOf(b) - tsOf(a));
+        }
+        if (JSON.stringify(union) !== JSON.stringify(lArr)) setIfDiff(k, JSON.stringify(union));
+      });
+      /* 3) 양쪽에 있는 값이 다르면:
+         - JSON 객체(입맛 학습·기록 설정 등)는 키 단위로 합치고, 겹치면 최신 쪽 사용
+         - JSON 배열(내 레시피·차 일지 등 id 객체 배열)은 id 단위로 합치고, 겹치면 최신 쪽 사용
+         - 일반 값은 원격이 내 마지막 기기 변경보다 최신이면 원격 값 사용 */
+      const localAt = Number((function(){ try { return localStorage.getItem(BREW_SYNC_LOCAL_AT); } catch (e) { return "0"; } })() || 0);
+      const remoteAt = Number(remoteUpdatedAt || 0);
+      const remoteWins = remoteAt > localAt;
+      Object.keys(rData).forEach((k) => {
+        if (!brewSyncEligibleKey(k)) return;
+        if (SYNC_LIST_KEYS.indexOf(k) >= 0) return;
+        const rv = rData[k];
+        if (rv === null || rv === undefined) return;
+        const lv = merged[k];
+        if (lv === undefined || lv === null) return;
+        if (String(lv) === String(rv)) return;
+        let combined = null;
+        try {
+          const lj = JSON.parse(lv), rj = JSON.parse(rv);
+          if (Array.isArray(lj) && Array.isArray(rj)) {
+            const allId = (a) => a.every((x) => x && typeof x === "object" && x.id != null);
+            if (allId(lj) && allId(rj)) {
+              const byId = {};
+              const order = [];
+              lj.forEach((x) => { const id = String(x.id); if (!(id in byId)) order.push(id); byId[id] = x; });
+              rj.forEach((x) => { const id = String(x.id); if (!(id in byId)) order.push(id); if (remoteWins || !(id in byId)) byId[id] = x; });
+              combined = JSON.stringify(order.map((id) => byId[id]));
+            } else if (remoteWins) {
+              combined = String(rv);
+            }
+          } else if (lj && rj && typeof lj === "object" && typeof rj === "object" && !Array.isArray(lj) && !Array.isArray(rj)) {
+            const out = Object.assign({}, lj);
+            Object.keys(rj).forEach((kk) => { if (!(kk in out) || remoteWins) out[kk] = rj[kk]; });
+            combined = JSON.stringify(out);
+          } else if (remoteWins) {
+            combined = String(rv);
+          }
+        } catch (e) {
+          if (remoteWins) combined = String(rv);
+        }
+        if (combined !== null && combined !== String(lv)) setIfDiff(k, combined);
+      });
+      return { changes, changed: Object.keys(changes).length > 0 };
     }
+
+    function applyBrewMergeChanges(changes){
+      const keys = Object.keys(changes || {});
+      if (!keys.length) return false;
+      brewSyncSuspended = true;
+      try {
+        keys.forEach((k) => { try { _brewOrigSet(k, String(changes[k])); } catch (e) {} });
+      } finally { brewSyncSuspended = false; }
+      return true;
+    }
+
+    let brewCloudSyncing = false;
+    async function syncBrewCloudOnUnlock(showToast){
+      if (brewCloudSyncing) return;
+      if (!brewSyncEmail()) { brewSyncSetStatus("로그인하면 클라우드에 자동 백업됩니다", "idle"); return; }
+      brewCloudSyncing = true;
+      try {
+        brewSyncSetStatus("클라우드 확인 중…", "syncing");
+        const remote = await window.BrewCloud.load();
+        const rData = (remote && remote.data && typeof remote.data === "object") ? remote.data : null;
+        let changed = false;
+        if (rData) {
+          const res = mergeBrewCloudData(rData, remote.updatedAt || 0);
+          changed = applyBrewMergeChanges(res.changes);
+          const localSnapshot = collectBrewData();
+          const localKeys = Object.keys(localSnapshot);
+          const remoteKeys = Object.keys(rData).filter(brewSyncEligibleKey);
+          const differs = localKeys.length !== remoteKeys.length
+            || localKeys.some((k) => rData[k] === undefined || String(rData[k]) !== String(localSnapshot[k]))
+            || remoteKeys.some((k) => localSnapshot[k] === undefined);
+          if (changed || differs) {
+            try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Number(remote.updatedAt || 0))); } catch (e) {}
+            const ok = await window.BrewCloud.save(localSnapshot);
+            if (ok) { try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Date.now())); } catch (e) {} }
+            if (showToast && ok && !changed) { try { window.brewToast("☁️ 클라우드에 합쳐 저장했습니다"); } catch (e) {} }
+          } else {
+            try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Number(remote.updatedAt || 0))); } catch (e) {}
+            brewSyncSetStatus("클라우드와 동기화됨 · " + brewSyncClock(remote.updatedAt || Date.now()), "ok");
+          }
+        } else {
+          const ok = await window.BrewCloud.save(collectBrewData());
+          if (ok) { try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Date.now())); } catch (e) {} }
+        }
+        if (changed) {
+          try { sessionStorage.setItem("brew:cloud_restored", "1"); } catch (e) {}
+          location.reload();
+          return;
+        }
+        if (showToast) { try { window.brewToast("☁️ 클라우드와 동기화했습니다"); } catch (e) {} }
+      } catch (e) {
+        brewSyncSetStatus("오프라인 · 이 기기에 저장됨", "offline");
+      } finally {
+        brewCloudSyncing = false;
+      }
+    }
+    const cloudSyncNowBtn = document.getElementById("cloudSyncNowBtn");
+    if (cloudSyncNowBtn) {
+      cloudSyncNowBtn.addEventListener("click", function(){
+        if (!brewSyncEmail()) { if (window.brewToast) window.brewToast("로그인하면 클라우드 동기화를 사용할 수 있습니다"); return; }
+        if (cloudSyncNowBtn.disabled) return;
+        cloudSyncNowBtn.disabled = true;
+        syncBrewCloudOnUnlock(true).catch(() => {}).then(function(){ cloudSyncNowBtn.disabled = false; });
+      });
+    }
+    setTimeout(function(){
+      try {
+        if (sessionStorage.getItem("brew:cloud_restored") === "1") {
+          sessionStorage.removeItem("brew:cloud_restored");
+          if (window.brewToast) window.brewToast("☁️ 클라우드에서 기록을 복원했습니다");
+        }
+      } catch (e) {}
+    }, 700);
 
     let _brewPausedReason = false;
     async function allowed(user) {
@@ -3946,6 +4250,8 @@
         setMsg("링크 확인에 실패했습니다 (" + ((e && e.code) || "") + ")");
       }
     })();
+    }
+    bootBrewCloud();
   </script>
   <header>
     <div class="title-wrap">
@@ -3956,7 +4262,6 @@
       <span class="header-meta" id="bguideMeta">HOT · 15g · 1:15 · 225g</span>
       <button class="hdr-gear-btn hdr-refresh-btn" id="quickScanBtn" type="button" aria-label="라벨 스캔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="hdr-gear-btn hdr-refresh-btn hdr-guide-btn" id="openGuideBtn" type="button" aria-label="사용 설명서 · 추출 가이드">?</button>
-      <button class="hdr-gear-btn hdr-refresh-btn" id="refreshAppBtn" type="button" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
       <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></button>
     </div>
   </header>
@@ -4287,11 +4592,26 @@
           <span data-ico="bug" style="display:inline-flex;align-items:center;gap:7px">오류 제보하기</span>
           <span style="font-size:12px;opacity:.6">›</span>
         </button>
+        <div class="grinder-box" id="gearManageBox" style="margin-top:10px">
+          <div class="gb-head">
+            <h3 data-ico="gear">앱 관리 · 클라우드</h3>
+            <span class="hint">동기화</span>
+          </div>
+          <div class="gear-row">
+            <div class="gear-row-txt"><b>☁️ 클라우드 동기화</b><span id="cloudSyncStatus">로그인하면 자동으로 백업됩니다</span></div>
+            <button type="button" class="tm-btn" id="cloudSyncNowBtn">지금 동기화</button>
+          </div>
+          <div class="gear-row">
+            <div class="gear-row-txt"><b>최신 버전 새로고침</b><span>업데이트된 화면을 바로 불러옵니다</span></div>
+            <button type="button" class="tm-btn" id="refreshAppBtn">새로고침</button>
+          </div>
+          <p class="grinder-note" style="margin-bottom:0">내 원두 · 추출·우림 일지 · 차 찻장 · 입맛 학습 · 드리퍼 사이즈 등 설정이 계정별로 클라우드에 자동 저장됩니다.</p>
+        </div>
         <div class="acct-row" id="acctRow">
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.24</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.25</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4519,17 +4839,14 @@
     </div>
 
     <div class="bean-form" id="beanForm">
-      <div class="bf-scan-bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:10px;border:1px dashed var(--line);background:var(--surface-2);">
-        <div style="min-width:0;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--ink);" data-ico="camera">라벨 스캔 자동 입력</div>
-          <div id="bScanStatus" style="font-size:11px;color:var(--muted);margin-top:2px;">라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다</div>
+      <div class="bf-scan-card" id="bScanCard">
+        <img id="bScanPreview" alt="원두 라벨 사진 미리보기">
+        <div class="bf-scan-head">
+          <div class="bf-scan-title" data-ico="camera">라벨 스캔 자동 입력</div>
+          <div id="bScanStatus" class="bf-scan-status">라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다</div>
         </div>
         <input type="file" id="bScanInput" accept="image/*" capture="environment" style="display:none;">
-        <button class="tm-btn pri" id="bScanBtn" type="button" style="flex-shrink:0;padding:8px 12px;font-size:12px;">사진 촬영 · 선택</button>
-      </div>
-      <div class="bf-scan-preview hide" id="bScanPreviewWrap">
-        <img id="bScanPreview" alt="원두 라벨 사진 미리보기">
-        <div class="bsp-txt" id="bScanPreviewTxt"><b>라벨 사진</b>사진을 선택하시면 라벨 텍스트를 읽고 있습니다...</div>
+        <button class="tm-btn pri bf-scan-btn" id="bScanBtn" type="button">사진 촬영 · 선택</button>
       </div>
       <div class="bf-grid">
         <div class="bf-field">
@@ -4737,6 +5054,7 @@
         <div class="bs-timer-status" id="bsTimerStatus">시작을 누르면 5초 준비 후 시작합니다</div>
         <div class="bs-clock" id="bsClock">00:00</div>
         <div class="bs-cue hide" id="bsCue"></div>
+        <div class="bs-next hide" id="bsNext" aria-live="polite"></div>
         <div class="bs-timer-actions">
           <button class="tm-btn" id="bsResetBtn" type="button">↺ 리셋</button>
           <button class="tm-btn pri" id="bsToggleBtn" type="button">▶ 시작</button>
@@ -8340,12 +8658,19 @@
       });
     });
 
-    // 집중 추출 화면: 다음 구간 10초 전 카운트다운 & 누적 물양 안내
+    // 집중 추출 화면: 현재 단계(대괄호 없이 2줄) · 다음 단계 예고(실시간) · 10초 전 알림
     if (bsCue && bsRecipeSlot) {
       const steps = Array.from(bsRecipeSlot.querySelectorAll(".step"));
+      const hideNext = () => {
+        if (!bsNext) return;
+        bsNext.classList.add("hide");
+        bsNext.classList.remove("soon", "done");
+        bsNext.innerHTML = "";
+      };
       if (!steps.length || (!tmRunning && sec === 0 && tmPrepLeft === 0)) {
         bsCue.classList.add("hide");
         bsCue.classList.remove("soon");
+        hideNext();
         return;
       }
       const getStepInfo = el => {
@@ -8353,50 +8678,82 @@
         const cumEl = el.querySelector(".cum");
         const pourEl = el.querySelector(".pour");
         const dEl = el.querySelector(".note");
-        const vEl = el.querySelector(".valve");
-        const tTxt = tEl ? tEl.textContent : "";
-        const cumTxt = cumEl ? cumEl.textContent : "";
-        const pourTxt = pourEl ? pourEl.textContent : "";
-        const dTxt = [vEl ? vEl.textContent : "", dEl ? dEl.textContent : ""].join(" ");
-        const acts = [];
-        if (/센터|중앙|가운데/.test(dTxt)) acts.push("센터 푸어");
-        if (/서클|원형|바깥|나선/.test(dTxt)) acts.push("서클 푸어");
-        if (/스월|흔들|돌려/.test(dTxt)) acts.push("스월링");
-        if (/밸브\s*열|스위치\s*열|레버\s*열|열어|열림/.test(dTxt)) acts.push("스위치 열기");
-        if (/밸브\s*닫|스위치\s*닫|레버\s*닫|닫고|닫은|닫음/.test(dTxt)) acts.push("스위치 닫기");
-        if (/교반|스틱|저어|젓/.test(dTxt)) acts.push("교반");
-        if (/뜸|블루밍/.test(dTxt)) acts.push("뜸 들이기");
-        const actLabel = acts.length ? "[" + acts.join(" · ") + "] " : "";
+        const tTxt = tEl ? tEl.textContent.trim() : "";
+        const cumRaw = cumEl ? cumEl.textContent.trim() : "";
+        const cumTxt = cumRaw.replace(/^누적\s*/, "");
+        const pourTxt = pourEl ? pourEl.textContent.trim() : "";
         const noteTxt = dEl ? dEl.textContent.trim() : "";
-        return {
-          sec: Number(el.dataset.sec || 0),
-          tTxt,
-          noteTxt,
-          targetTxt: actLabel + (cumTxt ? (cumTxt + " 까지" + (pourTxt ? " " + pourTxt : "")) : (pourTxt || "완료"))
-        };
+        const isPour = /^\(\+/.test(pourTxt) || !!cumTxt;
+        const isFinal = !isPour && (pourTxt === "완료" || /완료/.test(noteTxt));
+        let action = "";
+        if (!isPour && pourTxt && pourTxt !== "완료") {
+          action = pourTxt;
+        } else if (isFinal) {
+          action = "마무리";
+        } else {
+          const mm = noteTxt.match(/(1차|2차|3차|나머지|전량|한 번에|뜸|블루밍)/);
+          if (mm) {
+            if (/뜸|블루밍/.test(mm[1])) action = "뜸 들이기";
+            else if (/나머지/.test(mm[1])) action = "나머지 붓기";
+            else if (/전량/.test(mm[1])) action = "전량 붓기";
+            else if (/한 번에/.test(mm[1])) action = "한 번에 붓기";
+            else action = mm[1] + " 붓기";
+          } else if (/뜸|블루밍/.test(noteTxt)) {
+            action = "뜸 들이기";
+          } else if (/스월|흔들|돌려/.test(noteTxt)) {
+            action = "스월링";
+          } else {
+            action = isPour ? "붓기" : (pourTxt || "단계");
+          }
+        }
+        return { sec: Number(el.dataset.sec || 0), tTxt, cumTxt, pourTxt, noteTxt, action, isPour, isFinal };
       };
 
       const setCue = (mainTxt, subTxt) => {
         bsCue.innerHTML = "";
+        const main = document.createElement("span");
+        main.className = "bs-cue-main";
         const m = String(mainTxt || "").match(/^(.*?)(누적\s*\d+(?:\.\d+)?g)(.*)$/);
         if (m) {
-          bsCue.innerHTML = icoText(m[1]) + "누적 <span class='bs-cue-g'>" + brewEsc(m[2].replace(/^누적\s*/, "")) + "</span>" + icoText(m[3]);
+          main.innerHTML = icoText(m[1]) + "누적 <span class='bs-cue-g'>" + brewEsc(m[2].replace(/^누적\s*/, "")) + "</span>" + icoText(m[3]);
         } else {
-          bsCue.innerHTML = icoText(mainTxt);
+          main.innerHTML = icoText(mainTxt);
         }
+        main.title = String(mainTxt || "").replace(/\s+/g, " ").trim();
+        bsCue.appendChild(main);
         if (subTxt) {
           const sub = document.createElement("span");
           sub.className = "bs-cue-sub";
           sub.textContent = subTxt;
+          sub.title = subTxt;
           bsCue.appendChild(sub);
         }
+      };
+
+      const setNext = (info, remainSec, isDoneStep) => {
+        if (!bsNext) return;
+        bsNext.classList.remove("hide", "soon", "done");
+        if (isDoneStep) {
+          bsNext.classList.add("done");
+          bsNext.innerHTML = '<span class="bs-next-label">완료</span><span class="bs-next-act">마지막 단계 · 드로다운이 끝나면 추출 완료를 눌러 주세요</span>';
+          return;
+        }
+        bsNext.classList.toggle("soon", typeof remainSec === "number" && remainSec > 0 && remainSec <= 10);
+        const parts = ['<span class="bs-next-label">다음</span>', '<span class="bs-next-time">' + brewEsc(info.tTxt) + '</span>'];
+        if (info.cumTxt) parts.push('<span class="bs-next-sep">·</span><span class="bs-next-cum">누적 <b>' + brewEsc(info.cumTxt) + '</b></span>');
+        const actTxt = info.isFinal ? "완료" : info.action;
+        if (actTxt) parts.push('<span class="bs-next-sep">·</span><span class="bs-next-act">' + brewEsc(actTxt) + '</span>');
+        if (typeof remainSec === "number" && remainSec > 0) parts.push('<span class="bs-next-rem">· ' + remainSec + '초 뒤</span>');
+        bsNext.innerHTML = parts.join("");
       };
 
       if (tmPrepLeft > 0) {
         const first = getStepInfo(steps[0]);
         bsCue.classList.remove("hide");
         bsCue.classList.add("soon");
-        setCue("⏱ " + tmPrepLeft + "초 뒤 시작 → " + first.targetTxt, first.noteTxt);
+        const firstMain = [first.cumTxt ? "누적 " + first.cumTxt : "", first.action].filter(Boolean).join(" · ");
+        setCue("⏱ " + tmPrepLeft + "초 뒤 추출 시작", "첫 단계 · " + firstMain);
+        setNext(first, null, false);
         return;
       }
 
@@ -8411,27 +8768,22 @@
         lastChimeStepIdx = -1;
       }
       const nextStep = curIdx + 1 < steps.length ? steps[curIdx + 1] : null;
-      if (nextStep) {
-        const nextInfo = getStepInfo(nextStep);
-        const diff = nextInfo.sec - sec;
-        if (diff > 0 && diff <= 10) {
-          bsCue.classList.remove("hide");
-          bsCue.classList.add("soon");
-          setCue("⏱ " + diff + "초 뒤 (" + nextInfo.tTxt + ") → " + nextInfo.targetTxt, nextInfo.noteTxt);
-          return;
-        }
-      }
       if (curIdx >= 0) {
         const curInfo = getStepInfo(steps[curIdx]);
         bsCue.classList.remove("hide", "soon");
+        const curMain = "현재 " + curInfo.tTxt + (curInfo.cumTxt ? " · 누적 " + curInfo.cumTxt : "") + (curInfo.isFinal ? " · 마무리" : (curInfo.action ? " · " + curInfo.action : ""));
+        setCue(curMain, curInfo.noteTxt);
         if (nextStep) {
-          setCue("💧 현재 (" + curInfo.tTxt + ") · " + curInfo.targetTxt, curInfo.noteTxt);
+          const nextInfo = getStepInfo(nextStep);
+          const diff = nextInfo.sec - sec;
+          setNext(nextInfo, diff > 0 ? diff : 0, false);
         } else {
-          setCue("✨ 마무리 · " + curInfo.targetTxt, curInfo.noteTxt);
+          setNext(null, null, true);
         }
       } else {
         bsCue.classList.add("hide");
         bsCue.classList.remove("soon");
+        hideNext();
       }
     }
   }
@@ -8451,6 +8803,7 @@
   const bsTimerStatus = document.getElementById("bsTimerStatus");
   const bsClock = document.getElementById("bsClock");
   const bsCue = document.getElementById("bsCue");
+  const bsNext = document.getElementById("bsNext");
   const bsResetBtn = document.getElementById("bsResetBtn");
   const bsToggleBtn = document.getElementById("bsToggleBtn");
   const bsRecipeSlot = document.getElementById("bsRecipeSlot");
@@ -8484,13 +8837,19 @@
     bsRecipeSlot.appendChild(cardEl);
     const resTemp = cardEl.dataset.tempResolved || "";
     const metaTemp = resTemp ? (/°C\s*$/.test(String(resTemp)) ? String(resTemp) : (resTemp + "°C")) : "";
-    const metaGrind = cardEl.dataset.grindResolved || "";
-    bsSub.innerHTML = icoText([
+    const metaGrindRaw = cardEl.dataset.grindResolved || "";
+    const metaGrind = metaGrindRaw.split(" / ").filter((x) => x && !/^드리퍼/.test(x)).map((x) => x
+      .replace(/^(코만단테\s*)?C40\s*/, "C40 ")
+      .replace(/^(펠로우\s*)?오드2\s*/, "오드2 ")
+      .replace(/^(말코닉\s*)?EK43\s*/, "EK43 ")
+      .replace(/^(1Zpresso\s*)?ZP6\s*/, "ZP6 ")
+      .replace(/\s+/g, " ").trim()).filter(Boolean).join(" · ");
+    bsSub.innerHTML = [
       (brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio,
       DRIP_NAMES[activeDrip] || "하리오 스위치",
       metaTemp,
       metaGrind
-    ].filter(Boolean).join(" · "));
+    ].filter(Boolean).map(function(s){ return '<span class="bs-sub-item">' + icoText(s) + '</span>'; }).join('<span class="bs-sub-sep"> · </span>');
     lastRec = rec;
     applyBrewSteps();
     syncRecipeTimerHighlight(currentTimerSec());
@@ -8831,15 +9190,28 @@
   }
   window.__brewParseCoffeeLabel = parseCoffeeLabelText;
   let bScanObjectUrl = "";
-  function setScanPreviewText(html) { const txt = document.getElementById("bScanPreviewTxt"); if (txt) txt.innerHTML = html; }
+  const bScanCard = document.getElementById("bScanCard");
+  const bScanStatusDefault = "라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다";
+  function setScanStatus(shortTxt, fullTxt) {
+    if (!bScanStatus) return;
+    bScanStatus.textContent = shortTxt;
+    bScanStatus.title = fullTxt || shortTxt;
+  }
+  function resetBeanScan() {
+    if (bScanCard) bScanCard.classList.remove("has-photo", "pending");
+    const img = document.getElementById("bScanPreview");
+    if (img) img.removeAttribute("src");
+    if (bScanBtn) bScanBtn.textContent = "사진 촬영 · 선택";
+    setScanStatus(bScanStatusDefault, bScanStatusDefault);
+  }
   function showScanPreview(file) {
-    const wrap = document.getElementById("bScanPreviewWrap");
     const img = document.getElementById("bScanPreview");
     try { if (bScanObjectUrl) URL.revokeObjectURL(bScanObjectUrl); } catch (e) {}
     try { bScanObjectUrl = URL.createObjectURL(file); } catch (e) { bScanObjectUrl = ""; }
     if (img && bScanObjectUrl) img.src = bScanObjectUrl;
-    if (wrap) wrap.classList.remove("hide");
-    setScanPreviewText("<b>라벨 사진</b>라벨 텍스트를 읽고 있습니다...");
+    if (bScanCard) bScanCard.classList.add("has-photo", "pending");
+    if (bScanBtn) bScanBtn.textContent = "다시 찍기";
+    setScanStatus("라벨 읽는 중…", "라벨 텍스트를 읽고 있습니다...");
   }
   async function runLabelTextDetector(canvas) {
     if (typeof window.TextDetector !== "function") return null;
@@ -8898,7 +9270,7 @@
       }
       showScanPreview(file);
       bScanBtn.disabled = true;
-      if (bScanStatus) bScanStatus.textContent = "라벨 텍스트를 읽고 있습니다...";
+      setScanStatus("라벨 읽는 중…", "라벨 텍스트를 읽고 있습니다...");
       let text = "";
       let engine = "";
       let canvas = null;
@@ -8909,12 +9281,12 @@
       }
       if (!text.trim() && canvas) {
         try {
-          if (bScanStatus) bScanStatus.textContent = "라벨 텍스트를 읽고 있습니다...";
+          setScanStatus("라벨 읽는 중…", "라벨 텍스트를 읽고 있습니다...");
           const Tesseract = await loadTesseract();
           const res = await Tesseract.recognize(canvas, "eng+kor", {
             logger: m => {
-              if (bScanStatus && m && m.status === "recognizing text" && typeof m.progress === "number") {
-                bScanStatus.textContent = "라벨 텍스트를 읽고 있습니다... " + Math.round(m.progress * 100) + "%";
+              if (m && m.status === "recognizing text" && typeof m.progress === "number") {
+                setScanStatus("라벨 읽는 중… " + Math.round(m.progress * 100) + "%", "라벨 텍스트를 읽고 있습니다...");
               }
             }
           });
@@ -8937,18 +9309,19 @@
         if (fnParsed.title || fnParsed.roast || fnParsed.process || fnParsed.taste || fnParsed.origin) { parsed = fnParsed; usedFallback = true; }
       }
       applyParsedBeanLabel(parsed);
-      let msg;
-      if (text.trim()) msg = "라벨 텍스트를 읽었습니다. 아래 칸을 확인·수정한 뒤 저장해 주십시오.";
-      else if (usedFallback) msg = "사진 글자는 읽지 못해 파일 이름에서 추정해 채웠습니다. 아래 칸을 확인·수정한 뒤 저장해 주십시오.";
-      else msg = "라벨 글자를 읽지 못했습니다. 밝은 곳에서 다시 찍거나 아래 칸에 직접 입력해 주십시오.";
-      if (bScanStatus) bScanStatus.textContent = msg;
-      setScanPreviewText("<b>라벨 사진</b>" + msg);
+      let msg, shortMsg;
+      if (text.trim()) { msg = "라벨 텍스트를 읽었습니다. 아래 칸을 확인·수정한 뒤 저장해 주십시오."; shortMsg = "라벨 인식 완료 · 칸 확인"; }
+      else if (usedFallback) { msg = "사진 글자는 읽지 못해 파일 이름에서 추정해 채웠습니다. 아래 칸을 확인·수정한 뒤 저장해 주십시오."; shortMsg = "파일 이름으로 추정 입력"; }
+      else { msg = "라벨 글자를 읽지 못했습니다. 밝은 곳에서 다시 찍거나 아래 칸에 직접 입력해 주십시오."; shortMsg = "인식 실패 · 다시 찍기"; }
+      if (bScanCard) bScanCard.classList.remove("pending");
+      setScanStatus(shortMsg, msg);
       bScanBtn.disabled = false;
       bScanInput.value = "";
     });
   }
 
   document.getElementById("cancelBeanBtn").addEventListener("click", () => {
+    resetBeanScan();
     beanForm.classList.remove("open");
   });
   document.getElementById("saveBeanBtn").addEventListener("click", () => {
@@ -8979,9 +9352,7 @@
     document.getElementById("bStatus").value = "stock";
     const bProcReset = document.getElementById("bProcess");
     if (bProcReset) bProcReset.value = "none";
-    const scanPrevWrap = document.getElementById("bScanPreviewWrap");
-    if (scanPrevWrap) scanPrevWrap.classList.add("hide");
-    if (bScanStatus) bScanStatus.textContent = "라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다";
+    resetBeanScan();
     beanForm.classList.remove("open");
     renderBeans();
     renderBeanPickBar();
@@ -10909,6 +11280,24 @@
   var tries = 0;
   var iv = setInterval(function(){ tries++; maybe(); if (done || tries > 180) clearInterval(iv); }, 500);
 })();
+</script>
+<script>
+  /* 미니앱 · 오프라인에서는 Firebase 모듈을 불러오지 못하므로 클라우드 줄을 오프라인 안내로 바꿉니다. */
+  (function(){
+    function brewCloudOfflineFallback(force){
+      try {
+        var bc = window.BrewCloud;
+        if (bc && bc.ready) return;
+        if (!force && bc && bc.pending) return;
+        var st = document.getElementById("cloudSyncStatus");
+        if (st && (!bc || !bc.ready)) st.textContent = "오프라인 모드 · 이 기기에 저장됩니다";
+        var nb = document.getElementById("cloudSyncNowBtn");
+        if (nb && (!bc || !bc.ready)) nb.style.display = "none";
+      } catch (e) {}
+    }
+    setTimeout(function(){ brewCloudOfflineFallback(false); }, 2500);
+    setTimeout(function(){ brewCloudOfflineFallback(true); }, 6000);
+  })();
 </script>
 </body>
 </html>
