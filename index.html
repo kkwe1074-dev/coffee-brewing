@@ -3120,6 +3120,49 @@
     .rcp-warn-badge { color: #ffb08a; background: rgba(255, 138, 92, .14); border-color: rgba(255, 138, 92, .45); }
   }
 
+  /* ===== ☕ 입맛 학습 · 레시피 공유 · 사진 자동입력 (v1.9.24) ===== */
+  .taste-banner { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 11px; padding: 10px 11px; border-radius: 11px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .taste-banner .tb-ico { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; color: var(--accent); display: inline-flex; }
+  .taste-banner .tb-ico .ico-svg { width: 18px; height: 18px; }
+  .taste-banner .tb-body { min-width: 0; flex: 1 1 auto; }
+  .taste-banner .tb-title { font-size: 11.5px; font-weight: 800; color: var(--accent); letter-spacing: .01em; }
+  .taste-banner .tb-text { margin-top: 2px; font-size: 12px; line-height: 1.5; font-weight: 700; color: var(--ink); word-break: keep-all; }
+  .taste-banner .tb-sub { margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+  .taste-banner .tb-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .taste-banner .tb-actions button { min-height: 36px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .taste-banner .tb-actions .tb-apply { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .taste-banner .tb-actions .tb-apply[disabled] { opacity: .72; cursor: default; }
+  .taste-banner .tb-actions button:active { transform: scale(.98); }
+  .taste-banner.good { border-color: rgba(34, 150, 85, .45); background: rgba(34, 150, 85, .10); }
+  .taste-banner.good .tb-ico, .taste-banner.good .tb-title { color: #15803d; }
+  @media (prefers-color-scheme: dark) {
+    .taste-banner.good .tb-ico, .taste-banner.good .tb-title { color: #6ee7b7; }
+  }
+  body.tea-theme .taste-banner { border-color: rgba(134, 189, 150, .55); background: rgba(134, 189, 150, .12); }
+  body.tea-theme .taste-banner .tb-ico, body.tea-theme .taste-banner .tb-title { color: #86bd96; }
+  body.tea-theme .taste-banner .tb-actions .tb-apply { border-color: #86bd96; background: #86bd96; color: #102016; }
+  #bsRecipeSlot .taste-banner { display: none !important; }
+  .rcp-foot { justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .share-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; min-height: 34px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .share-btn .ico-svg { width: 13px; height: 13px; flex: 0 0 auto; }
+  .share-btn:active { transform: scale(.97); }
+  #teaShareBtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding: 9px 12px; font-size: 12px; font-weight: 800; min-height: 42px; }
+  #teaShareBtn .ico-svg { width: 14px; height: 14px; }
+  .tea-taste-slot { margin-bottom: 10px; }
+  .tea-taste-slot .taste-banner { margin-bottom: 0; }
+  .tea-log-taste { margin-top: 8px; }
+  .bf-scan-preview { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
+  .bf-scan-preview.hide { display: none; }
+  .bf-scan-preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: 0 0 auto; background: #000; }
+  .bf-scan-preview .bsp-txt { min-width: 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+  .bf-scan-preview .bsp-txt b { display: block; font-size: 12px; color: var(--ink); margin-bottom: 2px; }
+  .taste-chip { min-height: 34px; }
+  .share-summary { margin: 10px 0 0; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; line-height: 1.62; color: var(--ink); word-break: keep-all; }
+  .share-summary b { color: var(--accent); }
+  .share-url-box { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 11px; font-family: 'JetBrains Mono', monospace; word-break: break-all; }
+  .brew-toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 10080; max-width: calc(100vw - 32px); padding: 10px 15px; border-radius: 999px; background: #1f1c18; color: #f5f0e8; font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.4); opacity: 0; transition: opacity .18s; pointer-events: none; }
+  .brew-toast.show { opacity: 1; }
+
 </style>
 </head>
 <body>
@@ -4248,7 +4291,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.23</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.24</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4481,8 +4524,12 @@
           <div style="font-size:12.5px;font-weight:800;color:var(--ink);" data-ico="camera">라벨 스캔 자동 입력</div>
           <div id="bScanStatus" style="font-size:11px;color:var(--muted);margin-top:2px;">라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다</div>
         </div>
-        <input type="file" id="bScanInput" accept="image/*" style="display:none;">
-        <button class="tm-btn pri" id="bScanBtn" type="button" style="flex-shrink:0;padding:8px 12px;font-size:12px;">사진 선택</button>
+        <input type="file" id="bScanInput" accept="image/*" capture="environment" style="display:none;">
+        <button class="tm-btn pri" id="bScanBtn" type="button" style="flex-shrink:0;padding:8px 12px;font-size:12px;">사진 촬영 · 선택</button>
+      </div>
+      <div class="bf-scan-preview hide" id="bScanPreviewWrap">
+        <img id="bScanPreview" alt="원두 라벨 사진 미리보기">
+        <div class="bsp-txt" id="bScanPreviewTxt"><b>라벨 사진</b>사진을 선택하시면 라벨 텍스트를 읽고 있습니다...</div>
       </div>
       <div class="bf-grid">
         <div class="bf-field">
@@ -4504,6 +4551,17 @@
             <option value="medium" selected>MEDIUM</option>
             <option value="dark">DARK</option>
             <option value="gesha">GEISHA</option>
+          </select>
+        </div>
+        <div class="bf-field">
+          <label>가공방식</label>
+          <select id="bProcess">
+            <option value="none" selected>가공 기본</option>
+            <option value="washed">워시드</option>
+            <option value="natural">내추럴</option>
+            <option value="honey">허니</option>
+            <option value="anaerobic">무산소·혐기성</option>
+            <option value="decaf">디카페인</option>
           </select>
         </div>
         <div class="bf-field">
@@ -4566,6 +4624,7 @@
     </nav>
 
     <section id="teaTabBrew">
+      <div id="teaTasteBanner" class="tea-taste-slot"></div>
       <div id="teaQuickBar" class="hide" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch"></div>
       <section class="console" style="margin-bottom:12px">
         <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">1 · 차 종류</div>
@@ -4609,6 +4668,7 @@
             <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf">6.0g / 120ml</strong></div>
           </div>
           <p id="teaTypeTip" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)"></p>
+          <button type="button" id="teaShareBtn" class="tm-btn" aria-label="레시피 공유">레시피 공유</button>
         </div>
       </section>
 
@@ -4763,7 +4823,10 @@
     dropper: '<path d="M12 3v6"/><path d="M9 9h6l4.6 8.3a2 2 0 0 1-1.7 3H6.1a2 2 0 0 1-1.7-3L9 9z"/><path d="M7.2 15h9.6"/>',
     hourglass: '<path d="M6.5 3h11M6.5 21h11"/><path d="M7.5 3c0 4.5 4.5 6 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 6-4.5 9s4.5 4.5 4.5 9"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-    alert: '<path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".7" fill="currentColor" stroke="none"/>'
+    alert: '<path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".7" fill="currentColor" stroke="none"/>',
+    share: '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.4M8.4 13.2l7.2 4.4"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/>'
   };
   function svgIcon(name, cls) {
     var p = BREW_ICON_PATHS[name];
@@ -4798,6 +4861,87 @@
   window.icoText = icoText;
   window.emptyStateHtml = emptyStateHtml;
   window.hydrateIcons = hydrateIcons;
+
+  /* ── 레시피 공유 링크 (UTF-8 safe Base64) · 토스트 ── */
+  function brewShareEncode(obj) {
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function brewShareDecode(str) {
+    var s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  window.brewShareEncode = brewShareEncode;
+  window.brewShareDecode = brewShareDecode;
+  window.brewToast = function(msg, ms) {
+    try {
+      var old = document.getElementById("brewToast");
+      if (old) old.remove();
+      var el = document.createElement("div");
+      el.id = "brewToast"; el.className = "brew-toast"; el.textContent = msg;
+      document.body.appendChild(el);
+      requestAnimationFrame(function(){ el.classList.add("show"); });
+      setTimeout(function(){ el.classList.remove("show"); setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 240); }, ms || 2400);
+    } catch (e) {}
+  };
+  window.__brewShareOpenLinkModal = function(url, copied, summaryHtml) {
+    try {
+      var old = document.getElementById("brewShareLinkModal");
+      if (old) old.remove();
+      var ov = document.createElement("div");
+      ov.id = "brewShareLinkModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:10075;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px";
+      ov.innerHTML = '<div style="width:100%;max-width:372px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 20px 54px rgba(0,0,0,.5);color:var(--ink);font-family:inherit">'
+        + '<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800"><span style="display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);flex:0 0 auto">' + svgIcon("link") + '</span><span>레시피 공유 링크</span></div>'
+        + '<p style="margin:9px 0 0;font-size:12px;line-height:1.55;color:var(--muted)">' + (copied ? "공유 링크를 클립보드에 복사했습니다. 받는 분께 그대로 붙여넣어 보내 주십시오." : "아래 링크를 길게 눌러 복사한 뒤 받는 분께 보내 주십시오.") + '</p>'
+        + (summaryHtml ? '<div class="share-summary">' + summaryHtml + '</div>' : '')
+        + '<input type="text" readonly class="share-url-box" id="brewShareUrlBox" value="' + brewEsc(url) + '">'
+        + '<div style="display:flex;gap:8px;margin-top:12px">'
+        + '<button type="button" id="brewShareLinkClose" class="tm-btn" style="flex:1;padding:10px 12px;font-size:12.5px">닫기</button>'
+        + '<button type="button" id="brewShareLinkCopy" class="tm-btn pri" style="flex:1.4;padding:10px 12px;font-size:12.5px">링크 복사</button>'
+        + '</div></div>';
+      document.body.appendChild(ov);
+      var box = ov.querySelector("#brewShareUrlBox");
+      if (box) { box.addEventListener("focus", function(){ try { box.select(); } catch (e) {} }); }
+      var close = function(){ ov.remove(); };
+      ov.querySelector("#brewShareLinkClose").addEventListener("click", close);
+      ov.addEventListener("click", function(e){ if (e.target === ov) close(); });
+      ov.querySelector("#brewShareLinkCopy").addEventListener("click", function(){
+        try { if (box) { box.focus(); box.select(); } } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function(){ window.brewToast("공유 링크를 복사했습니다."); }).catch(function(){ try { document.execCommand("copy"); window.brewToast("공유 링크를 복사했습니다."); } catch (e) {} });
+        } else {
+          try { document.execCommand("copy"); window.brewToast("공유 링크를 복사했습니다."); } catch (e) {}
+        }
+      });
+    } catch (e) {}
+  };
+  window.brewShareUrl = async function(url, title, summaryHtml) {
+    window.__brewLastShareUrl = url;
+    try {
+      if (navigator.share) {
+        try { await navigator.share({ title: title || "브루잉 레시피", text: title || "브루잉 레시피", url: url }); return; }
+        catch (se) { if (se && se.name === "AbortError") return; }
+      }
+    } catch (e) {}
+    var copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); copied = true; }
+    } catch (e) {}
+    if (copied) {
+      window.brewToast("레시피 공유 링크를 복사했습니다.");
+      window.__brewShareOpenLinkModal(url, true, summaryHtml);
+    } else {
+      window.__brewShareOpenLinkModal(url, false, summaryHtml);
+    }
+  };
 
 (function() {
   const DOSE_MIN = 10, DOSE_MAX = 85;
@@ -5569,11 +5713,11 @@
 
   /* ── 📓 추출 일지: 추출 완료 시 레시피·메모 저장 ── */
   const TASTE_OPTS = [
-    ["sour", "너무 시다"],
-    ["bitter", "쓰다·떫다"],
-    ["weak", "밍밍하다"],
-    ["muddy", "탁하다·무겁다"],
-    ["good", "딱 좋다"]
+    ["sour", "신맛 강함(과소)"],
+    ["bitter", "쓴맛·떫음 강함(과다)"],
+    ["weak", "연함·싱거움"],
+    ["muddy", "진함·무거움"],
+    ["good", "밸런스 완벽"]
   ];
   function tasteLabel(k) {
     const hit = TASTE_OPTS.filter(o => o[0] === k)[0];
@@ -5601,6 +5745,188 @@
     L.taste = keys;
     L.fix = tasteFix(keys);
     try { localStorage.setItem("brewlog:" + id, JSON.stringify(L)); } catch (e) {}
+    recordCoffeeTaste(L);
+  }
+
+  /* ── 🧠 내 입맛 학습: 원두/로스트별 최근 맛 피드백 저장 (v1.9.24) ── */
+  const TASTE_LEARN_KEY = "brew:taste_learn";
+  const TASTE_TUNE_KEY = "brew:tasteTune";
+  const TASTE_DISMISS_KEY = "brew:tasteDismiss";
+  function loadTasteLearn() { try { const v = JSON.parse(localStorage.getItem(TASTE_LEARN_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function saveTasteLearn(v) { try { localStorage.setItem(TASTE_LEARN_KEY, JSON.stringify(v)); } catch (e) {} }
+  function loadTasteDismissed() { try { const v = JSON.parse(localStorage.getItem(TASTE_DISMISS_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function saveTasteDismissed(v) { try { localStorage.setItem(TASTE_DISMISS_KEY, JSON.stringify(v)); } catch (e) {} }
+  function coffeeRoastLearnKey(roast, dripId) { return "c:roast:" + roast + ":" + (dripId || "switch"); }
+  let tasteTune = null;
+  try { const tv0 = JSON.parse(localStorage.getItem(TASTE_TUNE_KEY) || "null"); if (tv0 && typeof tv0 === "object") tasteTune = tv0; } catch (e) {}
+  function saveCoffeeTasteTune() { try { if (tasteTune) localStorage.setItem(TASTE_TUNE_KEY, JSON.stringify(tasteTune)); else localStorage.removeItem(TASTE_TUNE_KEY); } catch (e) {} }
+  function coffeeLearnKey() {
+    if (selectedBeanId) {
+      const b = loadBeans().find(x => x.id === selectedBeanId);
+      if (b) return "c:bean:" + b.id;
+    }
+    return coffeeRoastLearnKey(currentRoast, dripperPrimary());
+  }
+  function tasteFingerprint(rec) { return String((rec && rec.at) || "") + "|" + ((rec && rec.taste) || []).join(","); }
+  function latestTasteRecord(key) {
+    const store = loadTasteLearn();
+    const arr = store[key];
+    if (!Array.isArray(arr) || !arr.length) return null;
+    return arr[0];
+  }
+  function recordCoffeeTaste(L) {
+    if (!L || !Array.isArray(L.taste) || !L.taste.length) return;
+    let key = L.learnKey || "";
+    if (!key) {
+      if (L.beanId) key = "c:bean:" + L.beanId;
+      else key = "c:roast:" + (L.roast || "light") + ":" + (Object.keys(DRIP_LABELS).find(k => DRIP_LABELS[k] === L.dripper) || "switch");
+    }
+    const rec = {
+      id: L.id || "", at: L.at || new Date().toISOString(), taste: L.taste.slice(),
+      label: L.taste.map(tasteLabel).join(" · "),
+      bean: L.bean || "", mode: L.mode || "hot", dose: L.dose, ratio: L.ratio, temp: L.temp || "", grind: L.grind || ""
+    };
+    const store = loadTasteLearn();
+    const arr = (Array.isArray(store[key]) ? store[key] : []).filter(x => x && x.id !== rec.id);
+    arr.unshift(rec);
+    store[key] = arr.slice(0, 8);
+    saveTasteLearn(store);
+    if (tasteTune && tasteTune.key === key) { tasteTune = null; saveCoffeeTasteTune(); }
+  }
+  function coffeeCorrection(taste) {
+    const keys = Array.isArray(taste) ? taste : [];
+    const has = k => keys.indexOf(k) >= 0;
+    if (!keys.length) return null;
+    if (has("good") && keys.length === 1) return { balanced: true, tempDelta: 0, clickDelta: 0, ratioMinus: 0, summary: "지난 기록에서 밸런스가 가장 좋았던 세팅입니다.", label: "밸런스 완벽" };
+    let tempDelta = 0, clickDelta = 0, ratioMinus = 0;
+    const parts = [];
+    if (has("sour") && has("bitter")) {
+      clickDelta -= 1;
+      parts.push("분쇄도 -1클릭(가늘게) · 온도 유지");
+    } else {
+      if (has("sour")) { tempDelta += 1; clickDelta -= 1; parts.push("온도 +1°C · 분쇄도 -1클릭(가늘게)"); }
+      if (has("bitter")) { tempDelta -= 2; clickDelta += 1; parts.push("온도 -2°C · 분쇄도 +1클릭(굵게)"); }
+    }
+    if (has("weak")) { ratioMinus += 1; parts.push("비율 진하게(-1) 또는 분쇄도 -1클릭(가늘게)"); }
+    if (has("muddy")) { tempDelta -= 1; clickDelta += 1; parts.push("온도 -1°C · 분쇄도 +1클릭(굵게)"); }
+    if (!parts.length) return null;
+    return { balanced: false, tempDelta: tempDelta, clickDelta: clickDelta, ratioMinus: ratioMinus, summary: parts.join(" · "), label: keys.map(tasteLabel).join(" · ") };
+  }
+  function activeCoffeeTasteTune() {
+    if (!tasteTune) return null;
+    return tasteTune.key === coffeeLearnKey() ? tasteTune : null;
+  }
+  function coffeeTasteBannerInfo() {
+    const key = coffeeLearnKey();
+    const rec = latestTasteRecord(key);
+    const tune = activeCoffeeTasteTune();
+    if (!rec && !tune) return null;
+    const fp = rec ? tasteFingerprint(rec) : "";
+    const applied = !!(tune && rec && String(tune.source) === fp);
+    if (rec) {
+      const corr = coffeeCorrection(rec.taste);
+      if (corr) {
+        const dismissed = loadTasteDismissed()[key];
+        if (!applied && dismissed === fp) return null;
+        return { key: key, rec: rec, fp: fp, corr: corr, balanced: !!corr.balanced, applied: applied, tune: applied ? tune : null, shared: false };
+      }
+    }
+    if (tune && String(tune.source) === "share") {
+      return { key: key, rec: null, fp: "share", corr: { balanced: false, summary: tune.summary || "" }, balanced: false, applied: true, tune: tune, shared: true };
+    }
+    return null;
+  }
+  function lowerRatioOf(r) {
+    const idx = RATIOS.indexOf(Number(r));
+    return idx > 0 ? RATIOS[idx - 1] : null;
+  }
+  function applyCoffeeTasteTune(info) {
+    if (!info || !info.corr || info.balanced) return;
+    const c = info.corr;
+    let clickDelta = c.clickDelta || 0, tempDelta = c.tempDelta || 0, ratioMinus = c.ratioMinus || 0, summary = c.summary || "";
+    if (ratioMinus > 0) {
+      const nr = lowerRatioOf(currentRatio);
+      if (nr != null) { currentRatio = nr; ratioMinus = 0; }
+      else { clickDelta -= 1; summary = "분쇄도 -1클릭(가늘게)"; }
+    }
+    tasteTune = {
+      key: info.key, source: info.fp, tempDelta: tempDelta, clickDelta: clickDelta, ratioMinus: ratioMinus,
+      summary: summary, label: (info.rec && info.rec.label) || "입맛 보정", at: Date.now()
+    };
+    saveCoffeeTasteTune();
+    saveBrew();
+    renderBrewPanels();
+    renderBrewSession();
+  }
+  function keepCoffeeTaste(info) {
+    if (!info) return;
+    if (info.rec) {
+      const dis = loadTasteDismissed();
+      dis[info.key] = info.fp;
+      saveTasteDismissed(dis);
+    }
+    if (tasteTune && tasteTune.key === info.key) { tasteTune = null; saveCoffeeTasteTune(); }
+    saveBrew();
+    renderBrewPanels();
+    renderBrewSession();
+  }
+  function buildCoffeeTasteBanner(info) {
+    if (!info) return null;
+    const el = document.createElement("div");
+    el.className = "taste-banner" + (info.balanced ? " good" : "") + (info.applied ? " applied" : "");
+    el.dataset.learnKey = info.key || "";
+    const ico = document.createElement("span");
+    ico.className = "tb-ico";
+    ico.innerHTML = svgIcon(info.balanced || info.applied ? "check" : "sparkles");
+    const body = document.createElement("div");
+    body.className = "tb-body";
+    const title = document.createElement("div");
+    title.className = "tb-title";
+    const text = document.createElement("div");
+    text.className = "tb-text";
+    if (info.balanced) {
+      title.textContent = "지난 기록 · 밸런스 최고";
+      text.textContent = "지난 기록에서 밸런스가 가장 좋았던 세팅입니다.";
+      body.append(title, text);
+      el.append(ico, body);
+      return el;
+    }
+    if (info.applied && info.tune) {
+      title.textContent = info.shared ? "공유 보정 적용 중" : "입맛 보정 적용 중";
+      text.textContent = (info.tune.summary || (info.corr && info.corr.summary) || "") + " 값이 레시피에 적용되었습니다.";
+      const sub = document.createElement("div");
+      sub.className = "tb-sub";
+      sub.textContent = info.rec ? ("지난 맛 기록: " + (info.rec.label || "")) : "공유받은 레시피의 보정값을 유지하고 있습니다.";
+      body.append(title, text, sub);
+      const acts = document.createElement("div");
+      acts.className = "tb-actions";
+      const ap = document.createElement("button");
+      ap.type = "button"; ap.className = "tb-apply"; ap.textContent = "적용됨"; ap.disabled = true;
+      const keep = document.createElement("button");
+      keep.type = "button"; keep.className = "tb-keep"; keep.textContent = "유지";
+      keep.addEventListener("click", (ev) => { ev.stopPropagation(); keepCoffeeTaste(info); });
+      acts.append(ap, keep);
+      body.appendChild(acts);
+      el.append(ico, body);
+      return el;
+    }
+    title.textContent = "지난 맛 기록 · " + (info.rec && info.rec.label ? info.rec.label : "입맛 보정 제안");
+    text.textContent = info.corr.summary + " 조정해 보시겠습니까?";
+    const sub = document.createElement("div");
+    sub.className = "tb-sub";
+    sub.textContent = "지난번 같은 원두 기록이 기준입니다. 적용하면 온도·분쇄도·비율이 레시피와 타이머에 바로 반영됩니다.";
+    const acts = document.createElement("div");
+    acts.className = "tb-actions";
+    const ap = document.createElement("button");
+    ap.type = "button"; ap.className = "tb-apply"; ap.textContent = "보정 적용";
+    ap.addEventListener("click", (ev) => { ev.stopPropagation(); applyCoffeeTasteTune(info); });
+    const keep = document.createElement("button");
+    keep.type = "button"; keep.className = "tb-keep"; keep.textContent = "유지";
+    keep.addEventListener("click", (ev) => { ev.stopPropagation(); keepCoffeeTaste(info); });
+    acts.append(ap, keep);
+    body.append(title, text, sub, acts);
+    el.append(ico, body);
+    return el;
   }
   function buildTasteChips(selected, onToggle) {
     const row = document.createElement("div");
@@ -5664,6 +5990,7 @@
     return {
       bean: curBean ? curBean.title.replace(/^\d+\.\s*/, "") : (ROAST_PROFILES[currentRoast].name + " · " + (DRIP_NAMES[dripperPrimary()] || "브루잉")),
       beanId: curBean ? curBean.id : "",
+      learnKey: curBean ? ("c:bean:" + curBean.id) : coffeeRoastLearnKey(currentRoast, dripperPrimary()),
       roast: currentRoast,
       mode: brewMode,
       dripper: DRIP_NAMES[dripperPrimary()] || "하리오 스위치",
@@ -6044,6 +6371,7 @@
       pendingLog.taste = pendingTaste.slice();
       pendingLog.fix = tasteFix(pendingLog.taste);
       saveLog(pendingLog);
+      recordCoffeeTaste(pendingLog);
       pendingLog = null;
       if (bsLog) bsLog.classList.add("hide");
       renderLog();
@@ -6363,6 +6691,7 @@
 
   let servings = Math.max(1, Math.min(4, Number(localStorage.getItem("brew:servings") || 1) || 1));
   let cupMl = Math.max(80, Math.min(450, Number(localStorage.getItem("brew:cupml") || 200) || 200));
+  let shareCardOverride = null;
 
   function applyServingsDose() {
     if (servings <= 1) return;
@@ -6425,6 +6754,7 @@
   }
 
   function saveBrew(opts) {
+    if (!(opts && opts.keepShare)) shareCardOverride = null;
     localStorage.setItem("brew:grams", String(dose));
     localStorage.setItem("brew:ratio", String(currentRatio));
     localStorage.setItem("brew:mode", brewMode);
@@ -6946,6 +7276,7 @@
         sumEl.innerHTML = '<span class="ico-inline">' + icoText(bTxt) + '</span><span class="ts-sep">·</span><span class="ico-inline">' + icoText(pTxt) + '</span>';
       }
     }
+    window.__brewSyncTuneUi = syncTuneUi;
     if (head && body) {
       head.addEventListener("click", (e) => {
         if (e.target.closest("#brewBalanceHelpBtn")) return;
@@ -7053,11 +7384,47 @@
     return c40TextToGrinder(grId, shifted);
   }
 
+  function buildCoffeeShareSnapshot(rec, t, tempVal, cardTime, grindPairs, planSteps) {
+    const curBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
+    const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
+    const dripId = rec.dripper || dripperPrimary();
+    const tune = brewTuneInfo();
+    const tasteNow = activeCoffeeTasteTune();
+    const beanName = curBean ? curBean.title.replace(/^\d+\.\s*/, "") : (ROAST_PROFILES[currentRoast].name + " · " + (DRIP_NAMES[dripperPrimary()] || "브루잉"));
+    return {
+      v: 1, mode: "coffee",
+      bean: beanName, beanId: curBean ? curBean.id : "",
+      roast: currentRoast, roastName: (ROAST_PROFILES[currentRoast] || {}).name || "",
+      process: brewProcess, balance: brewBalance,
+      dripper: dripId, dripperName: DRIP_NAMES[dripId] || "하리오 스위치",
+      dripperSize: dripperSize, brewMode: brewMode,
+      dose: dose, ratio: currentRatio, servings: servings, cupMl: cupMl,
+      grinders: currentGrinders.slice(),
+      temp: tempVal, time: cardTime,
+      grind: grindPairs.map(g => ({ id: g.id, name: g.name, val: g.val, unit: g.unit })),
+      grindText: grindPairs.map(g => (g.unit ? g.val + g.unit : g.val)).join(" / "),
+      tune: {
+        tempDelta: (tune.tempDelta || 0) + (tasteNow ? (tasteNow.tempDelta || 0) : 0),
+        clickDelta: (tune.clickDelta || 0) + (tasteNow ? (tasteNow.clickDelta || 0) : 0),
+        tasteTempDelta: tasteNow ? (tasteNow.tempDelta || 0) : 0,
+        tasteClickDelta: tasteNow ? (tasteNow.clickDelta || 0) : 0,
+        ratioMinus: tasteNow ? (tasteNow.ratioMinus || 0) : 0,
+        summary: tasteNow ? (tasteNow.summary || "") : "",
+        tasteLabel: tasteNow ? (tasteNow.label || "") : ""
+      },
+      recipeName: rec.title || rec.name || "",
+      steps: (planSteps || []).map(st => ((st.t || "") + " " + (st.note || "")).trim()).filter(Boolean),
+      at: Date.now()
+    };
+  }
+
   function buildRecipeCard(rec, base, t) {
     const sizePlan = planDripperSize(rec, base);
     const sizeInfo = dripperSizeInfo();
     const selectedBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     const prof = selectedBean ? inferBeanProfile(selectedBean) : null;
+    const tasteNow = activeCoffeeTasteTune();
+    const tasteBanner = coffeeTasteBannerInfo();
     const card = document.createElement("article");
     card.className = "rcp " + brewMode + (selectedBean ? " tailored" : "");
 
@@ -7092,8 +7459,12 @@
       : ((selectedBean && prof && prof[brewMode])
         ? prof[brewMode].temp
         : (isTeaLike() ? TEA_TEMP : rb.temp));
-    const tempVal = tune.tempDelta ? shiftTemp(tempValBase, tune.tempDelta) : tempValBase;
-    sub.innerHTML = tempVal + " · " + (sizePlan.time || rec.time) + "<br>" +
+    const tasteTempDelta = tasteNow ? (tasteNow.tempDelta || 0) : 0;
+    const tempDeltaAll = tune.tempDelta + tasteTempDelta;
+    let tempVal = tempDeltaAll ? shiftTemp(tempValBase, tempDeltaAll) : tempValBase;
+    if (shareCardOverride && shareCardOverride.temp) tempVal = shareCardOverride.temp;
+    const cardTime = (shareCardOverride && shareCardOverride.time) || sizePlan.time || rec.time;
+    sub.innerHTML = tempVal + " · " + cardTime + "<br>" +
       (brewMode === "hot"
         ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
         : dose + "g → 추출수 " + t.water + "g + 얼음 " + t.ice + "g");
@@ -7132,29 +7503,37 @@
     const picked = selectedGrinders();
     const soloPick = picked.length === 1 ? picked[0].id : "";
     const splitClick = sizePlan.click || 0;
-    const extraShift = (isTeaLike() ? 2 : 0) + doseShift + tune.clickDelta + splitClick;
+    const tasteClick = tasteNow ? (tasteNow.clickDelta || 0) : 0;
+    const totalClickDelta = tune.clickDelta + tasteClick;
+    const extraShift = (isTeaLike() ? 2 : 0) + doseShift + totalClickDelta + splitClick;
     const tagParts = [];
     if (isTeaLike()) tagParts.push("티라이크");
     if (doseShift > 0) tagParts.push("대용량");
     if (splitClick > 0) tagParts.push("분할 침출 +" + splitClick);
     if (tune.clickDelta > 0) tagParts.push("내추럴 +1");
+    if (tasteClick !== 0) tagParts.push("입맛 보정 " + (tasteClick > 0 ? "+" : "") + tasteClick);
     const chipTag = tagParts.length ? (" (" + tagParts.join("·") + " 적용됨)") : "";
-    picked.map(gr => [gr.name, gr.unit,
-      (rec.grinds && rec.grinds[gr.id])
-        ? (extraShift > 0 ? shiftGrindFor(gr.id, rec.grinds[gr.id], extraShift) : rec.grinds[gr.id])
-        : ((rec.custom && rec.grind && gr.id === soloPick)
-          ? customGrindFor(gr.id, rec.grind, extraShift)
-          : (tune.clickDelta > 0 ? shiftGrindFor(gr.id, grindVals[gr.id], tune.clickDelta) : grindVals[gr.id]))
-    ]).forEach(([gname, unit, v]) => {
+    const grindPairs = [];
+    picked.map(gr => {
+      let v;
+      if (rec.grinds && rec.grinds[gr.id]) v = extraShift !== 0 ? shiftGrindFor(gr.id, rec.grinds[gr.id], extraShift) : rec.grinds[gr.id];
+      else if (rec.custom && rec.grind && gr.id === soloPick) v = customGrindFor(gr.id, rec.grind, extraShift);
+      else v = totalClickDelta !== 0 ? shiftGrindFor(gr.id, grindVals[gr.id], totalClickDelta) : grindVals[gr.id];
+      if (shareCardOverride && shareCardOverride.grind && shareCardOverride.grind[gr.id] != null) v = shareCardOverride.grind[gr.id];
+      return [gr.name, gr.unit, v, gr.id];
+    }).forEach(([gname, unit, v, gid]) => {
       const c = document.createElement("span");
       c.className = "gchip";
+      c.dataset.grinder = gid;
       const n = document.createElement("span");
       n.className = "gname";
       n.textContent = gname;
       const val = document.createElement("b");
-      val.textContent = unit ? String(v || "").replace(/클릭+$/, "") : v;
+      const cleanVal = unit ? String(v || "").replace(/클릭+$/, "") : String(v == null ? "" : v);
+      val.textContent = cleanVal;
       c.append(n, val, document.createTextNode(unit + chipTag));
       chips.appendChild(c);
+      grindPairs.push({ id: gid, name: gname, unit: unit, val: cleanVal });
     });
     if (doseShift > 0) {
       const al = document.createElement("span");
@@ -7180,6 +7559,14 @@
       tb2.innerHTML = icoText(tune.tags.join(" · ") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : ""));
       tc.appendChild(tb2);
       chips.appendChild(tc);
+    }
+    if (tasteNow) {
+      const tc2 = document.createElement("span");
+      tc2.className = "gchip tea taste-on";
+      const tb3 = document.createElement("b");
+      tb3.innerHTML = icoText("입맛 보정 적용 (" + (tasteNow.summary || "") + ")");
+      tc2.appendChild(tb3);
+      chips.appendChild(tc2);
     }
     const sizeChip = document.createElement("span");
     sizeChip.className = "gchip size";
@@ -7275,22 +7662,46 @@
     }
     tip.append(b, document.createTextNode(" " + fullTipText));
 
+    const shareGrindText = grindPairs.map(g => (g.unit ? g.val + g.unit : g.val)).join(" · ");
+    card.dataset.tempResolved = tempVal;
+    card.dataset.timeResolved = cardTime;
+    card.dataset.grindResolved = grindPairs.map(g => g.name + " " + g.val + g.unit).join(" / ");
+    card.dataset.grindText = shareGrindText;
+
     const foot = document.createElement("div");
     foot.className = "rcp-foot";
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "share-btn";
+    shareBtn.innerHTML = svgIcon("share") + " 레시피 공유";
+    shareBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const snap = buildCoffeeShareSnapshot(rec, t, tempVal, cardTime, grindPairs, planSteps);
+      const url = "https://kkwe1074-dev.github.io/coffee-brewing/?share=" + window.brewShareEncode(snap);
+      window.brewShareUrl(url, "브루잉 레시피 · " + snap.bean, window.__brewShareSummaryHtml ? window.__brewShareSummaryHtml(snap) : "");
+    });
+    foot.appendChild(shareBtn);
+    const footR = document.createElement("div");
+    footR.style.cssText = "display:flex;gap:6px;margin-left:auto";
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "tl-reset";
     reset.textContent = "↺ 체크 지우기";
-    foot.appendChild(reset);
+    footR.appendChild(reset);
     if (rec.champ) {
       const off = document.createElement("button");
       off.type = "button";
       off.className = "tl-reset";
       off.textContent = "← 원래 레시피로";
       off.addEventListener("click", clearActiveChamp);
-      foot.appendChild(off);
+      footR.appendChild(off);
     }
+    foot.appendChild(footR);
 
+    if (tasteBanner) {
+      const tbEl = buildCoffeeTasteBanner(tasteBanner);
+      if (tbEl) card.appendChild(tbEl);
+    }
     card.append(top, chips);
     if (sizePlan.split) {
       const sb = document.createElement("div");
@@ -7655,13 +8066,18 @@
       const rb2 = roastBase(currentRoast, brewMode);
       const tValBase = (sb && pr && pr[brewMode]) ? pr[brewMode].temp : (isTeaLike() ? TEA_TEMP : rb2.temp);
       const tune0 = brewTuneInfo();
-      const tVal = tune0.tempDelta ? shiftTemp(tValBase, tune0.tempDelta) : tValBase;
+      const taste0 = activeCoffeeTasteTune();
+      const tempDelta0 = tune0.tempDelta + (taste0 ? (taste0.tempDelta || 0) : 0);
+      let tVal = tempDelta0 ? shiftTemp(tValBase, tempDelta0) : tValBase;
+      if (shareCardOverride && shareCardOverride.temp) tVal = shareCardOverride.temp;
       const gg = isTeaLike() ? (TEA_GRIND[activeD] || TEA_GRIND.v60)[brewMode] : (GRIND[activeD] || GRIND.v60)[brewMode];
       const qgVals = computeGrindVals(activeD, brewMode, gg, (sb && pr) ? pr : null, true);
       const teaSuffix = isTeaLike() ? "(티라이크용)" : "";
       const GRIND_SHORT = { c40: "C40", ode: "오드2", ek43: "EK43", zp6: "ZP6" };
+      const clickDelta0 = tune0.clickDelta + (taste0 ? (taste0.clickDelta || 0) : 0);
       const pGr = selectedGrinders().map(gr => {
-        const v = tune0.clickDelta > 0 ? shiftGrindFor(gr.id, qgVals[gr.id], tune0.clickDelta) : qgVals[gr.id];
+        let v = clickDelta0 !== 0 ? shiftGrindFor(gr.id, qgVals[gr.id], clickDelta0) : qgVals[gr.id];
+        if (shareCardOverride && shareCardOverride.grind && shareCardOverride.grind[gr.id] != null) v = shareCardOverride.grind[gr.id];
         return GRIND_SHORT[gr.id] + " " + String(v || "").replace(/클릭+$/, "") + (gr.unit === "클릭" ? "클릭" : "") + teaSuffix;
       }).join(" · ");
       qgEl.innerHTML = "<span>" + dName + " · " + tVal + "</span><b>" + pGr + "</b>";
@@ -8066,8 +8482,9 @@
     const base = brewMode === "hot" ? t.total : t.water;
     const cardEl = buildRecipeCard(rec, base, t);
     bsRecipeSlot.appendChild(cardEl);
-    const metaTemp = rec.temp ? (/°C\s*$/.test(String(rec.temp)) ? String(rec.temp) : (rec.temp + "°C")) : "";
-    const metaGrind = rec.grind ? rec.grind : "";
+    const resTemp = cardEl.dataset.tempResolved || "";
+    const metaTemp = resTemp ? (/°C\s*$/.test(String(resTemp)) ? String(resTemp) : (resTemp + "°C")) : "";
+    const metaGrind = cardEl.dataset.grindResolved || "";
     bsSub.innerHTML = icoText([
       (brewMode === "hot" ? "🔥 HOT" : "🧊 ICE") + " · 1:" + currentRatio,
       DRIP_NAMES[activeDrip] || "하리오 스위치",
@@ -8224,6 +8641,7 @@
       syncAppTab();
       if (activeAppTab === "beans") renderBeans();
       if (activeAppTab === "log") renderLog();
+      if (activeAppTab === "brew") renderBrewPanels();
     });
   });
 
@@ -8247,11 +8665,19 @@
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     if (tessLoading) return tessLoading;
     tessLoading = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-      s.onload = () => resolve(window.Tesseract);
-      s.onerror = () => reject(new Error("OCR 라이브러리 로드 실패"));
-      document.head.appendChild(s);
+      try {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        let settled = false;
+        const timer = setTimeout(() => { if (!settled) { settled = true; tessLoading = null; reject(new Error("OCR 라이브러리 응답 없음")); } }, 12000);
+        s.onload = () => {
+          if (settled) return; settled = true; clearTimeout(timer);
+          if (window.Tesseract) resolve(window.Tesseract);
+          else { tessLoading = null; reject(new Error("OCR 라이브러리를 불러오지 못했습니다")); }
+        };
+        s.onerror = () => { if (settled) return; settled = true; clearTimeout(timer); tessLoading = null; reject(new Error("OCR 라이브러리 로드 실패")); };
+        document.head.appendChild(s);
+      } catch (e) { tessLoading = null; reject(e); }
     });
     return tessLoading;
   }
@@ -8281,14 +8707,66 @@
       img.src = url;
     });
   }
+  const LABEL_ORIGINS = [
+    ["에티오피아", "에티오피아"], ["ethiopia", "에티오피아"], ["yirgacheffe", "에티오피아"], ["예가체프", "에티오피아"], ["sidamo", "에티오피아"], ["시다모", "에티오피아"], ["guji", "에티오피아"], ["구지", "에티오피아"],
+    ["콜롬비아", "콜롬비아"], ["colombia", "콜롬비아"], ["huila", "콜롬비아"], ["우일라", "콜롬비아"],
+    ["케냐", "케냐"], ["kenya", "케냐"], ["nyeri", "케냐"], ["니에리", "케냐"],
+    ["파나마", "파나마"], ["panama", "파나마"], ["boquete", "파나마"], ["보케테", "파나마"],
+    ["코스타리카", "코스타리카"], ["costa rica", "코스타리카"], ["tarrazu", "코스타리카"], ["따라주", "코스타리카"],
+    ["과테말라", "과테말라"], ["guatemala", "과테말라"], ["antigua", "과테말라"], ["안티구아", "과테말라"],
+    ["브라질", "브라질"], ["brazil", "브라질"], ["cerrado", "브라질"], ["세하도", "브라질"],
+    ["페루", "페루"], ["peru", "페루"], ["온두라스", "온두라스"], ["honduras", "온두라스"],
+    ["르완다", "르완다"], ["rwanda", "르완다"], ["부룬디", "부룬디"], ["burundi", "부룬디"],
+    ["인도네시아", "인도네시아"], ["indonesia", "인도네시아"], ["수마트라", "인도네시아"], ["sumatra", "인도네시아"], ["만델링", "인도네시아"], ["mandheling", "인도네시아"],
+    ["예멘", "예멘"], ["yemen", "예멘"], ["멕시코", "멕시코"], ["mexico", "멕시코"], ["볼리비아", "볼리비아"], ["bolivia", "볼리비아"],
+    ["대만", "대만"], ["taiwan", "대만"], ["중국", "중국"], ["yunnan", "중국"], ["운남", "중국"], ["하와이", "미국"], ["hawaii", "미국"]
+  ];
+  const LABEL_VARIETY = /핑크\s*버번|pink\s*bourbon|게이샤|geisha|gesha|sl28|sl34|버번|bourbon|티피카|typica|파카마라|pacamara|카투라|caturra|카투아이|catuai|마라고지프|maragogipe|히룸|heirloom|옥토곤|옥토|wush\s*wush|우슈|치로소|chiroso|시드라|sidra/i;
+  function labelVarietyKo(v) {
+    const x = String(v || "").toLowerCase().replace(/\s+/g, " ");
+    if (/pink\s*bourbon|핑크\s*버번/.test(x)) return "핑크 버번";
+    if (/게이샤|geisha|gesha/.test(x)) return "게이샤";
+    if (x === "sl28") return "SL28";
+    if (x === "sl34") return "SL34";
+    if (/버번|bourbon/.test(x)) return "버번";
+    if (/티피카|typica/.test(x)) return "티피카";
+    if (/파카마라|pacamara/.test(x)) return "파카마라";
+    if (/카투라|caturra/.test(x)) return "카투라";
+    if (/카투아이|catuai/.test(x)) return "카투아이";
+    if (/마라고지프|maragogipe/.test(x)) return "마라고지프";
+    if (/히룸|heirloom/.test(x)) return "히룸";
+    if (/옥토곤|옥토|wush\s*wush|우슈/.test(x)) return "옥토곤";
+    if (/치로소|chiroso/.test(x)) return "치로소";
+    if (/시드라|sidra/.test(x)) return "시드라";
+    return v;
+  }
+  const LABEL_NOTE_RE = /jasmine|peach|berry|blueberry|strawberry|raspberry|blackberry|blackcurrant|currant|chocolate|caramel|cocoa|cacao|citrus|lemon|lime|orange|grapefruit|floral|flower|blossom|honey|apple|grape|lychee|mango|vanilla|nutty|almond|hazelnut|toffee|maple|plum|cherry|apricot|melon|tropical|bergamot|rose|black\s*tea|green\s*tea|자스민|재스민|복숭아|베리|블루베리|딸기|라즈베리|블랙커런트|초콜릿|초코|캐러멜|카라멜|코코아|시트러스|레몬|라임|오렌지|자몽|꽃향|플로럴|꽃|꿀|사과|포도|리치|망고|바닐라|견과|아몬드|헤이즐넛|토피|메이플|자두|체리|살구|멜론|트로피컬|베르가못|장미|홍차|녹차|밀향|대추/i;
   function parseCoffeeLabelText(raw) {
-    const lines = String(raw || "").split(/\r?\n/).map(s => s.trim()).filter(s => s.length >= 2);
+    const lines = String(raw || "").split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(x => x.length >= 2);
     const full = lines.join(" ");
-    const out = { title: "", meta: "", date: "", roast: "", taste: "" };
-    if (/게이샤|geisha|gesha/i.test(full)) out.roast = "gesha";
-    else if (/약배전|라이트|light\s*roast|시나몬|nordic/i.test(full)) out.roast = "light";
-    else if (/강배전|다크|dark\s*roast|french|에스프레소\s*블렌드/i.test(full)) out.roast = "dark";
-    else if (/중배전|미디엄|medium/i.test(full)) out.roast = "medium";
+    const low = full.toLowerCase();
+    const out = { title: "", roastery: "", meta: "", date: "", roast: "", process: "", origin: "", taste: "" };
+    if (!lines.length) return out;
+
+    /* 배전도 */
+    if (/게이샤|geisha|gesha/.test(low)) out.roast = "gesha";
+    else if (/약배전|라이트|light\s*roast|시나몬|nordic|blonde|\blight\b/.test(low)) out.roast = "light";
+    else if (/강배전|다크|dark\s*roast|french|이탈리안|espresso\s*roast|\bdark\b/.test(low)) out.roast = "dark";
+    else if (/중약|미디엄\s*라이트|medium\s*light|medium-light|city\s*\+/.test(low)) out.roast = "light";
+    else if (/중배전|미디엄|medium|\bomni\b/.test(low)) out.roast = "medium";
+
+    /* 가공방식 */
+    if (/디카페인|decaf|decaffeinated|swiss\s*water/.test(low)) out.process = "decaf";
+    else if (/무산소|혐기성|anaerobic|anaerob|carbonic\s*maceration/.test(low)) out.process = "anaerobic";
+    else if (/워시드|물세척|washed|fully\s*washed|\bwash\b/.test(low)) out.process = "washed";
+    else if (/내추럴|건식|natural|dry\s*process|\bnatural\b/.test(low)) out.process = "natural";
+    else if (/허니|honey|펄프드|pulped\s*natural/.test(low)) out.process = "honey";
+
+    /* 원산지 */
+    const ohit = LABEL_ORIGINS.find(p => low.indexOf(p[0]) >= 0);
+    if (ohit) out.origin = ohit[1];
+
+    /* 로스팅 날짜 */
     const ymd = full.match(/(20\d{2})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/);
     if (ymd) {
       out.date = ymd[1] + "-" + String(ymd[2]).padStart(2, "0") + "-" + String(ymd[3]).padStart(2, "0");
@@ -8302,22 +8780,80 @@
         }
       }
     }
+
+    /* 중량 · 로스터리 */
     const wt = full.match(/\b(\d{2,4}\s?(?:g|kg))\b/i);
+    const roasteryLine = lines.find(l => /로스터리|로스터즈|roastery|roasters?\b|coffee\s*(?:co\.?|company|roasters?|lab|factory)|커피/i.test(l) && !LABEL_NOTE_RE.test(l) && l.length <= 42);
+    if (roasteryLine) out.roastery = roasteryLine.replace(/\b\d{2,4}\s?(?:g|kg)\b/ig, "").replace(/[|·,\-]\s*$/, "").trim();
     const metaParts = [];
+    if (out.roastery) metaParts.push(out.roastery);
     if (wt) metaParts.push(wt[1].replace(/\s+/g, ""));
     if (out.date) metaParts.push(out.date.slice(5).replace("-", "/") + " 로스팅");
     out.meta = metaParts.join(" · ");
-    const noteLine = lines.find(l => /note|tasting|cup|노트|향미|플레이버|flavor/i.test(l));
+
+    /* 컵 노트 */
+    const noteHead = /^(?:tasting\s*notes?|cup\s*notes?|notes?|flavou?rs?|노트|향미|플레이버|테이스팅)/i;
+    const noteLine = lines.find(l => noteHead.test(l)) || lines.find(l => LABEL_NOTE_RE.test(l) && l.length <= 80 && (l.match(/[,·\/]/g) || []).length >= 1) || lines.find(l => LABEL_NOTE_RE.test(l) && l.length <= 60);
     if (noteLine) {
-      out.taste = noteLine.replace(/^(?:tasting\s*notes?|cup\s*notes?|notes?|flavor|노트|향미|플레이버)[:\s\-]*/i, "").trim();
+      out.taste = noteLine.replace(/^(?:tasting\s*notes?|cup\s*notes?|notes?|flavou?rs?|노트|향미|플레이버|테이스팅)\s*[:·\-]?\s*/i, "").trim();
     } else {
-      const commaLine = lines.find(l => (l.match(/[,·/]/g) || []).length >= 2 && l.length <= 70);
+      const commaLine = lines.find(l => (l.match(/[,·\/]/g) || []).length >= 2 && l.length <= 70 && !/\d{4}/.test(l));
       if (commaLine) out.taste = commaLine;
     }
-    const originLine = lines.find(l => /에티오피아|콜롬비아|케냐|코스타리카|파나마|과테말라|브라질|페루|온두라스|르완다|부룬디|인도네시아|예멘|ethiopia|colombia|kenya|panama|costa\s*rica|guatemala|brazil|geisha|gesha|sl28|pacamara|bourbon|typica/i.test(l));
-    out.title = originLine || lines.find(l => l.length >= 4 && !/^\d+$/.test(l)) || "";
+
+    /* 원두명 (원산지 + 품종) */
+    const varietyHit = full.match(LABEL_VARIETY);
+    let title = "";
+    if (out.origin) title = out.origin + (varietyHit ? " " + labelVarietyKo(varietyHit[0]) : "");
+    if (!title && varietyHit) {
+      const vline = lines.find(l => LABEL_VARIETY.test(l) && l.length <= 52);
+      title = vline ? vline : labelVarietyKo(varietyHit[0]);
+    }
+    if (!title) {
+      const originLine = lines.find(l => LABEL_ORIGINS.some(p => l.toLowerCase().indexOf(p[0]) >= 0) && l.length <= 52);
+      title = originLine || lines.find(l => l.length >= 4 && !/^\d+$/.test(l) && l !== noteLine) || "";
+    }
+    title = title.replace(/\b\d{2,4}\s?(?:g|kg)\b/ig, "").replace(/\b(?:washed|natural|honey|anaerobic|decaf)\b/ig, "").replace(/(?:워시드|내추럴|허니|무산소|디카페인)/g, "").replace(/\s{2,}/g, " ").replace(/[\s·,\-\/]+$/, "").trim();
+    out.title = title;
     return out;
   }
+  function applyParsedBeanLabel(parsed) {
+    if (!parsed) return;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "") el.value = String(v); };
+    setVal("bTitle", parsed.title);
+    setVal("bMeta", parsed.meta);
+    setVal("bRoastDate", parsed.date);
+    const roastEl = document.getElementById("bRoastLevel");
+    if (roastEl && parsed.roast) roastEl.value = parsed.roast;
+    const procEl = document.getElementById("bProcess");
+    if (procEl && parsed.process) procEl.value = parsed.process;
+    setVal("bTaste", parsed.taste);
+  }
+  window.__brewParseCoffeeLabel = parseCoffeeLabelText;
+  let bScanObjectUrl = "";
+  function setScanPreviewText(html) { const txt = document.getElementById("bScanPreviewTxt"); if (txt) txt.innerHTML = html; }
+  function showScanPreview(file) {
+    const wrap = document.getElementById("bScanPreviewWrap");
+    const img = document.getElementById("bScanPreview");
+    try { if (bScanObjectUrl) URL.revokeObjectURL(bScanObjectUrl); } catch (e) {}
+    try { bScanObjectUrl = URL.createObjectURL(file); } catch (e) { bScanObjectUrl = ""; }
+    if (img && bScanObjectUrl) img.src = bScanObjectUrl;
+    if (wrap) wrap.classList.remove("hide");
+    setScanPreviewText("<b>라벨 사진</b>라벨 텍스트를 읽고 있습니다...");
+  }
+  async function runLabelTextDetector(canvas) {
+    if (typeof window.TextDetector !== "function") return null;
+    try {
+      const det = new window.TextDetector();
+      const res = await det.detect(canvas);
+      if (!Array.isArray(res)) return "";
+      return res.map(r => (r && (r.rawText || r.text)) || "").filter(Boolean).join("\n");
+    } catch (e) { return ""; }
+  }
+  function filenameToLabelText(name) {
+    return String(name || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_\-+]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
   function openScanIntroModal() {
     let m = document.getElementById("scanIntroModal");
     if (!m) {
@@ -8360,42 +8896,58 @@
         beanForm.classList.add("open");
         beanForm.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      showScanPreview(file);
       bScanBtn.disabled = true;
-      if (bScanStatus) bScanStatus.textContent = "문자 인식 준비 중...";
-      try {
-        const [Tesseract, canvas] = await Promise.all([loadTesseract(), resizeImageForOcr(file)]);
-        const res = await Tesseract.recognize(canvas, "kor+eng", {
-          logger: m => {
-            if (bScanStatus && m && m.status === "recognizing text" && typeof m.progress === "number") {
-              bScanStatus.textContent = "라벨 읽는 중... " + Math.round(m.progress * 100) + "%";
-            }
-          }
-        });
-        const text = (res && res.data && res.data.text) || "";
-        const parsed = parseCoffeeLabelText(text);
-        const titleEl = document.getElementById("bTitle");
-        const metaEl = document.getElementById("bMeta");
-        const dateEl = document.getElementById("bRoastDate");
-        const roastEl = document.getElementById("bRoastLevel");
-        const tasteEl = document.getElementById("bTaste");
-        if (parsed.title && titleEl && !titleEl.value.trim()) titleEl.value = parsed.title;
-        if (parsed.meta && metaEl && !metaEl.value.trim()) metaEl.value = parsed.meta;
-        if (parsed.date && dateEl && !dateEl.value) dateEl.value = parsed.date;
-        if (parsed.roast && roastEl) roastEl.value = parsed.roast;
-        if (parsed.taste && tasteEl && !tasteEl.value.trim()) tasteEl.value = parsed.taste;
-        if (bScanStatus) {
-          bScanStatus.textContent = text.trim()
-            ? "인식 완료! 아래 칸 확인·수정 후 저장하기를 눌러 주십시오."
-            : "글자를 찾지 못했습니다. 밝은 곳에서 정면으로 다시 찍어 보십시오.";
-        }
-      } catch (err) {
-        if (bScanStatus) bScanStatus.textContent = "스캔 실패: " + (err && err.message ? err.message : "다시 시도해 주십시오");
-      } finally {
-        bScanBtn.disabled = false;
-        bScanInput.value = "";
+      if (bScanStatus) bScanStatus.textContent = "라벨 텍스트를 읽고 있습니다...";
+      let text = "";
+      let engine = "";
+      let canvas = null;
+      try { canvas = await resizeImageForOcr(file); } catch (e) { canvas = null; }
+      if (canvas) {
+        const tdText = await runLabelTextDetector(canvas);
+        if (tdText !== null) { text = tdText || ""; engine = "TextDetector"; }
       }
+      if (!text.trim() && canvas) {
+        try {
+          if (bScanStatus) bScanStatus.textContent = "라벨 텍스트를 읽고 있습니다...";
+          const Tesseract = await loadTesseract();
+          const res = await Tesseract.recognize(canvas, "eng+kor", {
+            logger: m => {
+              if (bScanStatus && m && m.status === "recognizing text" && typeof m.progress === "number") {
+                bScanStatus.textContent = "라벨 텍스트를 읽고 있습니다... " + Math.round(m.progress * 100) + "%";
+              }
+            }
+          });
+          text = (res && res.data && res.data.text) || "";
+          engine = "Tesseract";
+        } catch (err) {
+          engine = "";
+        }
+      }
+      let parsed = parseCoffeeLabelText(text);
+      let usedFallback = false;
+      if (!text.trim()) {
+        const fnParsed = parseCoffeeLabelText(filenameToLabelText(file.name));
+        if (fnParsed.title || fnParsed.roast || fnParsed.process || fnParsed.taste || fnParsed.origin || fnParsed.meta) {
+          parsed = fnParsed;
+          usedFallback = true;
+        }
+      } else if (!parsed.title && !parsed.roast && !parsed.process && !parsed.taste && !parsed.origin) {
+        const fnParsed = parseCoffeeLabelText(filenameToLabelText(file.name));
+        if (fnParsed.title || fnParsed.roast || fnParsed.process || fnParsed.taste || fnParsed.origin) { parsed = fnParsed; usedFallback = true; }
+      }
+      applyParsedBeanLabel(parsed);
+      let msg;
+      if (text.trim()) msg = "라벨 텍스트를 읽었습니다. 아래 칸을 확인·수정한 뒤 저장해 주십시오.";
+      else if (usedFallback) msg = "사진 글자는 읽지 못해 파일 이름에서 추정해 채웠습니다. 아래 칸을 확인·수정한 뒤 저장해 주십시오.";
+      else msg = "라벨 글자를 읽지 못했습니다. 밝은 곳에서 다시 찍거나 아래 칸에 직접 입력해 주십시오.";
+      if (bScanStatus) bScanStatus.textContent = msg;
+      setScanPreviewText("<b>라벨 사진</b>" + msg);
+      bScanBtn.disabled = false;
+      bScanInput.value = "";
     });
   }
+
   document.getElementById("cancelBeanBtn").addEventListener("click", () => {
     beanForm.classList.remove("open");
   });
@@ -8416,7 +8968,8 @@
       rating: rating,
       rebuy: false,
       roastDate: document.getElementById("bRoastDate").value.trim(),
-      roastLevel: document.getElementById("bRoastLevel").value || "medium"
+      roastLevel: document.getElementById("bRoastLevel").value || "medium",
+      process: document.getElementById("bProcess").value || "none"
     };
     localStorage.setItem("bean:" + id, JSON.stringify(item));
     const ids = getCustomBeanIds();
@@ -8424,6 +8977,11 @@
     localStorage.setItem("bean_custom_ids", JSON.stringify(ids));
     ["bTitle", "bMeta", "bRating", "bTaste", "bMemo", "bRoastDate"].forEach(k => document.getElementById(k).value = "");
     document.getElementById("bStatus").value = "stock";
+    const bProcReset = document.getElementById("bProcess");
+    if (bProcReset) bProcReset.value = "none";
+    const scanPrevWrap = document.getElementById("bScanPreviewWrap");
+    if (scanPrevWrap) scanPrevWrap.classList.add("hide");
+    if (bScanStatus) bScanStatus.textContent = "라벨 사진을 올리면 글자를 읽어 칸을 채워 드립니다";
     beanForm.classList.remove("open");
     renderBeans();
     renderBeanPickBar();
@@ -8656,7 +9214,8 @@
 
   function inferBeanProfile(b) {
     if (BEAN_PRESETS[b.id]) return BEAN_PRESETS[b.id];
-    const txt = (b.title + " " + (b.meta || "") + " " + (b.taste || "") + " " + (b.tip || "")).toLowerCase();
+    const procWord = ({ washed: "워시드", natural: "내추럴", honey: "허니", anaerobic: "무산소 혐기성", decaf: "디카페인" })[b.process] || "";
+    const txt = (b.title + " " + (b.meta || "") + " " + (b.taste || "") + " " + (b.tip || "") + " " + procWord + " " + (b.process || "")).toLowerCase();
     const isDark = /다크|강배전|에스프레소|만델링|브라질/.test(txt);
     const isGesha = /게샤|geisha|gesha|치로소|티피카|플로럴|자스민/.test(txt);
     const isFerm = /내추럴|와일드|이스트|무산소|anaerobic|natural|허니/.test(txt);
@@ -8698,6 +9257,11 @@
         : (prof.dripper.indexOf("트리콜") >= 0 ? "tri" : "switch"));
       dripperSel = [dk];
       saveDripper();
+    }
+    if (["none", "washed", "natural"].indexOf(b.process) >= 0) {
+      brewProcess = b.process;
+      try { localStorage.setItem("brew:process", brewProcess); } catch (e) {}
+      if (typeof window.__brewSyncTuneUi === "function") window.__brewSyncTuneUi();
     }
     saveBrew();
     activeAppTab = "brew";
@@ -9057,6 +9621,75 @@
   const myRecClearBtn = document.getElementById("myRecClear");
   if (myRecClearBtn) myRecClearBtn.addEventListener("click", clearActiveMyRecipe);
 
+  /* ── 공유받은 레시피 복원 (v1.9.24) ── */
+  window.__brewApplyShare = function(snap) {
+    if (!snap || snap.mode !== "coffee") return false;
+    try {
+      if (["light", "medium", "gesha", "dark"].indexOf(snap.roast) >= 0) { currentRoast = snap.roast; localStorage.setItem("brew:roast", currentRoast); }
+      if (snap.brewMode === "ice" || snap.brewMode === "hot") { brewMode = snap.brewMode; localStorage.setItem("brew:mode", brewMode); }
+      const dNum = Number(snap.dose);
+      if (Number.isFinite(dNum) && dNum > 0) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(dNum * 2) / 2));
+      const rNum = Number(snap.ratio);
+      if (Number.isFinite(rNum) && RATIOS.indexOf(rNum) >= 0) currentRatio = rNum;
+      const sNum = Number(snap.servings);
+      if (Number.isFinite(sNum) && sNum >= 1) servings = Math.max(1, Math.min(4, Math.round(sNum)));
+      const cNum = Number(snap.cupMl);
+      if (Number.isFinite(cNum) && cNum > 0) cupMl = Math.max(80, Math.min(450, Math.round(cNum)));
+      if (snap.dripper && DRIP_ORDER.indexOf(snap.dripper) >= 0) { dripperSel = [snap.dripper]; saveDripper(); }
+      if (snap.dripperSize && DRIPPER_SIZES[snap.dripperSize]) saveDripperSize(snap.dripperSize);
+      if (["clean", "sweet", "bright"].indexOf(snap.balance) >= 0) { brewBalance = snap.balance; try { localStorage.setItem("brew:balance", brewBalance); } catch (e) {} }
+      if (["none", "washed", "natural"].indexOf(snap.process) >= 0) { brewProcess = snap.process; try { localStorage.setItem("brew:process", brewProcess); } catch (e) {} }
+      if (Array.isArray(snap.grinders) && snap.grinders.length) {
+        const gs = snap.grinders.filter(id => GRINDERS.some(g => g.id === id));
+        if (gs.length) {
+          currentGrinders = gs;
+          try { localStorage.setItem("brew:grinders", JSON.stringify(currentGrinders)); localStorage.setItem("brew:grinder", currentGrinders[0]); } catch (e) {}
+        }
+      }
+      selectedBeanId = "";
+      const allBeans = loadBeans();
+      let hitBean = snap.beanId ? allBeans.find(b => b.id === snap.beanId) : null;
+      if (!hitBean && snap.bean) {
+        const norm = v => String(v || "").replace(/^\d+\.\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
+        hitBean = allBeans.find(b => norm(b.title) === norm(snap.bean) || norm(b.en) === norm(snap.bean)) || null;
+      }
+      if (hitBean) { selectedBeanId = hitBean.id; try { localStorage.setItem("brew:bean_id", hitBean.id); } catch (e) {} }
+      else { try { localStorage.removeItem("brew:bean_id"); } catch (e) {} }
+      try { localStorage.removeItem(CHAMP_ACTIVE_KEY); localStorage.removeItem(MYREC_ACTIVE); } catch (e) {}
+      tasteTune = null;
+      if (snap.tune && (Number(snap.tune.tasteTempDelta) || Number(snap.tune.tasteClickDelta))) {
+        tasteTune = {
+          key: coffeeLearnKey(), source: "share",
+          tempDelta: Number(snap.tune.tasteTempDelta) || 0,
+          clickDelta: Number(snap.tune.tasteClickDelta) || 0,
+          ratioMinus: 0, summary: snap.tune.summary || "", label: snap.tune.tasteLabel || "공유 보정", at: Date.now()
+        };
+      }
+      saveCoffeeTasteTune();
+      shareCardOverride = (snap.temp || (Array.isArray(snap.grind) && snap.grind.length)) ? {
+        temp: snap.temp || "",
+        time: snap.time || "",
+        grind: (Array.isArray(snap.grind) ? snap.grind.reduce((o, g) => { if (g && g.id) o[g.id] = g.val; return o; }, {}) : {})
+      } : null;
+      saveBrew({ keepShare: true });
+      if (typeof window.__brewSyncTuneUi === "function") window.__brewSyncTuneUi();
+      renderDripperSizePicker();
+      if (typeof renderGrinderPicker === "function") renderGrinderPicker();
+      renderBeanPickBar();
+      renderActiveBean();
+      renderBrewPanels();
+      activeAppTab = "brew";
+      try { sessionStorage.setItem("brew:tab", "brew"); } catch (e) {}
+      syncAppTab();
+      resetTimerAll();
+      renderBrewSession();
+      const ob = document.getElementById("openBrewSessionBtn");
+      if (ob) ob.click();
+      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  };
+
   syncConsole();
   renderChampList();
   renderRoastBase();
@@ -9235,6 +9868,201 @@
   }
   function saveTeaLogs(arr) { try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch (e) {} }
 
+  /* ── 🧠 차 우림 입맛 학습 · 공유 (v1.9.24) ── */
+  const TEA_TASTE_OPTS = [
+    ["bitter", "쓴맛·떫음 강함(과다)"],
+    ["weak", "연함·싱거움"],
+    ["strong", "진함·무거움"],
+    ["good", "밸런스 완벽"]
+  ];
+  const TEA_TASTE_LEARN_KEY = "tea:taste_learn";
+  const TEA_TASTE_TUNE_KEY = "tea:tasteTune";
+  const TEA_TASTE_DISMISS_KEY = "tea:tasteDismiss";
+  function teaTasteLabel(k) { const hit = TEA_TASTE_OPTS.filter(o => o[0] === k)[0]; return hit ? hit[1] : k; }
+  function loadTeaTasteLearn() { try { const v = JSON.parse(localStorage.getItem(TEA_TASTE_LEARN_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function saveTeaTasteLearn(v) { try { localStorage.setItem(TEA_TASTE_LEARN_KEY, JSON.stringify(v)); } catch (e) {} }
+  function loadTeaTasteDismiss() { try { const v = JSON.parse(localStorage.getItem(TEA_TASTE_DISMISS_KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function saveTeaTasteDismiss(v) { try { localStorage.setItem(TEA_TASTE_DISMISS_KEY, JSON.stringify(v)); } catch (e) {} }
+  let teaTune = null;
+  try { const tt0 = JSON.parse(localStorage.getItem(TEA_TASTE_TUNE_KEY) || "null"); if (tt0 && typeof tt0 === "object") teaTune = tt0; } catch (e) {}
+  function saveTeaTune() { try { if (teaTune) localStorage.setItem(TEA_TASTE_TUNE_KEY, JSON.stringify(teaTune)); else localStorage.removeItem(TEA_TASTE_TUNE_KEY); } catch (e) {} }
+  function teaTuneKeys(T, name) {
+    const id = T ? T.id : "";
+    const nm = name || (T && T.name) || "";
+    return ["t:" + id + ":" + nm, "t:" + id];
+  }
+  function curTeaTuneKeys() { const T = curTeaObj(); return teaTuneKeys(T, teaActiveTeaName || T.name); }
+  function activeTeaTasteTune() { if (!teaTune) return null; const keys = curTeaTuneKeys(); return keys.indexOf(teaTune.key) >= 0 ? teaTune : null; }
+  function shiftTeaTemp(str, delta) {
+    if (!str || !delta) return str;
+    return String(str).replace(/(\d+(?:\.\d+)?)/g, m => {
+      const n = Math.max(60, Math.min(100, Math.round(parseFloat(m) + delta)));
+      return String(n);
+    });
+  }
+  function teaTempNow(T) { const t = activeTeaTasteTune(); return shiftTeaTemp(T.temp, t ? (t.tempDelta || 0) : 0); }
+  function teaInfusionsNow(T) { const t = activeTeaTasteTune(); const d = t ? (t.timeDelta || 0) : 0; return T.infusions.map(sec => Math.max(3, Math.round(Number(sec) + d))); }
+  function teaLatestTasteRec(keys) {
+    const store = loadTeaTasteLearn();
+    let best = null;
+    keys.forEach(k => {
+      const arr = store[k];
+      if (Array.isArray(arr) && arr.length) {
+        const r = arr[0];
+        if (r && (!best || String(r.at || "") > String(best.at || ""))) best = r;
+      }
+    });
+    return best;
+  }
+  function teaTasteFp(rec) { return String((rec && rec.at) || "") + "|" + ((rec && rec.taste) || []).join(","); }
+  function teaCorrection(taste) {
+    const keys = Array.isArray(taste) ? taste : [];
+    const has = k => keys.indexOf(k) >= 0;
+    if (!keys.length) return null;
+    if (has("good") && keys.length === 1) return { balanced: true, tempDelta: 0, timeDelta: 0, summary: "지난 기록에서 밸런스가 가장 좋았던 세팅입니다.", label: "밸런스 완벽" };
+    let tempDelta = 0, timeDelta = 0;
+    const parts = [];
+    if (has("bitter")) { tempDelta -= 3; timeDelta -= 5; parts.push("온도 -3°C · 우림 시간 -5초"); }
+    if (has("weak")) { timeDelta += 10; parts.push("우림 시간 +10초"); }
+    if (has("strong")) { timeDelta -= 5; parts.push("우림 시간 -5초 · 찻잎 살짝 줄이기"); }
+    if (!parts.length) return null;
+    return { balanced: false, tempDelta: tempDelta, timeDelta: timeDelta, summary: parts.join(" · "), label: keys.map(teaTasteLabel).join(" · ") };
+  }
+  function recordTeaTaste(log) {
+    if (!log || !Array.isArray(log.taste) || !log.taste.length) return;
+    const T = TEA_TYPES.find(t => t.id === log.typeId) || curTeaObj();
+    const keys = teaTuneKeys(T, log.title || T.name);
+    if (keys.indexOf("t:" + T.id) < 0) keys.push("t:" + T.id);
+    const rec = {
+      id: log.id || "", at: log.at || new Date().toISOString(), taste: log.taste.slice(),
+      label: log.taste.map(teaTasteLabel).join(" · "), title: log.title || T.name, typeId: T.id, typeName: T.name,
+      temp: log.temp || "", infusions: Array.isArray(log.infusions) ? log.infusions.slice() : T.infusions.slice()
+    };
+    const store = loadTeaTasteLearn();
+    keys.forEach(key => {
+      const arr = (Array.isArray(store[key]) ? store[key] : []).filter(x => x && x.id !== rec.id);
+      arr.unshift(rec);
+      store[key] = arr.slice(0, 8);
+    });
+    saveTeaTasteLearn(store);
+    if (teaTune && keys.indexOf(teaTune.key) >= 0) { teaTune = null; saveTeaTune(); }
+  }
+  function teaTasteBannerInfo() {
+    const T = curTeaObj();
+    const keys = teaTuneKeys(T, teaActiveTeaName || T.name);
+    const rec = teaLatestTasteRec(keys);
+    const tune = activeTeaTasteTune();
+    if (!rec && !tune) return null;
+    const fp = rec ? teaTasteFp(rec) : "";
+    const applied = !!(tune && ((rec && String(tune.source) === fp) || String(tune.source) === "share"));
+    if (rec) {
+      const corr = teaCorrection(rec.taste);
+      if (corr) {
+        const dis = loadTeaTasteDismiss();
+        if (!applied && (dis[keys[0]] === fp || dis[keys[1]] === fp)) return null;
+        return { key: keys[0], keys: keys, rec: rec, fp: fp, corr: corr, balanced: !!corr.balanced, applied: applied, tune: applied ? tune : null, shared: !!(tune && String(tune.source) === "share") };
+      }
+    }
+    if (tune && String(tune.source) === "share") {
+      return { key: keys[0], keys: keys, rec: null, fp: "share", corr: { balanced: false, summary: tune.summary || "" }, balanced: false, applied: true, tune: tune, shared: true };
+    }
+    return null;
+  }
+  function applyTeaTasteTune(info) {
+    if (!info || info.balanced) return;
+    const c = info.corr;
+    teaTune = { key: info.key, source: info.fp, tempDelta: c.tempDelta || 0, timeDelta: c.timeDelta || 0, summary: c.summary || "", label: (info.rec && info.rec.label) || "입맛 보정", at: Date.now() };
+    saveTeaTune();
+    resetTeaStepSec();
+    renderTeaBrew();
+  }
+  function keepTeaTaste(info) {
+    if (!info) return;
+    if (info.rec) {
+      const dis = loadTeaTasteDismiss();
+      info.keys.forEach(k => { dis[k] = info.fp; });
+      saveTeaTasteDismiss(dis);
+    }
+    if (teaTune && info.keys.indexOf(teaTune.key) >= 0) { teaTune = null; saveTeaTune(); }
+    resetTeaStepSec();
+    renderTeaBrew();
+  }
+  function renderTeaTasteBanner() {
+    const host = document.getElementById("teaTasteBanner");
+    if (!host) return;
+    host.innerHTML = "";
+    const info = teaTasteBannerInfo();
+    if (!info) return;
+    const el = document.createElement("div");
+    el.className = "taste-banner" + (info.balanced ? " good" : "") + (info.applied ? " applied" : "");
+    const ic = document.createElement("span");
+    ic.className = "tb-ico";
+    ic.innerHTML = svgIcon(info.balanced || info.applied ? "check" : "sparkles");
+    const body = document.createElement("div");
+    body.className = "tb-body";
+    const title = document.createElement("div");
+    title.className = "tb-title";
+    const text = document.createElement("div");
+    text.className = "tb-text";
+    const sub = document.createElement("div");
+    sub.className = "tb-sub";
+    if (info.balanced) {
+      title.textContent = "지난 기록 · 밸런스 최고";
+      text.textContent = "지난 기록에서 밸런스가 가장 좋았던 세팅입니다.";
+      body.append(title, text);
+      el.append(ic, body);
+      host.appendChild(el);
+      return;
+    }
+    if (info.applied && info.tune) {
+      title.textContent = info.shared ? "공유 보정 적용 중" : "입맛 보정 적용 중";
+      text.textContent = (info.tune.summary || (info.corr && info.corr.summary) || "") + " 값이 우림 세팅에 적용되었습니다.";
+      sub.textContent = info.rec ? ("지난 맛 기록: " + (info.rec.label || "")) : "공유받은 레시피의 보정값을 유지하고 있습니다.";
+      body.append(title, text, sub);
+      const acts = document.createElement("div");
+      acts.className = "tb-actions";
+      const ap = document.createElement("button");
+      ap.type = "button"; ap.className = "tb-apply"; ap.textContent = "적용됨"; ap.disabled = true;
+      const keep = document.createElement("button");
+      keep.type = "button"; keep.className = "tb-keep"; keep.textContent = "유지";
+      keep.onclick = (ev) => { if (ev) ev.stopPropagation(); keepTeaTaste(info); };
+      acts.append(ap, keep);
+      body.appendChild(acts);
+      el.append(ic, body);
+      host.appendChild(el);
+      return;
+    }
+    title.textContent = "지난 맛 기록 · " + (info.rec && info.rec.label ? info.rec.label : "입맛 보정 제안");
+    text.textContent = info.corr.summary + " 조정해 보시겠습니까?";
+    sub.textContent = "지난번 같은 차 기록이 기준입니다. 적용하면 물 온도와 우림 시간이 바로 반영됩니다.";
+    const acts = document.createElement("div");
+    acts.className = "tb-actions";
+    const ap = document.createElement("button");
+    ap.type = "button"; ap.className = "tb-apply"; ap.textContent = "보정 적용";
+    ap.onclick = (ev) => { if (ev) ev.stopPropagation(); applyTeaTasteTune(info); };
+    const keep = document.createElement("button");
+    keep.type = "button"; keep.className = "tb-keep"; keep.textContent = "유지";
+    keep.onclick = (ev) => { if (ev) ev.stopPropagation(); keepTeaTaste(info); };
+    acts.append(ap, keep);
+    body.append(title, text, sub, acts);
+    el.append(ic, body);
+    host.appendChild(el);
+  }
+  function buildTeaShareSnapshot() {
+    const T = curTeaObj();
+    const V = curVesselObj();
+    const tune = activeTeaTasteTune();
+    const infList = teaInfusionsNow(T);
+    const leafG = (teaMl / teaRatio).toFixed(1);
+    return {
+      v: 1, mode: "tea", teaName: teaActiveTeaName || T.name, teaTypeId: T.id, teaTypeName: T.name,
+      vesselId: V.id, vesselName: V.name, ml: teaMl, ratio: teaRatio, leaf: leafG,
+      temp: teaTempNow(T), baseTemp: T.temp, rinse: T.rinse, infusions: infList, baseInfusions: T.infusions.slice(),
+      tune: tune ? { tempDelta: tune.tempDelta || 0, timeDelta: tune.timeDelta || 0, summary: tune.summary || "", tasteLabel: tune.label || "" } : { tempDelta: 0, timeDelta: 0 },
+      at: Date.now()
+    };
+  }
+
   function curTeaObj() { return TEA_TYPES.find(t => t.id === teaTypeId) || TEA_TYPES[0]; }
   function curVesselObj() { return VESSELS.find(v => v.id === teaVesselId) || VESSELS[0]; }
   function fmtTeaSec(s) {
@@ -9250,7 +10078,7 @@
   function resetTeaStepSec() {
     stopTeaTimer();
     const T = curTeaObj();
-    teaRemSec = T.infusions[teaInfIdx] || 15;
+    teaRemSec = (typeof teaInfusionsNow === "function" ? teaInfusionsNow(T) : T.infusions)[teaInfIdx] || 15;
     const tv = document.getElementById("teaTimerVal");
     if (tv) tv.textContent = fmtTeaSec(teaRemSec);
   }
@@ -9287,6 +10115,7 @@
 
   function renderTeaBrew() {
     renderTeaQuickBar();
+    if (typeof renderTeaTasteBanner === "function") renderTeaTasteBanner();
     const T = curTeaObj();
     const V = curVesselObj();
     const rList = T.western ? [80, 60, 45] : [25, 20, 15];
@@ -9373,20 +10202,22 @@
     });
 
     const leafG = (teaMl / teaRatio).toFixed(1);
-    const ot = document.getElementById("teaOutTemp"); if (ot) ot.textContent = T.temp;
+    const effTemp = teaTempNow(T);
+    const infList = teaInfusionsNow(T);
+    const ot = document.getElementById("teaOutTemp"); if (ot) ot.textContent = effTemp;
     const or = document.getElementById("teaOutRinse"); if (or) or.textContent = T.rinse;
     const ol = document.getElementById("teaOutLeaf"); if (ol) ol.textContent = leafG + "g / " + teaMl + "ml";
     const tt = document.getElementById("teaTypeTip"); if (tt) tt.innerHTML = icoText("💡 " + T.tip);
 
     const sl = document.getElementById("teaInfStepLbl");
-    const curSec = T.infusions[teaInfIdx] || 15;
+    const curSec = infList[teaInfIdx] || 15;
     if (sl) sl.textContent = (teaInfIdx + 1) + (T.western ? "차 · " : "포 · ") + (curSec >= 60 ? Math.floor(curSec/60) + "분" + (curSec%60 ? (curSec%60)+"초" : "") : curSec + "초");
 
     const tsTitle = document.getElementById("tsTitle");
     if (tsTitle) tsTitle.textContent = teaActiveTeaName || T.name;
     const tsSub = document.getElementById("tsSub");
     if (tsSub) tsSub.textContent = V.name + " · " + teaMl + "ml · " + leafG + "g (1:" + teaRatio + ")";
-    const tsTemp = document.getElementById("tsTemp"); if (tsTemp) tsTemp.textContent = T.temp;
+    const tsTemp = document.getElementById("tsTemp"); if (tsTemp) tsTemp.textContent = effTemp;
     const tsRinse = document.getElementById("tsRinse"); if (tsRinse) tsRinse.textContent = T.rinse;
     const tsTip = document.getElementById("tsTip"); if (tsTip) tsTip.innerHTML = icoText("💡 " + T.tip);
     const tsDone = document.getElementById("tsDoneCnt");
@@ -9396,7 +10227,7 @@
     if (ic) {
       ic.style.gridTemplateColumns = T.western ? "repeat(2,minmax(0,1fr))" : "repeat(4,minmax(0,1fr))";
       ic.innerHTML = "";
-      T.infusions.forEach((sec, idx) => {
+      infList.forEach((sec, idx) => {
         const checked = teaCheckedPours.indexOf(idx) >= 0;
         const b = document.createElement("button");
         b.type = "button";
@@ -9418,6 +10249,16 @@
     }
     const tv = document.getElementById("teaTimerVal");
     if (tv && !teaRunning) tv.textContent = fmtTeaSec(teaRemSec);
+    const tShare = document.getElementById("teaShareBtn");
+    if (tShare && !tShare.dataset.bound) {
+      tShare.dataset.bound = "1";
+      tShare.innerHTML = svgIcon("share") + "<span>레시피 공유</span>";
+      tShare.addEventListener("click", () => {
+        const snap = buildTeaShareSnapshot();
+        const url = "https://kkwe1074-dev.github.io/coffee-brewing/?share=" + brewShareEncode(snap);
+        brewShareUrl(url, "차 우림 레시피 · " + (teaActiveTeaName || curTeaObj().name), window.__brewShareSummaryHtml ? window.__brewShareSummaryHtml(snap) : "");
+      });
+    }
   }
 
   function renderTeaCellar() {
@@ -9488,6 +10329,34 @@
       art.innerHTML = '<div class="log-top"><div class="log-name">' + L.title + '</div><span class="log-when">' + whenTxt + '</span></div>'
         + '<div class="log-meta">' + L.vessel + ' · ' + L.leaf + 'g / ' + L.ml + 'ml (1:' + L.ratio + ') · ' + L.infusion + '포 진행</div>'
         + (L.memo ? '<p class="log-memo">' + L.memo + '</p>' : '');
+
+      const tTasteRow = document.createElement("div");
+      tTasteRow.className = "taste-row tea-log-taste";
+      TEA_TASTE_OPTS.forEach(([k, label]) => {
+        const curT = (Array.isArray(L.taste) ? L.taste : []);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "taste-chip" + (curT.indexOf(k) >= 0 ? " on" : "");
+        b.textContent = label;
+        b.onclick = () => {
+          const logs = loadTeaLogs();
+          const hit = logs.find(x => x.id === L.id);
+          if (!hit) return;
+          let curT2 = Array.isArray(hit.taste) ? hit.taste.slice() : [];
+          const i2 = curT2.indexOf(k);
+          if (k === "good") curT2 = (i2 >= 0) ? [] : ["good"];
+          else {
+            if (i2 >= 0) curT2.splice(i2, 1); else curT2.push(k);
+            curT2 = curT2.filter(x => x !== "good");
+          }
+          hit.taste = curT2;
+          saveTeaLogs(logs);
+          recordTeaTaste(hit);
+          renderTeaLogs();
+        };
+        tTasteRow.appendChild(b);
+      });
+      art.appendChild(tTasteRow);
 
       const memoBox = document.createElement("div");
       memoBox.style.cssText = "display:flex;gap:6px;margin-top:8px";
@@ -9563,7 +10432,10 @@
   const teaTabsEl = document.getElementById("teaTabs");
   if (teaTabsEl) teaTabsEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-teatab]");
-    if (b) switchTeaTab(b.getAttribute("data-teatab"));
+    if (!b) return;
+    const tt = b.getAttribute("data-teatab");
+    switchTeaTab(tt);
+    if (tt === "brew") renderTeaBrew();
   });
 
   const mlDown = document.getElementById("teaMlDown");
@@ -9613,7 +10485,7 @@
   };
   if (tStart) tStart.onclick = () => {
     if (teaRunning) { stopTeaTimer(); return; }
-    if (teaRemSec <= 0) teaRemSec = curTeaObj().infusions[teaInfIdx] || 15;
+    if (teaRemSec <= 0) teaRemSec = teaInfusionsNow(curTeaObj())[teaInfIdx] || 15;
     teaRunning = true;
     tStart.textContent = "⏸ 정지";
     teaTimerId = setInterval(() => {
@@ -9707,6 +10579,7 @@
     const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
     let pickedTags = [];
+    let pickedTaste = [];
     let pours = defPours;
     const cellarList = loadTeaCellar();
 
@@ -9716,7 +10589,7 @@
       +   '<button type="button" id="tlClose" style="background:none;border:none;color:var(--muted);font-size:18px;padding:2px 6px;cursor:pointer">✕</button>'
       + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);padding:7px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line)">'
-      +   esc(V.name) + ' · ' + esc(leafG) + 'g / ' + esc(teaMl) + 'ml (1:' + esc(teaRatio) + ') · ' + esc(T.temp)
+      +   esc(V.name) + ' · ' + esc(leafG) + 'g / ' + esc(teaMl) + 'ml (1:' + esc(teaRatio) + ') · ' + esc(teaTempNow(T))
       + '</div>'
       + (cellarList.length ? '<div style="margin-top:8px"><span style="font-size:10.5px;font-weight:700;color:var(--muted)">내 찻장에서 고르기</span><div id="tlCellarPick" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px"></div></div>' : '')
       + '<label style="' + lblCss + '">차 이름<input type="text" id="tlTitle" value="' + esc(teaActiveTeaName || T.name) + '" style="' + inpCss + '"></label>'
@@ -9729,6 +10602,8 @@
       +     '<button type="button" id="tlPourPlus" class="dose-btn" style="width:26px;height:26px">+</button>'
       +   '</div>'
       + '</div>'
+      + '<div style="' + lblCss + '">맛 진단 (다음 우림 보정에 반영)</div>'
+      + '<div id="tlTasteWrap" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"></div>'
       + '<div style="' + lblCss + '">향 · 탕감 빠른 선택 (누르면 바로 추가)</div>'
       + '<div id="tlTagWrap" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"></div>'
       + '<label style="' + lblCss + '">메모 (선택)<textarea id="tlMemo" rows="2" placeholder="오늘 우림 느낌, 다음에 바꿀 점" style="' + inpCss + 'resize:vertical;line-height:1.5"></textarea></label>'
@@ -9772,6 +10647,30 @@
       tagWrap.appendChild(b);
     });
 
+    const tasteWrap = box.querySelector("#tlTasteWrap");
+    const renderTlTaste = () => {
+      if (!tasteWrap) return;
+      tasteWrap.innerHTML = "";
+      TEA_TASTE_OPTS.forEach(([k, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ratio-pill" + (pickedTaste.indexOf(k) >= 0 ? " active" : "");
+        b.style.cssText = "padding:6px 10px;font-size:11px";
+        b.textContent = label;
+        b.onclick = () => {
+          const i2 = pickedTaste.indexOf(k);
+          if (k === "good") pickedTaste = (i2 >= 0) ? [] : ["good"];
+          else {
+            if (i2 >= 0) pickedTaste.splice(i2, 1); else pickedTaste.push(k);
+            pickedTaste = pickedTaste.filter(x => x !== "good");
+          }
+          renderTlTaste();
+        };
+        tasteWrap.appendChild(b);
+      });
+    };
+    renderTlTaste();
+
     const pVal = box.querySelector("#tlPourVal");
     box.querySelector("#tlPourMinus").onclick = () => { pours = Math.max(1, pours - 1); pVal.textContent = pours + "포"; };
     box.querySelector("#tlPourPlus").onclick = () => { pours = Math.min(20, pours + 1); pVal.textContent = pours + "포"; };
@@ -9793,7 +10692,7 @@
         }
       }
       const logs = loadTeaLogs();
-      logs.unshift({
+      const newLog = {
         id: "tlog-" + Date.now(),
         at: new Date().toISOString(),
         title: title,
@@ -9804,9 +10703,14 @@
         ratio: teaRatio,
         leaf: leafG,
         infusion: pours,
+        temp: teaTempNow(T),
+        infusions: teaInfusionsNow(T),
+        taste: pickedTaste.slice(),
         memo: combinedMemo
-      });
+      };
+      logs.unshift(newLog);
       saveTeaLogs(logs.slice(0, 50));
+      recordTeaTaste(newLog);
       close();
       renderTeaLogs();
       renderTeaQuickBar();
@@ -9848,8 +10752,162 @@
     renderTeaCellar();
   };
 
+  window.__brewSetAppMode = function(m) {
+    if (m !== "coffee" && m !== "tea") return;
+    appMode = m;
+    try { localStorage.setItem("brew:app_mode", m); } catch (e) {}
+    applyAppMode();
+  };
+  window.__teaApplyShare = function(snap) {
+    if (!snap || snap.mode !== "tea") return false;
+    try {
+      const T = TEA_TYPES.find(t => t.id === snap.teaTypeId) || TEA_TYPES[0];
+      teaTypeId = T.id;
+      try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
+      teaActiveTeaName = (snap.teaName && snap.teaName !== T.name) ? String(snap.teaName) : "";
+      if (snap.vesselId && VESSELS.some(v => v.id === snap.vesselId)) {
+        teaVesselId = snap.vesselId;
+        try { localStorage.setItem("tea:vessel", teaVesselId); } catch (e) {}
+      }
+      const mlN = Number(snap.ml);
+      if (Number.isFinite(mlN) && mlN > 0) {
+        teaMl = Math.min(500, Math.max(60, Math.round(mlN)));
+        teaVesselMlMap[teaVesselId] = teaMl;
+        try { localStorage.setItem("tea:ml", String(teaMl)); localStorage.setItem("tea:vessel_ml", JSON.stringify(teaVesselMlMap)); } catch (e) {}
+      }
+      const rN = Number(snap.ratio);
+      if (Number.isFinite(rN) && rN > 0) { teaRatio = rN; try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch (e) {} }
+      if (snap.tune && (Number(snap.tune.tempDelta) || Number(snap.tune.timeDelta))) {
+        const keys = teaTuneKeys(T, teaActiveTeaName || T.name);
+        teaTune = {
+          key: keys[0], source: "share", tempDelta: Number(snap.tune.tempDelta) || 0, timeDelta: Number(snap.tune.timeDelta) || 0,
+          summary: snap.tune.summary || "", label: snap.tune.tasteLabel || "공유 보정", at: Date.now()
+        };
+      } else {
+        teaTune = null;
+      }
+      saveTeaTune();
+      teaInfIdx = 0;
+      teaCheckedPours = [];
+      resetTeaStepSec();
+      switchTeaTab("brew");
+      renderTeaAll();
+      return true;
+    } catch (e) { return false; }
+  };
+
   resetTeaStepSec();
   applyAppMode();
+})();
+</script>
+<script>
+(function initBrewShareRestore(){
+  function esc(v) { return window.brewEsc ? window.brewEsc(v) : String(v == null ? "" : v); }
+  window.__brewShareSummaryHtml = function(snap) {
+    if (!snap || typeof snap !== "object") return "";
+    if (snap.mode === "tea") {
+      var infTxt = Array.isArray(snap.infusions) ? snap.infusions.map(function(sec){
+        sec = Number(sec) || 0;
+        if (sec >= 60) return Math.floor(sec / 60) + "분" + (sec % 60 ? " " + (sec % 60) + "초" : "");
+        return sec + "초";
+      }).join(" · ") : "";
+      return '<div><b>' + esc(snap.teaName || snap.teaTypeName || "차") + '</b>' + (snap.teaName && snap.teaTypeName && snap.teaName !== snap.teaTypeName ? " (" + esc(snap.teaTypeName) + ")" : "") + '</div>'
+        + '<div>다구 ' + esc(snap.vesselName || snap.vesselId || "") + ' · ' + esc(snap.ml) + 'ml · ' + esc(snap.leaf) + 'g (1:' + esc(snap.ratio) + ')</div>'
+        + '<div>물 온도 <b>' + esc(snap.temp || snap.baseTemp || "") + '</b>' + (infTxt ? ' · 우림 ' + esc(infTxt) : '') + '</div>'
+        + (snap.tune && snap.tune.summary ? '<div>추천 보정: ' + esc(snap.tune.summary) + '</div>' : '');
+    }
+    var roastLabel = ({ light: "LIGHT", medium: "MEDIUM", dark: "DARK", gesha: "GEISHA" })[snap.roast] || snap.roastName || snap.roast || "";
+    var size = snap.dripperSize ? (" " + snap.dripperSize) : "";
+    var hotIce = snap.brewMode === "ice" ? "ICE" : "HOT";
+    var total = Math.round((Number(snap.dose) || 0) * (Number(snap.ratio) || 0));
+    var srv = Number(snap.servings) > 1 ? (" · " + snap.servings + "인(" + (snap.servings * (Number(snap.cupMl) || 200)) + "ml)") : "";
+    var grind = snap.grindText || (Array.isArray(snap.grind) ? snap.grind.map(function(g){ return (g.name ? g.name + " " : "") + g.val + (g.unit || ""); }).join(" · ") : "");
+    var tuneTxt = "";
+    if (snap.tune) {
+      var bits = [];
+      if (Number(snap.tune.tempDelta)) bits.push("온도 " + (snap.tune.tempDelta > 0 ? "+" : "") + snap.tune.tempDelta + "°C");
+      if (Number(snap.tune.clickDelta)) bits.push("분쇄 " + (snap.tune.clickDelta > 0 ? "+" : "") + snap.tune.clickDelta + "클릭");
+      if (bits.length) tuneTxt = bits.join(" · ");
+    }
+    return '<div><b>' + esc(snap.bean || "레시피") + '</b></div>'
+      + '<div>' + esc(roastLabel) + ' · ' + hotIce + ' · 1:' + esc(snap.ratio) + ' · ' + esc(snap.dose) + 'g → ' + esc(total) + 'g' + esc(srv) + '</div>'
+      + '<div>드리퍼 <b>' + esc(snap.dripperName || snap.dripper || "") + esc(size) + '</b></div>'
+      + '<div>온도 <b>' + esc(snap.temp || "") + '</b>' + (grind ? ' · 분쇄 <b>' + esc(grind) + '</b>' : '') + '</div>'
+      + (tuneTxt ? '<div>추천 보정: ' + esc(tuneTxt) + '</div>' : '');
+  };
+
+  function qp(name) { try { return new URLSearchParams(location.search).get(name) || ""; } catch (e) { return ""; } }
+  function stripShareParam() { try { if (history.replaceState) history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {} }
+  var raw = qp("share");
+  if (!raw) return;
+  var snap = null;
+  try { snap = window.brewShareDecode ? window.brewShareDecode(raw) : null; } catch (e) { snap = null; }
+
+  function showInvalid() {
+    var old = document.getElementById("brewShareInvalidModal");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "brewShareInvalidModal";
+    ov.style.cssText = "position:fixed;inset:0;z-index:10070;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px";
+    ov.innerHTML = '<div style="width:100%;max-width:340px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 20px 54px rgba(0,0,0,.5);color:var(--ink);font-family:inherit">'
+      + '<div style="font-size:15px;font-weight:800;margin-bottom:8px">공유 링크를 읽지 못했습니다</div>'
+      + '<p style="margin:0 0 14px;font-size:12.5px;line-height:1.55;color:var(--muted)">링크가 올바르지 않거나 일부가 빠졌습니다. 보내 주신 분께 링크를 다시 요청해 주십시오.</p>'
+      + '<button type="button" id="brewShareInvalidClose" class="tm-btn pri" style="width:100%;padding:10px;font-size:13px">닫기</button></div>';
+    document.body.appendChild(ov);
+    var close = function(){ ov.remove(); stripShareParam(); };
+    ov.querySelector("#brewShareInvalidClose").addEventListener("click", close);
+    ov.addEventListener("click", function(e){ if (e.target === ov) close(); });
+  }
+
+  function showRestoreModal() {
+    if (!snap || typeof snap !== "object" || (snap.mode !== "coffee" && snap.mode !== "tea")) { showInvalid(); return; }
+    var old = document.getElementById("brewShareRestoreModal");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "brewShareRestoreModal";
+    ov.style.cssText = "position:fixed;inset:0;z-index:10070;background:rgba(0,0,0,.68);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px";
+    ov.innerHTML = '<div role="dialog" aria-modal="true" aria-label="공유받은 레시피" style="width:100%;max-width:372px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 20px 54px rgba(0,0,0,.5);color:var(--ink);font-family:inherit">'
+      + '<div style="display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;line-height:1.35">'
+      + '<span style="display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);flex:0 0 auto">' + (window.svgIcon ? window.svgIcon("share") : "") + '</span>'
+      + '<span>공유받은 레시피가 도착했습니다</span></div>'
+      + '<div class="share-summary">' + window.__brewShareSummaryHtml(snap) + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:14px">'
+      + '<button type="button" id="brewShareClose" class="tm-btn" style="flex:1;padding:11px 12px;font-size:13px">닫기</button>'
+      + '<button type="button" id="brewShareApply" class="tm-btn pri" style="flex:1.8;padding:11px 12px;font-size:13px">이 레시피로 바로 시작</button>'
+      + '</div></div>';
+    document.body.appendChild(ov);
+    var close = function(){ ov.remove(); stripShareParam(); };
+    ov.querySelector("#brewShareClose").addEventListener("click", close);
+    ov.addEventListener("click", function(e){ if (e.target === ov) close(); });
+    ov.querySelector("#brewShareApply").addEventListener("click", function(){
+      var ok = false;
+      try {
+        if (snap.mode === "tea") {
+          if (window.__brewSetAppMode) window.__brewSetAppMode("tea");
+          if (window.__teaApplyShare) ok = window.__teaApplyShare(snap);
+        } else {
+          if (window.__brewSetAppMode) window.__brewSetAppMode("coffee");
+          if (window.__brewApplyShare) ok = window.__brewApplyShare(snap);
+        }
+      } catch (e) { ok = false; }
+      if (ok && window.brewToast) window.brewToast(snap.mode === "tea" ? "공유받은 차 레시피를 적용했습니다." : "공유받은 레시피를 적용했습니다. 바로 타이머를 시작할 수 있습니다.");
+      close();
+    });
+  }
+
+  function isLocked() { var g = document.getElementById("authGate"); return !!(g && g.classList.contains("on")); }
+  if (!isLocked()) { setTimeout(showRestoreModal, 30); return; }
+  var done = false;
+  function maybe() { if (done) return; if (!isLocked()) { done = true; setTimeout(showRestoreModal, 60); } }
+  try {
+    var gateEl = document.getElementById("authGate");
+    if (gateEl && window.MutationObserver) {
+      var mo = new MutationObserver(maybe);
+      mo.observe(gateEl, { attributes: true, attributeFilter: ["class"] });
+    }
+  } catch (e) {}
+  var tries = 0;
+  var iv = setInterval(function(){ tries++; maybe(); if (done || tries > 180) clearInterval(iv); }, 500);
 })();
 </script>
 </body>
