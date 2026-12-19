@@ -3087,6 +3087,39 @@
   #teaInfChips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   #teaInfChips > * { min-width: 0; padding: 7px 3px !important; font-size: clamp(10px, 2.7vw, 11.5px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 
+  /* ===== ☕ 드리퍼 사이즈(01/02/03) · 대용량 자동 분할 (v1.9.23) ===== */
+  .dripper-size-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .size-chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 0; padding: 9px 4px; min-height: 52px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .size-chip b { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; line-height: 1.1; letter-spacing: .02em; }
+  .size-chip span { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .size-chip.on { background: var(--sig-soft); border-color: var(--sig); color: var(--sig); }
+  .size-chip.on span { color: var(--sig); }
+  .size-chip:active { transform: scale(.98); }
+  .gchip.size b { font-size: 11px; }
+  .rcp-warn-badge {
+    display: flex; align-items: flex-start; gap: 7px;
+    margin: 0 0 11px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(196, 85, 45, .13); border: 1px solid rgba(196, 85, 45, .45);
+    color: #b4431f; font-size: 12px; font-weight: 800; line-height: 1.45;
+  }
+  .rcp-warn-badge .ico-svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
+  .split-banner {
+    display: flex; gap: 6px; align-items: baseline;
+    margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px dashed var(--accent);
+    font-size: 11.5px; line-height: 1.5; color: var(--ink);
+  }
+  .split-banner b { flex: 0 0 auto; color: var(--accent); font-size: 11.5px; }
+  @media (prefers-color-scheme: dark) {
+    .rcp-warn-badge { color: #ffb08a; background: rgba(255, 138, 92, .14); border-color: rgba(255, 138, 92, .45); }
+  }
+
 </style>
 </head>
 <body>
@@ -4128,6 +4161,19 @@
 
         <div class="grinder-box coffee-only">
           <div class="gb-head">
+            <h3 data-ico="dropper">드리퍼 사이즈</h3>
+            <span class="hint" id="dripperSizeHint">02 · 표준</span>
+          </div>
+          <div class="dripper-size-chips" id="dripperSizeChips" role="group" aria-label="드리퍼 사이즈">
+            <button type="button" class="size-chip" data-size="01" aria-pressed="false"><b>01</b><span>소형 · 1~2인</span></button>
+            <button type="button" class="size-chip on" data-size="02" aria-pressed="true"><b>02</b><span>표준 · 1~2인</span></button>
+            <button type="button" class="size-chip" data-size="03" aria-pressed="false"><b>03</b><span>대형 · 3~4인</span></button>
+          </div>
+          <p class="grinder-note">01은 1회 적정 180g · 침출 상한 200g, 02는 260g · 300g, 03은 380g · 430g입니다. 용량이 넘으면 자동으로 분할 추출하며 기본값은 02입니다.</p>
+        </div>
+
+        <div class="grinder-box coffee-only">
+          <div class="gb-head">
             <h3 data-ico="gear">그라인더 선택</h3>
             <span class="hint" id="grinderHint">코만단테 C40</span>
           </div>
@@ -4202,7 +4248,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.22</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.23</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -4237,7 +4283,7 @@
             <div class="manual-list">
               <div class="manual-step">
                 <b>1. 장비 고르기 (처음 한 번만)</b>
-                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다.</p>
+                <p>오른쪽 위 <b>설정</b>에서 내 드리퍼(V60·스위치·트리콜레이트·칼리타 등 9종)와 그라인더(C40·오드2·EK43·ZP6)를 고르면, 그 장비에 맞는 분쇄도와 레시피만 깔끔하게 뜹니다. 드리퍼 사이즈(01·02·03)도 함께 고르며, 기본값은 02입니다.</p>
               </div>
               <div class="manual-step">
                 <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
@@ -4876,6 +4922,296 @@
     if (dripperAll()) return DRIP_ORDER.length + "종";
     return dripperSel.map(k => DRIP_LABELS[k]).join(" · ");
   }
+
+  /* ── ☕ 드리퍼 사이즈(01 / 02 / 03) · 대용량 자동 분할 ──
+     01 소형: 1회 적정 물량 180g · 침출 상한 200g
+     02 표준: 1회 적정 물량 260g · 침출 상한 300g (기본값)
+     03 대형: 1회 적정 물량 380g · 침출 상한 430g */
+  const DRIPPER_SIZE_KEY = "brew:dripperSize";
+  const DRIPPER_SIZES = {
+    "01": { id: "01", label: "소형", sub: "1~2인용", pourMax: 180, soakMax: 200, warnOver: 350 },
+    "02": { id: "02", label: "표준", sub: "1~2인용", pourMax: 260, soakMax: 300, warnOver: 550 },
+    "03": { id: "03", label: "대형", sub: "3~4인용", pourMax: 380, soakMax: 430, warnOver: 850 }
+  };
+  const DRIPPER_SIZE_ORDER = ["01", "02", "03"];
+  let dripperSize = (function () {
+    try {
+      const v = localStorage.getItem(DRIPPER_SIZE_KEY);
+      if (DRIPPER_SIZES[v]) return v;
+    } catch (e) {}
+    return "02";
+  })();
+  function saveDripperSize(v) {
+    if (!DRIPPER_SIZES[v]) return;
+    dripperSize = v;
+    try { localStorage.setItem(DRIPPER_SIZE_KEY, v); } catch (e) {}
+  }
+  function dripperSizeInfo() { return DRIPPER_SIZES[dripperSize] || DRIPPER_SIZES["02"]; }
+  function sizeClock(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function sizeDurationKo(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m > 0 && r > 0) return m + "분 " + r + "초";
+    if (m > 0) return m + "분";
+    return r + "초";
+  }
+  function sizeEvenParts(total, n) {
+    const k = Math.max(1, Math.round(n));
+    const part = Math.floor(total / k);
+    const rem = total - part * k;
+    const out = [];
+    for (let i = 0; i < k; i++) out.push(part + (i < rem ? 1 : 0));
+    return out;
+  }
+  function sizeWarnText() {
+    if (dripperSize === "01") return "01 드리퍼는 2회 이상 분할 추출이 필요합니다 · 02 사이즈를 권장합니다";
+    if (dripperSize === "02") return "02 드리퍼는 2회 이상 분할 추출이 필요합니다 · 03 사이즈를 권장합니다";
+    return "03 드리퍼에도 많은 물양입니다 · 2회 이상 나누어 추출하시길 권장합니다";
+  }
+  function planImmersionSize(rec, base, info, closedIdx) {
+    const steps = rec.steps;
+    const plan = { steps: steps, time: rec.time, split: null, warn: base > info.warnOver ? sizeWarnText() : "", tipNotes: [], click: 0 };
+    /* 밸브를 닫는 침출 단계 바로 뒤에 밸브 열기 단계가 붙은 스위치형 레시피만 분할합니다. */
+    const openAfter = steps[closedIdx + 1];
+    if (!openAfter || openAfter.valve !== "open") return plan;
+    const pours = [];
+    steps.forEach((s, i) => { if (typeof s.pct === "number") pours.push({ s: s, i: i }); });
+    let acc = 0;
+    const amts = pours.map((x, k) => {
+      const g = k === pours.length - 1 ? base - acc : Math.round(base * x.s.pct / 100);
+      acc += g;
+      return g;
+    });
+    const soakK = pours.findIndex(x => x.i === closedIdx);
+    if (soakK < 0) return plan;
+    const soakAmts = amts.slice(soakK);
+    const soakTotal = soakAmts.reduce((a, b) => a + b, 0);
+    const bloomAmts = amts.slice(0, soakK);
+    const bloomOver = bloomAmts.some(g => g > info.pourMax);
+    const needSoakSplit = soakTotal > info.soakMax || soakAmts.some(g => g > info.soakMax);
+    if (!needSoakSplit && !bloomOver) return plan;
+
+    const preSteps = [];
+    let pk = 0;
+    for (let i = 0; i < closedIdx; i++) {
+      const s = steps[i];
+      if (typeof s.pct === "number") {
+        const g0 = amts[pk++];
+        if (g0 > info.pourMax) {
+          const nb = Math.max(2, Math.ceil(g0 / info.pourMax));
+          const partsB = sizeEvenParts(g0, nb);
+          const tA = parseStepSec(s.t);
+          const tB = parseStepSec((steps[i + 1] && steps[i + 1].t) || s.t) || (tA + 40);
+          const span = Math.max(20, tB - tA);
+          partsB.forEach((g, j) => {
+            preSteps.push({
+              t: sizeClock(tA + Math.round(span * j / nb)),
+              pct: Math.max(0.1, Math.round(g / base * 1000) / 10),
+              grams: g,
+              valve: s.valve || "open",
+              note: j === 0
+                ? (s.note || "뜸 물을 붓습니다")
+                : "뜸 분할 " + (j + 1) + "/" + nb + " · 밸브를 연 채로 뜸 물을 부어 주십시오"
+            });
+          });
+        } else {
+          preSteps.push(Object.assign({}, s, { grams: g0 }));
+        }
+      } else {
+        preSteps.push(s);
+      }
+    }
+
+    const n = Math.max(1, Math.ceil(soakTotal / info.soakMax));
+    const parts = sizeEvenParts(soakTotal, n);
+    const soakStart = parseStepSec(steps[closedIdx].t);
+    const openStart = parseStepSec(openAfter.t);
+    const baseSoakSec = Math.max(20, openStart - soakStart);
+    const soakSec = n > 1 ? Math.max(30, Math.round((baseSoakSec * 1.3 / n) / 5) * 5) : baseSoakSec;
+    const midDrain = 20;
+    let doneStep = null;
+    for (let i = closedIdx + 2; i < steps.length; i++) {
+      if (steps[i].done) { doneStep = steps[i]; break; }
+    }
+    const doneT0 = doneStep ? parseStepSec(doneStep.t) : (openStart + 50);
+    const finalDrain = Math.max(30, doneT0 - openStart);
+
+    const newSteps = preSteps.slice();
+    let tCur = soakStart;
+    let lastOpen = openStart;
+    for (let b = 0; b < n; b++) {
+      const g = parts[b];
+      newSteps.push({
+        t: sizeClock(tCur),
+        pct: Math.max(0.1, Math.round(g / base * 1000) / 10),
+        grams: g,
+        valve: "closed",
+        note: n > 1
+          ? (b + 1) + "차 침출 · 밸브를 닫고 " + soakSec + "초 동안 침출합니다"
+          : (steps[closedIdx].note || "")
+      });
+      const openAt = tCur + soakSec;
+      newSteps.push({
+        t: sizeClock(openAt),
+        label: "물 빼기",
+        valve: "open",
+        note: n > 1
+          ? (b < n - 1
+              ? "밸브를 열어 물을 빼 주십시오 · " + midDrain + "초 뒤 다음 침출을 붓습니다"
+              : "밸브를 열고 스월링한 뒤 물이 모두 빠지면 완료합니다")
+          : (openAfter.note || "")
+      });
+      lastOpen = openAt;
+      tCur = openAt + midDrain;
+    }
+    const doneAt = lastOpen + finalDrain;
+    newSteps.push({ t: "~" + sizeClock(doneAt), done: true, note: (doneStep && doneStep.note) || "드로다운이 끝나면 완료합니다" });
+
+    plan.steps = newSteps;
+    plan.time = "약 " + sizeDurationKo(doneAt);
+    if (n > 1) {
+      const click = Math.min(2, n - 1);
+      plan.click = click;
+      plan.split = {
+        kind: "soak",
+        batches: n,
+        label: "분할 침출 적용됨",
+        detail: dripperSize + " 드리퍼의 침출 상한 " + info.soakMax + "g에 맞춰 " + n + "회로 나누어 침출합니다 · 1회 최대 " + Math.max.apply(null, parts) + "g"
+      };
+      plan.tipNotes.push(dripperSize + " 드리퍼의 침출 상한(" + info.soakMax + "g)을 넘어 " + n + "회 분할 침출로 전환했습니다. 한 회 침출 시간을 " + soakSec + "초로 줄이고 과추출을 막기 위해 분쇄도를 +" + click + "클릭 굵게 보정했습니다.");
+    } else {
+      plan.split = {
+        kind: "pour",
+        batches: 1,
+        label: "분할 추출 적용됨",
+        detail: dripperSize + " 드리퍼의 1회 적정 물량 " + info.pourMax + "g 이하로 뜸 물을 나누어 붓습니다"
+      };
+    }
+    return plan;
+  }
+  function planPourSize(rec, base, info) {
+    const steps = Array.isArray(rec.steps) ? rec.steps : [];
+    const plan = { steps: steps, time: rec.time, split: null, warn: base > info.warnOver ? sizeWarnText() : "", tipNotes: [], click: 0 };
+    if (rec.dripper === "aeropress" || rec.dripper === "clever") return plan;
+    const pours = [];
+    steps.forEach((s, i) => { if (typeof s.pct === "number") pours.push({ s: s, i: i }); });
+    if (!pours.length) return plan;
+    let acc = 0;
+    const amts = pours.map((x, k) => {
+      const g = k === pours.length - 1 ? base - acc : Math.round(base * x.s.pct / 100);
+      acc += g;
+      return g;
+    });
+    if (!amts.some(g => g > info.pourMax)) return plan;
+
+    const firstPourIdx = pours[0].i;
+    const lastPourIdx = pours[pours.length - 1].i;
+    const preSteps = steps.slice(0, firstPourIdx);
+    const postSteps = steps.slice(lastPourIdx + 1);
+    const doneStep = postSteps.find(s => s.done) || null;
+
+    const t0 = parseStepSec(pours[0].s.t) || 0;
+    const t1 = pours.length > 1 ? (parseStepSec(pours[1].s.t) || (t0 + 40)) : (t0 + 40);
+    const bloomWait = Math.max(20, t1 - t0);
+    const tLastOrig = parseStepSec(pours[pours.length - 1].s.t) || (t0 + 90);
+    const doneOrig = doneStep ? parseStepSec(doneStep.t) : (tLastOrig + 60);
+    const origGapRaw = pours.length >= 3 ? (tLastOrig - t1) / (pours.length - 2) : 40;
+    const gap = Math.max(25, Math.min(45, Math.round(origGapRaw) || 40));
+    const origDraw = doneOrig > tLastOrig ? doneOrig - tLastOrig : 60;
+    const draw = Math.max(45, Math.min(65, origDraw));
+
+    const bloomAmt = amts[0];
+    const restTotal = base - bloomAmt;
+    const origRestCount = pours.length - 1;
+    const bloomParts = bloomAmt > info.pourMax ? sizeEvenParts(bloomAmt, Math.max(2, Math.ceil(bloomAmt / info.pourMax))) : [bloomAmt];
+    const restCount = restTotal > 0 ? Math.max(origRestCount, Math.ceil(restTotal / info.pourMax)) : 0;
+    const restParts = restCount > 0 ? sizeEvenParts(restTotal, restCount) : [];
+
+    const newSteps = preSteps.slice();
+    bloomParts.forEach((g, j) => {
+      const bt = bloomParts.length === 1 ? t0 : (t0 + Math.round(bloomWait * j / bloomParts.length));
+      newSteps.push({
+        t: sizeClock(bt),
+        pct: Math.max(0.1, Math.round(g / base * 1000) / 10),
+        grams: g,
+        note: bloomParts.length === 1
+          ? (pours[0].s.note || "")
+          : (j === 0 ? (pours[0].s.note || "") : "뜸 분할 " + (j + 1) + "/" + bloomParts.length + " · 가볍게 원을 그리며 부어 주십시오")
+      });
+    });
+    const keepOrigTimes = bloomParts.length === 1 && restCount === origRestCount;
+    const restStartT = t0 + bloomWait;
+    for (let k = 0; k < restCount; k++) {
+      const ot = keepOrigTimes ? parseStepSec(pours[k + 1].s.t) : (restStartT + k * gap);
+      const orig = pours[k + 1] ? pours[k + 1].s : null;
+      const note = orig && orig.note
+        ? orig.note
+        : (k + 1) + "차 · 물이 고이지 않게 가늘고 일정하게 부어 주십시오";
+      newSteps.push({
+        t: sizeClock(ot),
+        pct: Math.max(0.1, Math.round(restParts[k] / base * 1000) / 10),
+        grams: restParts[k],
+        note: note
+      });
+    }
+    const lastPourT = parseStepSec(newSteps[newSteps.length - 1].t) || restStartT;
+    const doneAt = lastPourT + draw;
+    const post = postSteps.map(s => s.done ? Object.assign({}, s, { t: "~" + sizeClock(doneAt) }) : s);
+    plan.steps = newSteps.concat(post);
+    plan.time = "약 " + sizeDurationKo(doneAt);
+    const totalPours = bloomParts.length + restCount;
+    const maxPart = Math.max.apply(null, bloomParts.concat(restParts));
+    plan.split = {
+      kind: "pour",
+      batches: restCount || 1,
+      label: "분할 추출 적용됨",
+      detail: dripperSize + " 드리퍼의 1회 적정 물량 " + info.pourMax + "g 이하로 " + totalPours + "회 나누어 붓습니다 · 1회 최대 " + maxPart + "g"
+    };
+    plan.tipNotes.push(dripperSize + " 드리퍼의 1회 적정 물량(" + info.pourMax + "g)을 넘어 " + totalPours + "회 분할 추출로 전환했습니다. 물줄기를 가늘게 유지하고 수위가 너무 낮아지지 않게 이어서 부어 주십시오.");
+    return plan;
+  }
+  function planDripperSize(rec, base) {
+    const steps = Array.isArray(rec.steps) ? rec.steps : [];
+    const info = dripperSizeInfo();
+    const closedIdx = steps.findIndex(s => s.valve === "closed" && typeof s.pct === "number");
+    if (closedIdx >= 0) return planImmersionSize(rec, base, info, closedIdx);
+    return planPourSize(rec, base, info);
+  }
+  function renderDripperSizePicker() {
+    const host = document.getElementById("dripperSizeChips");
+    if (host) {
+      host.querySelectorAll("[data-size]").forEach(b => {
+        const on = b.dataset.size === dripperSize;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    const hint = document.getElementById("dripperSizeHint");
+    if (hint) hint.textContent = dripperSize + " · " + dripperSizeInfo().label;
+  }
+  function initDripperSizeControls() {
+    const host = document.getElementById("dripperSizeChips");
+    if (host) {
+      host.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-size]");
+        if (!btn) return;
+        const v = btn.dataset.size;
+        if (!DRIPPER_SIZES[v] || v === dripperSize) return;
+        saveDripperSize(v);
+        renderDripperSizePicker();
+        renderBrewPanels();
+        renderBrewSession();
+      });
+    }
+    renderDripperSizePicker();
+  }
+
   let currentRoast = localStorage.getItem("brew:roast") || "light";
   if (["light", "medium", "gesha", "dark"].indexOf(currentRoast) < 0) currentRoast = "light";
 
@@ -6718,6 +7054,8 @@
   }
 
   function buildRecipeCard(rec, base, t) {
+    const sizePlan = planDripperSize(rec, base);
+    const sizeInfo = dripperSizeInfo();
     const selectedBean = selectedBeanId ? loadBeans().find(b => b.id === selectedBeanId) : null;
     const prof = selectedBean ? inferBeanProfile(selectedBean) : null;
     const card = document.createElement("article");
@@ -6755,7 +7093,7 @@
         ? prof[brewMode].temp
         : (isTeaLike() ? TEA_TEMP : rb.temp));
     const tempVal = tune.tempDelta ? shiftTemp(tempValBase, tune.tempDelta) : tempValBase;
-    sub.innerHTML = tempVal + " · " + rec.time + "<br>" +
+    sub.innerHTML = tempVal + " · " + (sizePlan.time || rec.time) + "<br>" +
       (brewMode === "hot"
         ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
         : dose + "g → 추출수 " + t.water + "g + 얼음 " + t.ice + "g");
@@ -6778,6 +7116,12 @@
     badge.className = "rcp-badge";
     badge.innerHTML = icoText(rec.badge || (rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name)));
     top.append(left, badge);
+    if (sizePlan.warn) {
+      const wb = document.createElement("div");
+      wb.className = "rcp-warn-badge";
+      wb.innerHTML = icoText("⚠️ " + sizePlan.warn);
+      card.appendChild(wb);
+    }
 
     const g = isTeaLike() ? (TEA_GRIND[rec.dripper] || TEA_GRIND.v60)[brewMode] : (GRIND[rec.dripper] || GRIND.v60)[brewMode];
     const grindVals = computeGrindVals(rec.dripper, brewMode, g, (selectedBean && prof) ? prof : null, false);
@@ -6787,10 +7131,12 @@
     chips.className = "grind-chips";
     const picked = selectedGrinders();
     const soloPick = picked.length === 1 ? picked[0].id : "";
-    const extraShift = (isTeaLike() ? 2 : 0) + doseShift + tune.clickDelta;
+    const splitClick = sizePlan.click || 0;
+    const extraShift = (isTeaLike() ? 2 : 0) + doseShift + tune.clickDelta + splitClick;
     const tagParts = [];
     if (isTeaLike()) tagParts.push("티라이크");
     if (doseShift > 0) tagParts.push("대용량");
+    if (splitClick > 0) tagParts.push("분할 침출 +" + splitClick);
     if (tune.clickDelta > 0) tagParts.push("내추럴 +1");
     const chipTag = tagParts.length ? (" (" + tagParts.join("·") + " 적용됨)") : "";
     picked.map(gr => [gr.name, gr.unit,
@@ -6835,6 +7181,15 @@
       tc.appendChild(tb2);
       chips.appendChild(tc);
     }
+    const sizeChip = document.createElement("span");
+    sizeChip.className = "gchip size";
+    const scName = document.createElement("span");
+    scName.className = "gname";
+    scName.textContent = "드리퍼";
+    const scVal = document.createElement("b");
+    scVal.textContent = dripperSize + " " + sizeInfo.label;
+    sizeChip.append(scName, scVal);
+    chips.appendChild(sizeChip);
     const recWater = selectedBean
       ? (/카리미쿠이|케냐/.test(selectedBean.title) ? "백산수 · 평창수" : "삼다수 · 백산수")
       : (currentRoast === "dark" ? "평창수 · 아이시스8.0" : (currentRoast === "light" ? "삼다수 · 백산수" : "백산수 · 평창수"));
@@ -6853,15 +7208,16 @@
 
     const tl = document.createElement("div");
     tl.className = "tl";
-    const pours = rec.steps.filter(s => typeof s.pct === "number");
+    const planSteps = sizePlan.steps;
+    const pours = planSteps.filter(s => typeof s.pct === "number");
     let acc = 0;
     const amounts = pours.map((s, i) => {
-      const gAmt = i === pours.length - 1 ? base - acc : Math.round(base * s.pct / 100);
+      const gAmt = typeof s.grams === "number" ? s.grams : (i === pours.length - 1 ? base - acc : Math.round(base * s.pct / 100));
       acc += gAmt;
       return { g: gAmt, cum: acc };
     });
     let pi = 0;
-    rec.steps.forEach((s, i) => {
+    planSteps.forEach((s, i) => {
       const step = document.createElement("div");
       step.className = "step";
       step.dataset.step = rec.id + "-" + i;
@@ -6909,7 +7265,14 @@
     b.textContent = "추출 포인트";
     const rpTip = ROAST_PROFILES[currentRoast][brewMode].note;
     const baseTipText = rec.tip || ((selectedBean && prof && prof[brewMode]) ? prof[brewMode].note : rpTip);
-    const fullTipText = tune.notes.length ? (baseTipText + " / " + tune.notes.join(" ")) : baseTipText;
+    let fullTipText;
+    if (sizePlan.split && sizePlan.split.kind === "soak") {
+      /* 분할 침출에서는 기존 레시피의 단일 침출 시간 안내가 맞지 않으므로 분할 보정 안내로 바꿉니다. */
+      fullTipText = sizePlan.tipNotes.join(" ") + (tune.notes.length ? " / " + tune.notes.join(" ") : "");
+    } else {
+      const extraTipNotes = tune.notes.concat(sizePlan.tipNotes || []);
+      fullTipText = extraTipNotes.length ? (baseTipText + " / " + extraTipNotes.join(" ")) : baseTipText;
+    }
     tip.append(b, document.createTextNode(" " + fullTipText));
 
     const foot = document.createElement("div");
@@ -6929,6 +7292,14 @@
     }
 
     card.append(top, chips);
+    if (sizePlan.split) {
+      const sb = document.createElement("div");
+      sb.className = "split-banner";
+      const st = document.createElement("b");
+      st.innerHTML = svgIcon("dropper") + " " + brewEsc(sizePlan.split.label);
+      sb.append(st, document.createTextNode(" " + sizePlan.split.detail));
+      card.appendChild(sb);
+    }
     if (isTeaLike()) {
       const banner = document.createElement("div");
       banner.className = "tealike-banner";
@@ -8702,6 +9073,7 @@
     });
   }
   renderGrinderPicker();
+  initDripperSizeControls();
   renderMyRecipes();
   renderBrewPanels();
   renderBeans();
