@@ -4202,7 +4202,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.21</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.22</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -8388,13 +8388,17 @@
   });
 
   function renderActiveBean() {
+    const stock = loadBeans().filter(b => b.status !== "done");
+    const bean = selectedBeanId ? stock.find(b => b.id === selectedBeanId) : null;
+    if (selectedBeanId && !bean) {
+      selectedBeanId = "";
+      localStorage.removeItem("brew:selectedBean");
+    }
     if (roastBar) {
-      roastBar.classList.toggle("hide", !!selectedBeanId);
+      roastBar.classList.toggle("hide", !!bean);
       roastChips.forEach(c => c.classList.toggle("on", c.dataset.roast === currentRoast));
     }
     if (!activeBeanCard) return;
-    const stock = loadBeans().filter(b => b.status !== "done");
-    const bean = stock.find(b => b.id === selectedBeanId);
     if (!bean) {
       activeBeanCard.classList.add("hide");
       activeBeanCard.innerHTML = "";
