@@ -1678,7 +1678,7 @@
     z-index: 90;
     background: var(--bg);
     overflow-y: auto;
-    padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     display: none;
     pointer-events: none;
   }
@@ -3900,7 +3900,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.28",
+            ver: "1.9.29",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4899,7 +4899,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.28</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.29</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -5653,6 +5653,14 @@
 
 (function() {
   const DOSE_MIN = 10, DOSE_MAX = 85;
+  /* ── 원두 도징 안전 정규화 (v1.9.29): NaN·비정상 값이 어떤 경로로도 UI/저장소에 새지 않게 0.5g 단위로 정규화·복구 ── */
+  function safeDose(v, def) {
+    const n = Number(v);
+    const fbRaw = (def === undefined || def === null) ? 15 : Number(def);
+    const fb = (Number.isFinite(fbRaw) && fbRaw > 0) ? fbRaw : 15;
+    const base = (Number.isFinite(n) && n > 0) ? n : fb;
+    return Math.round(Math.min(DOSE_MAX, Math.max(DOSE_MIN, base)) * 2) / 2;
+  }
   const RATIOS = [14, 15, 16, 16.5];
   const RATIO_LABEL = { 14: "진하게", 15: "표준", 16: "깔끔하게", 16.5: "티라이크" };
 
@@ -5753,7 +5761,7 @@
     return Number.isFinite(v) && v > 0 ? v : def;
   }
 
-  let dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(storedNum("brew:grams", 15) * 2) / 2));
+  let dose = safeDose(storedNum("brew:grams", 15), 15);
   let currentRatio = RATIOS.indexOf(storedNum("brew:ratio", 15)) >= 0 ? storedNum("brew:ratio", 15) : 15;
   let brewMode = localStorage.getItem("brew:mode") === "ice" ? "ice" : "hot";
   const DRIP_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
@@ -6159,7 +6167,7 @@
     const c = loadMyRecipes().find(r => r.id === id);
     if (!c) return;
     const g = Number(c.grams);
-    if (Number.isFinite(g)) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, g));
+    if (Number.isFinite(g)) dose = safeDose(g, 15);
     const rt = Number(c.ratio);
     if (Number.isFinite(rt) && rt > 0) currentRatio = rt;
     brewMode = c.mode === "ice" ? "ice" : "hot";
@@ -6964,7 +6972,7 @@
       replayBtn.style.cssText = "padding:6px 11px;font-size:11.5px;";
       replayBtn.innerHTML = icoText("☕ 이 세팅으로 다시 내리기");
       replayBtn.addEventListener("click", () => {
-        if (Number.isFinite(Number(L.dose))) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Number(L.dose)));
+        if (Number.isFinite(Number(L.dose))) dose = safeDose(L.dose, 15);
         if (Number.isFinite(Number(L.ratio)) && RATIOS.indexOf(Number(L.ratio)) >= 0) currentRatio = Number(L.ratio);
         if (L.mode === "ice" || L.mode === "hot") brewMode = L.mode;
         if (L.dripper) {
@@ -7403,6 +7411,7 @@
   const brewGuide = document.getElementById("brewGuide");
 
   function brewTotals() {
+    dose = safeDose(dose, 15);
     const total = Math.round(dose * currentRatio);
     const ice = brewMode === "ice" ? Math.round(total * 0.4) : 0;
     return { total: total, water: total - ice, ice: ice };
@@ -7417,7 +7426,7 @@
     const targetDrink = servings * cupMl;
     const effRatio = Math.max(10, currentRatio - 2);
     const calc = Math.round((targetDrink / effRatio) * 2) / 2;
-    dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, calc));
+    dose = safeDose(calc, 15);
   }
 
   function syncConsole(opts) {
@@ -7473,6 +7482,7 @@
   }
 
   function saveBrew(opts) {
+    dose = safeDose(dose, 15);
     if (!(opts && opts.keepShare)) shareCardOverride = null;
     localStorage.setItem("brew:grams", String(dose));
     localStorage.setItem("brew:ratio", String(currentRatio));
@@ -7519,7 +7529,7 @@
 
   document.querySelectorAll(".dose-btn").forEach(b => {
     b.addEventListener("click", () => {
-      dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round((dose + Number(b.dataset.dose)) * 2) / 2));
+      dose = safeDose(dose + Number(b.dataset.dose), 15);
       saveBrew();
       renderActiveBean();
     });
@@ -7527,7 +7537,7 @@
   doseInput.addEventListener("input", () => {
     const v = parseFloat(doseInput.value);
     if (!Number.isFinite(v)) return;
-    dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(v * 2) / 2));
+    dose = safeDose(v, 15);
     saveBrew({ skipDose: true });
     renderActiveBean();
   });
@@ -8625,7 +8635,7 @@
     renderBrewSession();
   }
   function applyChampRecipe(r) {
-    dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, r.dose));
+    dose = safeDose(r.dose, 15);
     if (RATIOS.indexOf(r.ratio) >= 0) currentRatio = r.ratio;
     brewMode = "hot";
     if (DRIP_ORDER.indexOf(r.drip) >= 0) dripperSel = [r.drip];
@@ -9277,6 +9287,7 @@
   let lastRec = null;
   function renderBrewSession() {
     if (!brewSession) return;
+    dose = safeDose(dose, 15);
     const t = brewTotals();
     const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
     const activeDrip = dripperPrimary();
@@ -9404,6 +9415,8 @@
     openBrewSessionBtn.addEventListener("click", () => {
       renderBrewSession();
       brewSession.classList.add("open");
+      brewSession.scrollTop = 0;
+      requestAnimationFrame(() => { try { brewSession.scrollTop = 0; } catch (e) {} });
       renderTimer();
     });
   }
@@ -9414,7 +9427,7 @@
   }
   if (bsDoseDown) {
     bsDoseDown.addEventListener("click", () => {
-      dose = Math.max(DOSE_MIN, Math.round((dose - 0.5) * 2) / 2);
+      dose = safeDose(dose - 0.5, 15);
       saveBrew();
       syncConsole();
       renderBrewPanels();
@@ -9423,7 +9436,7 @@
   }
   if (bsDoseUp) {
     bsDoseUp.addEventListener("click", () => {
-      dose = Math.min(DOSE_MAX, Math.round((dose + 0.5) * 2) / 2);
+      dose = safeDose(dose + 0.5, 15);
       saveBrew();
       syncConsole();
       renderBrewPanels();
@@ -10057,7 +10070,7 @@
     localStorage.setItem("brew:bean_id", b.id);
     const prof = inferBeanProfile(b);
     if (prof.ratio && RATIOS.indexOf(prof.ratio) >= 0) currentRatio = prof.ratio;
-    if (prof.dose) dose = prof.dose;
+    if (prof.dose) dose = safeDose(prof.dose, 15);
     if (prof.dripper) {
       const dk = prof.dripper.indexOf("V60") >= 0 ? "v60"
         : (prof.dripper.indexOf("칼리타") >= 0 ? "kalita"
@@ -10435,7 +10448,7 @@
       if (["light", "medium", "gesha", "dark"].indexOf(snap.roast) >= 0) { currentRoast = snap.roast; localStorage.setItem("brew:roast", currentRoast); }
       if (snap.brewMode === "ice" || snap.brewMode === "hot") { brewMode = snap.brewMode; localStorage.setItem("brew:mode", brewMode); }
       const dNum = Number(snap.dose);
-      if (Number.isFinite(dNum) && dNum > 0) dose = Math.min(DOSE_MAX, Math.max(DOSE_MIN, Math.round(dNum * 2) / 2));
+      if (Number.isFinite(dNum) && dNum > 0) dose = safeDose(dNum, 15);
       const rNum = Number(snap.ratio);
       if (Number.isFinite(rNum) && RATIOS.indexOf(rNum) >= 0) currentRatio = rNum;
       const sNum = Number(snap.servings);
