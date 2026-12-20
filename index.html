@@ -3556,6 +3556,89 @@
     const acctOut = document.getElementById("acctSignOut");
 
     const ADMIN_EMAILS = ["kkwe1074@gmail.com"];
+    /* ── 👤 소유자 전용 시드 (v1.9.36) ──
+       지인 배포용 웹앱에서 관리자(소유자) 계정으로 로그인한 경우에만 개인 찻장 46종과
+       보유 원두 2종을 로컬 목록에 누락분만 병합·최신화합니다. 일반 지인 계정에는 일절 적용되지 않습니다. */
+    let _brewOwnerSeedDirty = false;
+    const OWNER_SEED_TEA_CELLAR = [{"id": "tn-puer-chagao", "name": "보이차고 (普洱茶膏)", "type": "shou", "status": "active", "note": "健(건) 금빛 틴 · 보이차 농축 엑기스(차고). 뜨거운 물(95~100°C) 200~300ml에 1알(0.5~1g) 녹여 마시기.", "createdAt": 1797780531359, "updatedAt": 1797780531359}, {"id": "tn-blanbunny-coffee-puerh", "name": "블랜버니 순향 커피 보이 (Coffee Puerh)", "type": "shou", "status": "active", "note": "BLAN BUNNY (상하이) · 45g 틴 · 보이 숙차 + 로스팅 커피 블렌딩. 구수한 커피향과 달큰한 숙차 목넘김.", "createdAt": 1797780113703, "updatedAt": 1797780113703}, {"id": "tn-fm-royal", "name": "포트넘 앤 메이슨 로얄 블렌드", "type": "euro_black", "status": "active", "note": "Fortnum & Mason · Royal Blend 틴 · 아삼+실론 블렌드. 몰티하고 꿀처럼 부드러운 바디, 밀크티로도 훌륭.", "createdAt": 1797780098750, "updatedAt": 1797780098750}, {"id": "tn-fm-afternoon", "name": "포트넘 앤 메이슨 애프터눈 블렌드", "type": "euro_black", "status": "active", "note": "Fortnum & Mason · Afternoon Blend 틴 · 실론 저지대/고지대 블렌드. 산뜻하고 가벼운 바디, 오후 티타임용.", "createdAt": 1797780098749, "updatedAt": 1797780098749}, {"id": "tn-gaomaerxi-heicha", "name": "고마이계 안화흑차 (高馬二溪)", "type": "shou", "status": "active", "note": "호남성 고마이계차업 · 안화 흑차(순후 醇厚) 소포장 3봉. 구수하고 부드러운 목넘김.", "createdAt": 1797779732706, "updatedAt": 1797779732706}, {"id": "tn-22-keemun-hong", "name": "2022 명전특급 기문홍차", "type": "black", "vintage": "2022", "status": "active", "note": "2022 명전특급 기문홍(祁門紅) · 황산. 기문향 특유의 난향·장미·과일향과 부드러운 단맛.", "createdAt": 1797779732705, "updatedAt": 1797779732705}, {"id": "tn-wuyi-dahongpao", "name": "무이암차 대홍포 (大红袍)", "type": "oolong_rock", "vintage": "2025", "status": "active", "note": "무이암차 대홍포 · 2025.03.10 포장 · 2봉. 구운 향과 균형 잡힌 암운, 부드러운 단맛.", "createdAt": 1797779732704, "updatedAt": 1797779732704}, {"id": "tn-wuyistar-rougui", "name": "무이성 무이육계 (武夷肉桂)", "type": "oolong_rock", "status": "active", "note": "무이성(WUYISTAR) · 무이암차 육계 · 2박스. 계피처럼 알싸한 향과 패기 있는 암운.", "createdAt": 1797779732703, "updatedAt": 1797779732703}, {"id": "tn-taiwan-dingji-hongcha", "name": "대만 정극홍차 (頂極紅茶)", "type": "black", "status": "active", "note": "대만(Taiwan Highest Collection) · 농순향(濃醇香) 홍차 소포장. 진하고 둥근 밀향과 깔끔한 단맛.", "createdAt": 1797779714622, "updatedAt": 1797779714622}, {"id": "tn-laocong-shuixian", "name": "무이암차 노총수선", "type": "oolong_rock", "status": "active", "note": "중국 무이산 · 무이암차 노총수선(老枞水仙) 소포장. 수선 특유의 총운(이끼·목질향)과 둥근 탕감, 암운.", "createdAt": 1797779714621, "updatedAt": 1797779714621}, {"id": "tn-yunling-baya", "name": "운령팔아 (농향형)", "type": "oolong_rock", "status": "active", "note": "화운(華韻) · 복건 안계현 운령차업 · 농향형(濃香型) 우롱 소포장 2봉. 구운 향과 깊은 난향·단맛.", "createdAt": 1797779714620, "updatedAt": 1797779714620}, {"id": "tn-taetea-100g", "name": "2011 대익 갑급타차 (102배차)", "type": "sheng_aged", "status": "active", "note": "대익(TAETEA) · 맹해차창 · 대익 갑급타차 102배차 · 2011년 생차(15년 숙성) · 100g. 세월감 있는 목향과 맑은 단맛, 긴 회감.", "createdAt": 1797779714619, "updatedAt": 1797779714619, "vintage": "2011"}, {"id": "tn-musim-23-jinggu-hong", "name": "2023 경곡고수홍", "type": "black", "vintage": "2023", "status": "active", "note": "무심헌(無心軒) TEA SAMPLER · 운남 경곡 고수 홍차(Jinggu Black Tea). 부드러운 꿀향과 맑은 과일 단맛.", "createdAt": 1797779239742, "updatedAt": 1797779239742}, {"id": "tn-seolguk", "name": "설국 (雪菊)", "type": "white", "status": "active", "note": "꽃차 · 소분 보관 중 · 85~90°C로 은은한 국화향과 깔끔한 단맛. 국보이(숙차 블렌딩) 황금비율: 숙차 5~6g에 설국 딱 2~3송이(많이 넣으면 국화향이 숙차를 덮음).", "createdAt": 1797779163669, "updatedAt": 1797779163669}, {"id": "tn-musim-20-yasaeng-hong", "name": "2020 야생고수홍", "type": "black", "vintage": "2020", "status": "active", "note": "무심헌 특급 · 2020년 조춘 · 임창 대설산계 해발 2,500m · 50g · 운남 고법 쇄홍(홍차). 금홍색 탕, 진한 과일향과 산야 기운.", "createdAt": 1797779090097, "updatedAt": 1797779090097}, {"id": "tn-yulin-mudan", "name": "우림고수차 고수모란백차", "type": "white", "vintage": "2021", "status": "active", "note": "우림고차방(雨林古樹茶) · 100g 소병 (2021YL73243) · 운남 대엽종 일아일엽(백모란) 백차. 맑고 달큰한 밀향·꽃향, 부드러운 목넘김.", "createdAt": 1797779053942, "updatedAt": 1797779053942}, {"id": "tn-ow-19-mi", "name": "2019 미(美)", "type": "sheng_gushu", "vintage": "2019", "status": "active", "note": "석가명차(오운산) · 2019 생차 · 50년+ 당년차미 · 100g 소병 (0755/1000) · 부드러운 단맛과 안정된 숙성감.", "createdAt": 1797778983049, "updatedAt": 1797778983049}, {"id": "tn-ow-22-seokgabaekcha", "name": "2022 석가백차 (공미)", "type": "white", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 공미(貢眉) · 100g 소병 (048/150) · 마른 과일·꿀·건초 향의 부드러운 백차.", "createdAt": 1797778983048, "updatedAt": 1797778983048}, {"id": "tn-ow-22-seokgajungsun", "name": "2022 석가정선", "type": "sheng_gushu", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 임창 · 100g 소병 (098/150) · 임창 고수 생차. 화사한 향과 부드러운 단맛.", "createdAt": 1797778983047, "updatedAt": 1797778983047}, {"id": "tn-ow-23-seokwa", "name": "2023 석와고수", "type": "sheng_gushu", "vintage": "2023", "status": "active", "note": "오운산(석가명차) · 100g 소병 (065) · 석와고수 생차. 깔끔한 꽃향과 산뜻한 회감.", "createdAt": 1797778983046, "updatedAt": 1797778983046}, {"id": "tn-ow-22-hongha", "name": "2022 홍하삼림고수", "type": "sheng_gushu", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 100g 소병 (079/150) · 홍하 삼림 고수 생차. 야생 삼림의 청량한 화향과 부드러운 단맛.", "createdAt": 1797778983045, "updatedAt": 1797778983045}, {"id": "tn-def-tea-16-musim", "name": "2016 무심진장", "type": "sheng_aged", "status": "active", "note": "무심헌 · 2016 생차(청병) · 10년 숙성 · 10년 지난 생차 — 탕색은 금황에서 호박빛, 풋내는 걷히고 꿀·마른 풀·은은한 난향. 쓴맛과 떫은맛이 줄고 단맛과 회감이 중심.", "createdAt": 1797778032898, "updatedAt": 1797778062898, "vintage": "2016", "rating": 10}, {"id": "tn-def-tea-17-sipgi", "name": "2017 무심십기", "type": "sheng_gushu", "status": "active", "note": "무심헌 특별기획 · 2017 청병 · 무심헌이 소장용으로 특별기획한 2017 청병. 9년차로 구조가 살아 있고, 꽃향에서 꿀·목향으로 넘어가는 중간 지점.", "createdAt": 1797778033898, "updatedAt": 1797778062898, "vintage": "2017", "rating": 10}, {"id": "tn-def-tea-18-miljang", "name": "2018 밀장", "type": "shou", "status": "active", "note": "무심헌 · 2018 숙병 · 포랑산 반장 5개 마을 · 반장 5개 마을의 묵직하고 구수한 숙차. 진한 바디에 부드러운 단맛과 깔끔한 목넘김.", "createdAt": 1797778034898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 10}, {"id": "tn-def-tea-21-daehochae", "name": "2021 대호채", "type": "shou", "status": "active", "note": "무심헌 · 2021 숙병 · 임창 쌍강 맹고 대호채(大户赛) · 임창 쌍강 맹고의 대호채 — 빙도·소호새와 함께 임창 고수 산지로 꼽히는 곳. 꽃향과 맑은 단맛에 빙도보다 힘 있는 바디.", "createdAt": 1797778035898, "updatedAt": 1797778062898, "vintage": "2021", "rating": 10}, {"id": "tn-def-tea-22-deokgoeng", "name": "2022 덕굉 단주", "type": "sheng_gushu", "status": "active", "note": "오운산 · 2022 단주 생차 · 덕굉(德宏) · 덕굉 지역 한 그루에서만 딴 단주차. 부드러운 감잎·꿀 향에 열대과일 단맛, 쓴맛이 적고 목넘김이 순하다.", "createdAt": 1797778036898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-21-deokgoeng", "name": "2021 덕굉", "type": "sheng_gushu", "status": "active", "note": "무심헌 · 2021 생차 · 덕굉 · 덕굉 고수 계열의 2021 생차 — 부드러운 단맛과 은은한 꽃향, 바디는 중간.", "createdAt": 1797778037898, "updatedAt": 1797778062898, "vintage": "2021", "rating": 8}, {"id": "tn-def-tea-19-baekcha", "name": "2019 야생백차", "type": "white", "status": "active", "note": "무심헌 · 2019 야생 백차 · 야생 고차수 잎을 백차로 — 마른 과일·꿀·건초 향, 탕은 연한 금색, 부드러운 단맛.", "createdAt": 1797778038898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-22-wolgwang", "name": "2022 야생월광백 (100g 틴 2캔)", "type": "white", "status": "active", "note": "무심헌 · 2022 야생월광백 (단주급 고수 용주) · 100g×2 · 열대과일의 상큼함과 스파이스, 순한 감칠맛.", "createdAt": 1797778039898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-23-baekho", "name": "2023 백호은침", "type": "silver_needle", "status": "active", "note": "오리엔티(ORIENTEA) · 2023 백호은침 · 복정대백차 싹만으로 만든 백호은침 — 솜털 같은 향에 멜론·꿀·건초, 가볍고 둥근 단맛.", "createdAt": 1797778040898, "updatedAt": 1797778062898, "vintage": "2023", "rating": 10}, {"id": "tn-def-tea-04-7542", "name": "2004 7542", "type": "sheng_aged", "status": "active", "note": "맹해차창 · 2004 생차 · 7542 레시피 · 맹해차창 클래식 레시피 7542의 22년차. 탕색은 적갈, 목향·약향·마른 대추, 쓴맛은 거의 풀리고 회감이 길게 남는다.", "createdAt": 1797778041898, "updatedAt": 1797778062898, "vintage": "2004", "rating": 10}, {"id": "tn-def-tea-06-noboi", "name": "2006 노보이", "type": "sheng_aged", "status": "active", "note": "2006 생차 · 20년 노차 · 20년 묵은 노보이차 — 목향·약향·대추, 탕색은 짙은 호박, 바디는 부드럽고 회감이 길다.", "createdAt": 1797778042898, "updatedAt": 1797778062898, "vintage": "2006", "rating": 10}, {"id": "tn-def-tea-11-jinmiho", "name": "2011 진미호 소경곡 고죽산", "type": "sheng_aged", "status": "active", "note": "진미호 · 경곡 소경곡 고죽산(해발 2,200m) · 2011 · 해발 2,200m 소경곡 고죽산 고수 — 부드럽고 시원한 탕질에 향긋한 여운. 다만 전체적으로 맛과 향의 밀도는 담백한 편.", "createdAt": 1797778043898, "updatedAt": 1797778062898, "vintage": "2011", "rating": 10}, {"id": "tn-def-tea-15-daeseolsan", "name": "2015 대설산 야생", "type": "sheng_aged", "status": "active", "note": "대설산 야생형 고차수 · 2015 생차 · 야생형 고차수 특유의 꿀향과 트로피컬 노트, 쓴맛·떫은맛이 적고 단맛과 감칠맛의 비중이 높다. 탕은 맑고 굴절률이 높다.", "createdAt": 1797778044898, "updatedAt": 1797778062898, "vintage": "2015", "rating": 8}, {"id": "tn-def-tea-15-yimu", "name": "2015 이무", "type": "sheng_aged", "status": "active", "note": "이무(易武) · 2015 생차 · 이무 특유의 유연함 — 부드러운 질감에 꿀·난향, 쓴맛이 적고 회감이 천천히 온다. 바디는 가늘지만 길게 남는다.", "createdAt": 1797778045898, "updatedAt": 1797778062898, "vintage": "2015", "rating": 8}, {"id": "tn-def-tea-16-janghyang", "name": "2016 장향", "type": "shou", "status": "active", "note": "무심헌 · 2016 숙병 · 맹납 차구 · 맹납 차구 차청을 발효한 숙차 — 목질 향과 구수한 단맛, 부드러운 탕질. '장향'은 녹나무 향이 아니라 발효에서 오는 목질 향.", "createdAt": 1797778046898, "updatedAt": 1797778062898, "vintage": "2016", "rating": 8}, {"id": "tn-def-tea-17-gosuhwangpyun", "name": "2017 고수 황편", "type": "sheng_gushu", "status": "active", "note": "고수 황편(古樹黃片) · 2017 · 고수차의 노엽(황편) — 잎이 두껍고 단맛이 진하며 떫은맛이 적다. 탕색이 짙고 바디가 묵직, 대추·꿀 계열.", "createdAt": 1797778047898, "updatedAt": 1797778062898, "vintage": "2017", "rating": 8}, {"id": "tn-def-tea-18-gwaunhwahyang", "name": "2018 과운화향", "type": "sheng_gushu", "status": "active", "note": "노반차품 · 포랑산 고수 생차 · 2018 · 포랑산 고수 생차 — 열대과일 단맛과 꽃향. 8년이 지나 고삽미가 풀리고 난향·목향으로 넘어가는 중.", "createdAt": 1797778048898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 8}, {"id": "tn-def-tea-18-bangdong-gosu", "name": "2018 방동 고수", "type": "sheng_gushu", "status": "active", "note": "방동(邦東) 고수 · 2018 생차 · 방동 특유의 바위향(석두향) — 미네랄과 젖은 돌, 쌉쌀한 뒤에 오는 단맛, 빠르고 시원한 회감.", "createdAt": 1797778049898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 8}, {"id": "tn-def-tea-19-bongik", "name": "2019 봉익 숙병", "type": "shou", "status": "active", "note": "무심헌 · 2019 숙병 · 무심헌 봉익동 라인의 숙병 — 갈홍색 탕에 구수한 단맛과 부드러운 목넘김. 발효향은 5년을 넘어 안정된 상태.", "createdAt": 1797778050898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-19-22-baekcha", "name": "19미 22정선 백차", "type": "white", "status": "active", "note": "2019년 원료 · 2022 정선 백차 · 2019년 잎을 2022년에 정선한 백차 — 마른 과일·꿀·약초, 탕은 금빛, 부드럽고 긴 단맛.", "createdAt": 1797778051898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-20-changnyeong", "name": "2020 창녕 야생", "type": "sheng_gushu", "status": "active", "note": "창녕(昌寧) 야생 · 2020 생차 · 창녕 야생차 — 박하 같은 청량감이 입안에 퍼지고, 풋풋한 꽃향과 시원한 회감. 마신 뒤 목이 서늘해지는 타입.", "createdAt": 1797778052898, "updatedAt": 1797778062898, "vintage": "2020", "rating": 8}, {"id": "tn-def-tea-22-bangdong", "name": "2022 방동 대설산", "type": "sheng_gushu", "status": "active", "note": "방동 대설산 · 2022 생차 · 방동과 대설산 사이 산지 — 대설산의 부드러운 감칠맛에 방동의 바위향이 더해진 결. 아직 신차라 풋향이 남아 있다.", "createdAt": 1797778053898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 8}, {"id": "tn-def-tea-22-baekaeng", "name": "2022 백앵 단주", "type": "sheng_gushu", "status": "active", "note": "백앵산(白鶯山) 단주 · 2022 생차 · 임창 운현 백앵산은 야생·반야생 차나무가 모인 곳. 단주차라 향이 개성적 — 꽃향·꿀에 은은한 스파이스, 부드러운 단맛.", "createdAt": 1797778054898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-10-hongha", "name": "2010 홍하 야생", "type": "sheng_aged", "status": "active", "note": "홍하 야생 · 2010 생차 · 16년 숙성 · 16년 묵은 야생 생차 — 탕색은 호박빛, 목향·약향에 꿀 단맛, 쓴맛이 거의 없이 부드러운 회감.", "createdAt": 1797778055898, "updatedAt": 1797778062898, "vintage": "2010", "rating": 8}, {"id": "tn-def-tea-20-wolgwang", "name": "2020 월광백 야생", "type": "white", "status": "active", "note": "야생 월광백 · 2020 백차 · 2020 월광백 — 6년이 지나 마른 과일·꿀·건초, 탕은 짙은 금색, 부드럽고 둥근 단맛.", "createdAt": 1797778056898, "updatedAt": 1797778062898, "vintage": "2020", "rating": 8}];
+    const OWNER_SEED_BEANS = [{"id": "def-coffee-mejorado", "en": "149. Costa Rica Alto El Vapor Typica Mejorado Natural", "title": "149. 코스타리카 알토 엘 바포르 티피카 메호라도 내추럴", "meta": "커피플레이스 · 500g · 43,000원 (2026-12-11 로스팅)", "status": "stock", "taste": "히비스커스, 제비꽃, 레모네이드, 구아바, 과일젤리 노트. 꽃향과 단맛이 긴 내추럴.", "tip": "Best after 14 days(12/25 이후 추천) · 92°C · 오리가미 16.5g · 물 ×16(264g) · 2분 30초.", "memo": "12/15 도착.", "rating": 10, "rebuy": false, "fav": true}, {"id": "def-coffee-mokonisa", "en": "Ethiopia Mokonisa Washed", "title": "에티오피아 모코니사 워시드", "meta": "이박 진공용기 보관 중", "status": "stock", "taste": "자스민·베르가못 향에 복숭아처럼 둥근 단맛. 워시드의 투명한 산미.", "tip": "1:15, 93°C. 진공용기에 오래 둔 원두는 개봉 후 하루 숨을 틔우면 향이 돌아온다.", "memo": "", "rating": 8, "rebuy": false, "fav": false}];
+    function ownerSeedTombstoneTs(key) {
+      try {
+        const map = JSON.parse(localStorage.getItem(BREW_TOMBSTONE_KEY) || "{}") || {};
+        const t = Number(map[key]);
+        return Number.isFinite(t) && t > 0 ? t : 0;
+      } catch (e) { return 0; }
+    }
+    function seedOwnerData(email) {
+      const em = String(email || "").trim().toLowerCase();
+      if (!em || ADMIN_EMAILS.indexOf(em) < 0) return false;
+      let changed = false;
+      brewSyncSuspended = true;
+      try {
+        /* 1) 내 찻장 46종: id 기준 누락분 추가 · 로컬이 오래된 항목은 시드 내용으로 최신화
+              (2021 대호채·2018 밀장 숙차 교정, 설국 국보이 메모 등) */
+        let cellar = [];
+        try { cellar = JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch (e) { cellar = []; }
+        if (!Array.isArray(cellar)) cellar = [];
+        const byId = {};
+        cellar.forEach((x) => { if (x && x.id != null) byId[String(x.id)] = x; });
+        let cellarChanged = false;
+        OWNER_SEED_TEA_CELLAR.forEach((seed) => {
+          const id = String(seed.id);
+          const seedTs = Math.max(Number(seed.updatedAt) || 0, Number(seed.createdAt) || 0);
+          const tomb = ownerSeedTombstoneTs("teacellar:" + id);
+          if (tomb && tomb >= seedTs) return; /* 사용자가 삭제한 차는 되살리지 않습니다. */
+          const cur = byId[id];
+          if (!cur) {
+            const copy = JSON.parse(JSON.stringify(seed));
+            cellar.push(copy);
+            byId[id] = copy;
+            cellarChanged = true;
+            return;
+          }
+          const curTs = Math.max(Number(cur.updatedAt) || 0, Number(cur.createdAt) || 0);
+          if (seedTs >= curTs) {
+            const next = Object.assign({}, cur, seed);
+            if (JSON.stringify(next) !== JSON.stringify(cur)) {
+              const idx = cellar.findIndex((x) => x && String(x.id) === id);
+              if (idx >= 0) cellar[idx] = next;
+              byId[id] = next;
+              cellarChanged = true;
+            }
+          }
+        });
+        if (cellarChanged) { _brewOrigSet("tea:cellar", JSON.stringify(cellar)); changed = true; }
+
+        /* 2) 보유 원두 2종: 누락분 추가 + 기존 항목은 빠진 필드만 보충, 원두 목록(bean_custom_ids)에 등록 */
+        let beanIds = [];
+        try { beanIds = JSON.parse(localStorage.getItem("bean_custom_ids") || "[]") || []; } catch (e) { beanIds = []; }
+        if (!Array.isArray(beanIds)) beanIds = [];
+        let beanIdsChanged = false;
+        OWNER_SEED_BEANS.forEach((seed) => {
+          const key = "bean:" + seed.id;
+          const tomb = ownerSeedTombstoneTs(key);
+          let cur = null;
+          try { cur = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { cur = null; }
+          if (cur && cur.deleted) return; /* 사용자가 삭제한 원두는 되살리지 않습니다. */
+          if (!cur) {
+            if (tomb) return;
+            const copy = JSON.parse(JSON.stringify(seed));
+            _brewOrigSet(key, JSON.stringify(copy));
+            changed = true;
+          } else {
+            const next = Object.assign({}, seed, cur);
+            if (JSON.stringify(next) !== JSON.stringify(cur)) { _brewOrigSet(key, JSON.stringify(next)); changed = true; }
+          }
+          if (beanIds.indexOf(seed.id) < 0) { beanIds.push(seed.id); beanIdsChanged = true; }
+        });
+        if (beanIdsChanged) { _brewOrigSet("bean_custom_ids", JSON.stringify(beanIds)); changed = true; }
+        if (changed) { try { _brewOrigSet(BREW_SYNC_LOCAL_AT, String(Date.now())); } catch (e) {} }
+      } catch (e) {
+      } finally {
+        brewSyncSuspended = false;
+      }
+      return changed;
+    }
     const setMsg = (t) => { if (msg) msg.textContent = t || ""; };
     const lock = (t) => { if (gate) gate.classList.add("on"); setMsg(t); };
     const unlock = (u) => {
@@ -3568,6 +3651,9 @@
         const admin = ADMIN_EMAILS.indexOf(email) >= 0;
         box.classList.toggle("hide", !admin);
         if (admin) { renderAllow(); renderBrewRequests(); }
+      }
+      if (email && ADMIN_EMAILS.indexOf(email) >= 0) {
+        try { if (seedOwnerData(email)) _brewOwnerSeedDirty = true; } catch (e) {}
       }
     };
 
@@ -4015,7 +4101,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.35",
+            ver: "1.9.36",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4407,7 +4493,13 @@
         if (!gate || gate.classList.contains("on")) setMsg("확인 중…");
         if (await allowed(user)) {
           unlock(user);
-          syncBrewCloudOnUnlock().catch(() => {});
+          const ownerSeeded = _brewOwnerSeedDirty;
+          _brewOwnerSeedDirty = false;
+          const syncP = syncBrewCloudOnUnlock().catch(() => {});
+          if (ownerSeeded) {
+            /* 소유자 시드로 찻장·원두가 새로 들어왔으면 클라우드 동기화 뒤 화면을 다시 그립니다. */
+            syncP.then(() => { try { location.reload(); } catch (e) {} });
+          }
         } else {
           const deniedEmail = String(user.email || "").toLowerCase();
           try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
@@ -4436,7 +4528,14 @@
       if (!user) {
         let saved = "";
         try { saved = String(localStorage.getItem(ALLOW_KEY) || "").toLowerCase(); } catch (e) {}
-        if (saved) { unlock({ email: saved }); return; }
+        if (saved) {
+          unlock({ email: saved });
+          if (_brewOwnerSeedDirty) {
+            _brewOwnerSeedDirty = false;
+            try { location.reload(); } catch (e) {}
+          }
+          return;
+        }
         const dm = document.getElementById("brewDenyModal");
         if (!dm || dm.style.display !== "flex") lock("");
         return;
@@ -5042,7 +5141,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.35</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.36</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -5432,26 +5531,6 @@
         <div id="teaInfChips" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px"></div>
         <button type="button" id="teaSaveLogBtn" class="tm-btn pri" style="width:100%;padding:10px 12px;font-size:12.5px;font-weight:800" data-ico="check">우림 일지에 기록</button>
       </section>
-
-      <section class="console" id="teaTimerBar" style="margin-bottom:12px" aria-label="간단 타이머">
-        <div class="tea-qt-top">
-          <span class="tea-qt-ico" id="teaQtIco" aria-hidden="true"></span>
-          <button type="button" id="teaQtMinus" class="tea-qt-step" aria-label="10초 줄이기">−10초</button>
-          <span class="tea-qt-time" id="teaQtTime" role="timer" aria-live="off">01:00</span>
-          <button type="button" id="teaQtPlus" class="tea-qt-step" aria-label="10초 늘리기">+10초</button>
-          <div class="tea-qt-mode" id="teaQtMode" role="group" aria-label="알림 방식">
-            <button type="button" class="tea-qt-mode-btn" data-teaalert="sound" aria-pressed="false">소리</button>
-            <button type="button" class="tea-qt-mode-btn" data-teaalert="vibrate" aria-pressed="false">진동</button>
-          </div>
-        </div>
-        <div class="tea-qt-presets" id="teaQtPresets" role="group" aria-label="타이머 시간 프리셋"></div>
-        <div class="tea-qt-pre hide" id="teaQtPre" aria-live="polite"></div>
-        <div class="tea-qt-actions">
-          <button type="button" id="teaQtStart" class="tm-btn pri">시작</button>
-          <button type="button" id="teaQtReset" class="tm-btn">초기화</button>
-        </div>
-        <div class="tea-qt-vibnote hide" id="teaQtVibNote" role="note"></div>
-      </section>
     </section>
 
     <section id="teaTabCellar" class="hide">
@@ -5487,6 +5566,11 @@
           <button type="button" id="teaNewSave" class="tm-btn pri" style="padding:6px 14px;font-size:11.5px">저장</button>
         </div>
       </div>
+      <div id="teaCellarSearchWrap" class="hide" style="position:relative;margin-bottom:8px">
+        <input type="search" id="teaCellarSearch" class="tea-form-input" placeholder="차 이름·종류·빈티지·특징 검색" autocomplete="off" style="padding-right:32px">
+        <button type="button" id="teaCellarSearchClear" class="hide" aria-label="검색어 지우기" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px">✕</button>
+      </div>
+      <div id="teaCellarFilterChips" class="hide" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" role="group" aria-label="차 종류 필터"></div>
       <div id="teaCellarList"></div>
     </section>
 
@@ -11269,12 +11353,16 @@
   })();
   function teaQtSuggestedSec() {
     const T = curTeaObj();
-    const list = (typeof teaInfusionsNow === "function" ? teaInfusionsNow(T) : T.infusions) || [];
-    for (let i = 0; i < list.length; i++) {
-      const n = Math.round(Number(list[i]) || 0);
-      if (n >= 30) return n;
+    const rInfo = typeof teaRinseInfo === "function" ? teaRinseInfo(T) : { skip: true, label: "" };
+    if (!rInfo.skip && !teaRinseDone) {
+      const m = String(rInfo.label || "").match(/(\d+)\s*(?:~\s*\d+\s*)?초/);
+      if (m) return Math.max(1, Number(m[1]) || 5);
+      return 5;
     }
-    return 60;
+    const list = (typeof teaInfusionsNow === "function" ? teaInfusionsNow(T) : T.infusions) || [];
+    if (!list.length) return 15;
+    const nextIdx = Math.min(teaCheckedPours.length, list.length - 1);
+    return Math.max(1, Math.round(Number(list[nextIdx]) || 15));
   }
   function teaQtShort(sec) {
     sec = Math.round(Number(sec) || 0);
@@ -11309,7 +11397,7 @@
     if (window.brewToast) window.brewToast("타이머가 끝났습니다. 차를 내리십시오.");
   }
   function teaQtSetDur(sec) {
-    const n = Math.max(10, Math.min(1800, Math.round(Number(sec) || 0)));
+    const n = Math.max(1, Math.min(1800, Math.round(Number(sec) || 0)));
     teaQtStopTimer();
     teaQtDur = n;
     teaQtRem = n;
@@ -11687,6 +11775,7 @@
         rb.innerHTML = svgIcon(teaRinseDone ? "check" : "droplet") + "<span>" + brewEsc(rInfo.label) + "</span>";
         rb.onclick = () => {
           teaRinseDone = !teaRinseDone;
+          if (!teaQtRunning) teaQtResetForTea();
           renderTeaBrew();
         };
         ic.appendChild(rb);
@@ -11709,6 +11798,7 @@
           if (!rInfo.skip && targetCount > 0) teaRinseDone = true;
           teaInfIdx = targetCount > 0 ? (targetCount - 1) : 0;
           resetTeaStepSec();
+          if (!teaQtRunning) teaQtResetForTea();
           renderTeaBrew();
         };
         ic.appendChild(b);
@@ -11818,10 +11908,71 @@
     return art;
   }
 
+  let teaCellarQuery = "";
+  let teaCellarCat = "all";
+  const TEA_CELLAR_CATS = [
+    { id: "all", label: "전체" },
+    { id: "sheng", label: "생차" },
+    { id: "shou", label: "숙차·흑차" },
+    { id: "aged", label: "노차" },
+    { id: "white", label: "백차" },
+    { id: "black", label: "홍차" },
+    { id: "other", label: "우롱·꽃차" },
+  ];
+  function teaCellarCatOf(c) {
+    if (c.id === "tn-seolguk") return "other";
+    const t = c.type || "";
+    if (t === "sheng_gushu") return "sheng";
+    if (t === "shou") return "shou";
+    if (t === "sheng_aged" || t === "aged_white") return "aged";
+    if (t === "white" || t === "silver_needle") return "white";
+    if (t === "black" || t === "euro_black") return "black";
+    return "other";
+  }
+  const teaSearchInp = document.getElementById("teaCellarSearch");
+  const teaSearchClr = document.getElementById("teaCellarSearchClear");
+  if (teaSearchInp) {
+    teaSearchInp.addEventListener("input", () => {
+      teaCellarQuery = (teaSearchInp.value || "").trim().toLowerCase();
+      if (teaSearchClr) teaSearchClr.classList.toggle("hide", !teaCellarQuery);
+      renderTeaCellar();
+    });
+  }
+  if (teaSearchClr && teaSearchInp) {
+    teaSearchClr.addEventListener("click", () => {
+      teaSearchInp.value = "";
+      teaCellarQuery = "";
+      teaSearchClr.classList.add("hide");
+      renderTeaCellar();
+      teaSearchInp.focus();
+    });
+  }
+
   function renderTeaCellar() {
     const list = loadTeaCellar();
     const cnt = document.getElementById("teaCellarCnt");
     if (cnt) cnt.textContent = list.length ? String(list.length) : "";
+    const sw = document.getElementById("teaCellarSearchWrap");
+    if (sw) sw.classList.toggle("hide", !list.length);
+    const fc = document.getElementById("teaCellarFilterChips");
+    if (fc) {
+      fc.classList.toggle("hide", !list.length);
+      if (list.length) {
+        fc.innerHTML = "";
+        TEA_CELLAR_CATS.forEach(cat => {
+          const n = cat.id === "all" ? list.length : list.filter(c => teaCellarCatOf(c) === cat.id).length;
+          if (cat.id !== "all" && n === 0) return;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ratio-pill" + (teaCellarCat === cat.id ? " active" : "");
+          b.style.cssText = "padding:5px 10px;font-size:11.5px;min-height:30px";
+          b.textContent = cat.label + " " + n;
+          b.setAttribute("aria-pressed", teaCellarCat === cat.id ? "true" : "false");
+          b.onclick = () => { teaCellarCat = cat.id; renderTeaCellar(); };
+          fc.appendChild(b);
+        });
+      }
+    }
     const host = document.getElementById("teaCellarList");
     if (!host) return;
     host.innerHTML = "";
@@ -11829,8 +11980,20 @@
       host.innerHTML = emptyStateHtml("urn", "아직 찻장에 담긴 차가 없습니다", "위 '+ 차 추가'로 내 차를 등록해 보십시오.");
       return;
     }
-    const active = list.filter(c => teaCellarStatus(c) !== "finished");
-    const finished = list.filter(c => teaCellarStatus(c) === "finished");
+    const q = teaCellarQuery;
+    const filtered = list.filter(c => {
+      if (teaCellarCat !== "all" && teaCellarCatOf(c) !== teaCellarCat) return false;
+      if (!q) return true;
+      const T = TEA_TYPES.find(t => t.id === c.type);
+      const hay = [c.name, T ? T.name : "", c.vintage, c.note].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    if ((q || teaCellarCat !== "all") && !filtered.length) {
+      host.innerHTML = emptyStateHtml("search", "조건에 맞는 차가 없습니다", "다른 종류나 검색어를 선택해 보십시오.", true);
+      return;
+    }
+    const active = filtered.filter(c => teaCellarStatus(c) !== "finished");
+    const finished = filtered.filter(c => teaCellarStatus(c) === "finished");
     const secA = document.createElement("div");
     secA.className = "tea-cellar-sec";
     secA.innerHTML = "<span>" + svgIcon("leaf") + " 마시는 중</span><span class=\"tcs-cnt\">" + active.length + "종</span>";
