@@ -56,7 +56,7 @@
     line-height: 1.5;
   }
   body {
-    padding: 16px 16px calc(118px + env(safe-area-inset-bottom, 0px));
+    padding: max(14px, calc(env(safe-area-inset-top, 0px) + 10px)) 16px calc(118px + env(safe-area-inset-bottom, 0px));
     max-width: 960px;
     margin: 0 auto;
   }
@@ -3450,10 +3450,35 @@
   .tune-help:active { transform: scale(.96); }
   @media (prefers-reduced-motion: reduce) { #teaTimerBar.pulse, .bs-timer-card.flash { animation: none !important; } }
 
+  /* ===== 🍵 차 맞춤 세팅 카드 · 우림법 공유 (v1.9.37) ===== */
+  #teaPresetCard { margin-bottom: 10px; }
+  #teaPresetCard.hide, #teaShareGuestBar.hide { display: none; }
+  .tea-preset-card { padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(134, 189, 150, .42); background: linear-gradient(180deg, rgba(134, 189, 150, .13), rgba(134, 189, 150, .05)); }
+  .tea-preset-card .tpc-head { display: flex; align-items: flex-start; gap: 9px; }
+  .tea-preset-card .tpc-ico { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: rgba(134, 189, 150, .16); border: 1px solid rgba(134, 189, 150, .5); color: #a9dcb7; }
+  .tea-preset-card .tpc-ico .ico-svg { width: 15px; height: 15px; }
+  .tea-preset-card .tpc-body { flex: 1 1 auto; min-width: 0; }
+  .tea-preset-card .tpc-badge { font-size: 12.5px; font-weight: 800; color: #a9dcb7; letter-spacing: .01em; line-height: 1.35; word-break: keep-all; }
+  .tea-preset-card .tpc-sub { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+  .tea-preset-card .tpc-share { flex: 0 0 auto; min-height: 34px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(134, 189, 150, .45); background: rgba(134, 189, 150, .10); color: #dcefe3; font-family: inherit; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tea-preset-card .tpc-share .ico-svg { width: 13px; height: 13px; }
+  .tea-preset-card .tpc-share:active { transform: scale(.97); }
+  .tea-preset-card .tpc-tip { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .16); border: 1px solid rgba(134, 189, 150, .16); font-size: 11.5px; line-height: 1.55; color: var(--ink); word-break: keep-all; }
+  .tea-preset-card .tpc-note { margin-top: 6px; font-size: 11px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+  #teaShareGuestBar { margin-bottom: 10px; }
+  .tea-share-guest { padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(134, 189, 150, .48); background: rgba(134, 189, 150, .09); display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .tea-share-guest .tsg-ico { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: rgba(134, 189, 150, .16); border: 1px solid rgba(134, 189, 150, .5); color: #a9dcb7; }
+  .tea-share-guest .tsg-ico .ico-svg { width: 15px; height: 15px; }
+  .tea-share-guest .tsg-body { flex: 1 1 140px; min-width: 0; }
+  .tea-share-guest .tsg-title { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+  .tea-share-guest .tsg-sub { margin-top: 1px; font-size: 10.5px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+  .tea-share-guest .tsg-save { flex: 1 1 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 0; background: linear-gradient(135deg, #52b788, #3b9c71); color: #09120d; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tea-share-guest .tsg-save:active { transform: scale(.99); }
+
 </style>
 </head>
 <body>
-  <div class="auth-gate on" id="authGate">
+  <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div id="brewKakaoWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:12px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
         <div class="auth-warn-title" data-ico="alert"><span>카카오톡 안에서 열렸습니다</span></div>
@@ -3492,10 +3517,37 @@
       } catch (e) {}
       var saved = "";
       try { saved = String(localStorage.getItem("brew:allow") || "").toLowerCase(); } catch (e) {}
-      if (saved) {
+      try { if (new URLSearchParams(location.search).get("tea")) window.__brewTeaShareMode = true; } catch (e) {}
+      if (saved || window.__brewTeaShareMode) {
         var g = document.getElementById("authGate");
         if (g) g.classList.remove("on");
       }
+      /* v1.9.37: ?tea= 공유 링크 게스트 미리보기 중에는 로그인 화면이 먼저 가로막지 않습니다.
+         '로그인해서 내 찻장에 담기'를 눌렀을 때만 로그인 화면을 엽니다. */
+      window.__brewShowAuthGate = function(msg) {
+        window.__brewTeaShareAuthAsked = true;
+        var g2 = document.getElementById("authGate");
+        if (g2) g2.classList.add("on");
+        var m2 = document.getElementById("authMsg");
+        if (m2) m2.textContent = msg || "";
+        try { window.scrollTo(0, 0); } catch (e) {}
+        try {
+          var card = g2 && g2.querySelector(".auth-card");
+          if (card && !document.getElementById("authBackPreviewBtn")) {
+            var b = document.createElement("button");
+            b.type = "button"; b.id = "authBackPreviewBtn";
+            b.textContent = "미리보기로 돌아가기";
+            b.style.cssText = "width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer";
+            b.onclick = function() {
+              window.__brewTeaShareAuthAsked = false;
+              window.__brewTeaSharePendingSave = false;
+              if (g2) g2.classList.remove("on");
+              var m3 = document.getElementById("authMsg"); if (m3) m3.textContent = "";
+            };
+            card.appendChild(b);
+          }
+        } catch (e) {}
+      };
       try {
         if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
       } catch (e) {}
@@ -3560,7 +3612,7 @@
        지인 배포용 웹앱에서 관리자(소유자) 계정으로 로그인한 경우에만 개인 찻장 46종과
        보유 원두 2종을 로컬 목록에 누락분만 병합·최신화합니다. 일반 지인 계정에는 일절 적용되지 않습니다. */
     let _brewOwnerSeedDirty = false;
-    const OWNER_SEED_TEA_CELLAR = [{"id": "tn-puer-chagao", "name": "보이차고 (普洱茶膏)", "type": "shou", "status": "active", "note": "健(건) 금빛 틴 · 보이차 농축 엑기스(차고). 뜨거운 물(95~100°C) 200~300ml에 1알(0.5~1g) 녹여 마시기.", "createdAt": 1797780531359, "updatedAt": 1797780531359}, {"id": "tn-blanbunny-coffee-puerh", "name": "블랜버니 순향 커피 보이 (Coffee Puerh)", "type": "shou", "status": "active", "note": "BLAN BUNNY (상하이) · 45g 틴 · 보이 숙차 + 로스팅 커피 블렌딩. 구수한 커피향과 달큰한 숙차 목넘김.", "createdAt": 1797780113703, "updatedAt": 1797780113703}, {"id": "tn-fm-royal", "name": "포트넘 앤 메이슨 로얄 블렌드", "type": "euro_black", "status": "active", "note": "Fortnum & Mason · Royal Blend 틴 · 아삼+실론 블렌드. 몰티하고 꿀처럼 부드러운 바디, 밀크티로도 훌륭.", "createdAt": 1797780098750, "updatedAt": 1797780098750}, {"id": "tn-fm-afternoon", "name": "포트넘 앤 메이슨 애프터눈 블렌드", "type": "euro_black", "status": "active", "note": "Fortnum & Mason · Afternoon Blend 틴 · 실론 저지대/고지대 블렌드. 산뜻하고 가벼운 바디, 오후 티타임용.", "createdAt": 1797780098749, "updatedAt": 1797780098749}, {"id": "tn-gaomaerxi-heicha", "name": "고마이계 안화흑차 (高馬二溪)", "type": "shou", "status": "active", "note": "호남성 고마이계차업 · 안화 흑차(순후 醇厚) 소포장 3봉. 구수하고 부드러운 목넘김.", "createdAt": 1797779732706, "updatedAt": 1797779732706}, {"id": "tn-22-keemun-hong", "name": "2022 명전특급 기문홍차", "type": "black", "vintage": "2022", "status": "active", "note": "2022 명전특급 기문홍(祁門紅) · 황산. 기문향 특유의 난향·장미·과일향과 부드러운 단맛.", "createdAt": 1797779732705, "updatedAt": 1797779732705}, {"id": "tn-wuyi-dahongpao", "name": "무이암차 대홍포 (大红袍)", "type": "oolong_rock", "vintage": "2025", "status": "active", "note": "무이암차 대홍포 · 2025.03.10 포장 · 2봉. 구운 향과 균형 잡힌 암운, 부드러운 단맛.", "createdAt": 1797779732704, "updatedAt": 1797779732704}, {"id": "tn-wuyistar-rougui", "name": "무이성 무이육계 (武夷肉桂)", "type": "oolong_rock", "status": "active", "note": "무이성(WUYISTAR) · 무이암차 육계 · 2박스. 계피처럼 알싸한 향과 패기 있는 암운.", "createdAt": 1797779732703, "updatedAt": 1797779732703}, {"id": "tn-taiwan-dingji-hongcha", "name": "대만 정극홍차 (頂極紅茶)", "type": "black", "status": "active", "note": "대만(Taiwan Highest Collection) · 농순향(濃醇香) 홍차 소포장. 진하고 둥근 밀향과 깔끔한 단맛.", "createdAt": 1797779714622, "updatedAt": 1797779714622}, {"id": "tn-laocong-shuixian", "name": "무이암차 노총수선", "type": "oolong_rock", "status": "active", "note": "중국 무이산 · 무이암차 노총수선(老枞水仙) 소포장. 수선 특유의 총운(이끼·목질향)과 둥근 탕감, 암운.", "createdAt": 1797779714621, "updatedAt": 1797779714621}, {"id": "tn-yunling-baya", "name": "운령팔아 (농향형)", "type": "oolong_rock", "status": "active", "note": "화운(華韻) · 복건 안계현 운령차업 · 농향형(濃香型) 우롱 소포장 2봉. 구운 향과 깊은 난향·단맛.", "createdAt": 1797779714620, "updatedAt": 1797779714620}, {"id": "tn-taetea-100g", "name": "2011 대익 갑급타차 (102배차)", "type": "sheng_aged", "status": "active", "note": "대익(TAETEA) · 맹해차창 · 대익 갑급타차 102배차 · 2011년 생차(15년 숙성) · 100g. 세월감 있는 목향과 맑은 단맛, 긴 회감.", "createdAt": 1797779714619, "updatedAt": 1797779714619, "vintage": "2011"}, {"id": "tn-musim-23-jinggu-hong", "name": "2023 경곡고수홍", "type": "black", "vintage": "2023", "status": "active", "note": "무심헌(無心軒) TEA SAMPLER · 운남 경곡 고수 홍차(Jinggu Black Tea). 부드러운 꿀향과 맑은 과일 단맛.", "createdAt": 1797779239742, "updatedAt": 1797779239742}, {"id": "tn-seolguk", "name": "설국 (雪菊)", "type": "white", "status": "active", "note": "꽃차 · 소분 보관 중 · 85~90°C로 은은한 국화향과 깔끔한 단맛. 국보이(숙차 블렌딩) 황금비율: 숙차 5~6g에 설국 딱 2~3송이(많이 넣으면 국화향이 숙차를 덮음).", "createdAt": 1797779163669, "updatedAt": 1797779163669}, {"id": "tn-musim-20-yasaeng-hong", "name": "2020 야생고수홍", "type": "black", "vintage": "2020", "status": "active", "note": "무심헌 특급 · 2020년 조춘 · 임창 대설산계 해발 2,500m · 50g · 운남 고법 쇄홍(홍차). 금홍색 탕, 진한 과일향과 산야 기운.", "createdAt": 1797779090097, "updatedAt": 1797779090097}, {"id": "tn-yulin-mudan", "name": "우림고수차 고수모란백차", "type": "white", "vintage": "2021", "status": "active", "note": "우림고차방(雨林古樹茶) · 100g 소병 (2021YL73243) · 운남 대엽종 일아일엽(백모란) 백차. 맑고 달큰한 밀향·꽃향, 부드러운 목넘김.", "createdAt": 1797779053942, "updatedAt": 1797779053942}, {"id": "tn-ow-19-mi", "name": "2019 미(美)", "type": "sheng_gushu", "vintage": "2019", "status": "active", "note": "석가명차(오운산) · 2019 생차 · 50년+ 당년차미 · 100g 소병 (0755/1000) · 부드러운 단맛과 안정된 숙성감.", "createdAt": 1797778983049, "updatedAt": 1797778983049}, {"id": "tn-ow-22-seokgabaekcha", "name": "2022 석가백차 (공미)", "type": "white", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 공미(貢眉) · 100g 소병 (048/150) · 마른 과일·꿀·건초 향의 부드러운 백차.", "createdAt": 1797778983048, "updatedAt": 1797778983048}, {"id": "tn-ow-22-seokgajungsun", "name": "2022 석가정선", "type": "sheng_gushu", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 임창 · 100g 소병 (098/150) · 임창 고수 생차. 화사한 향과 부드러운 단맛.", "createdAt": 1797778983047, "updatedAt": 1797778983047}, {"id": "tn-ow-23-seokwa", "name": "2023 석와고수", "type": "sheng_gushu", "vintage": "2023", "status": "active", "note": "오운산(석가명차) · 100g 소병 (065) · 석와고수 생차. 깔끔한 꽃향과 산뜻한 회감.", "createdAt": 1797778983046, "updatedAt": 1797778983046}, {"id": "tn-ow-22-hongha", "name": "2022 홍하삼림고수", "type": "sheng_gushu", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 100g 소병 (079/150) · 홍하 삼림 고수 생차. 야생 삼림의 청량한 화향과 부드러운 단맛.", "createdAt": 1797778983045, "updatedAt": 1797778983045}, {"id": "tn-def-tea-16-musim", "name": "2016 무심진장", "type": "sheng_aged", "status": "active", "note": "무심헌 · 2016 생차(청병) · 10년 숙성 · 10년 지난 생차 — 탕색은 금황에서 호박빛, 풋내는 걷히고 꿀·마른 풀·은은한 난향. 쓴맛과 떫은맛이 줄고 단맛과 회감이 중심.", "createdAt": 1797778032898, "updatedAt": 1797778062898, "vintage": "2016", "rating": 10}, {"id": "tn-def-tea-17-sipgi", "name": "2017 무심십기", "type": "sheng_gushu", "status": "active", "note": "무심헌 특별기획 · 2017 청병 · 무심헌이 소장용으로 특별기획한 2017 청병. 9년차로 구조가 살아 있고, 꽃향에서 꿀·목향으로 넘어가는 중간 지점.", "createdAt": 1797778033898, "updatedAt": 1797778062898, "vintage": "2017", "rating": 10}, {"id": "tn-def-tea-18-miljang", "name": "2018 밀장", "type": "shou", "status": "active", "note": "무심헌 · 2018 숙병 · 포랑산 반장 5개 마을 · 반장 5개 마을의 묵직하고 구수한 숙차. 진한 바디에 부드러운 단맛과 깔끔한 목넘김.", "createdAt": 1797778034898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 10}, {"id": "tn-def-tea-21-daehochae", "name": "2021 대호채", "type": "shou", "status": "active", "note": "무심헌 · 2021 숙병 · 임창 쌍강 맹고 대호채(大户赛) · 임창 쌍강 맹고의 대호채 — 빙도·소호새와 함께 임창 고수 산지로 꼽히는 곳. 꽃향과 맑은 단맛에 빙도보다 힘 있는 바디.", "createdAt": 1797778035898, "updatedAt": 1797778062898, "vintage": "2021", "rating": 10}, {"id": "tn-def-tea-22-deokgoeng", "name": "2022 덕굉 단주", "type": "sheng_gushu", "status": "active", "note": "오운산 · 2022 단주 생차 · 덕굉(德宏) · 덕굉 지역 한 그루에서만 딴 단주차. 부드러운 감잎·꿀 향에 열대과일 단맛, 쓴맛이 적고 목넘김이 순하다.", "createdAt": 1797778036898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-21-deokgoeng", "name": "2021 덕굉", "type": "sheng_gushu", "status": "active", "note": "무심헌 · 2021 생차 · 덕굉 · 덕굉 고수 계열의 2021 생차 — 부드러운 단맛과 은은한 꽃향, 바디는 중간.", "createdAt": 1797778037898, "updatedAt": 1797778062898, "vintage": "2021", "rating": 8}, {"id": "tn-def-tea-19-baekcha", "name": "2019 야생백차", "type": "white", "status": "active", "note": "무심헌 · 2019 야생 백차 · 야생 고차수 잎을 백차로 — 마른 과일·꿀·건초 향, 탕은 연한 금색, 부드러운 단맛.", "createdAt": 1797778038898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-22-wolgwang", "name": "2022 야생월광백 (100g 틴 2캔)", "type": "white", "status": "active", "note": "무심헌 · 2022 야생월광백 (단주급 고수 용주) · 100g×2 · 열대과일의 상큼함과 스파이스, 순한 감칠맛.", "createdAt": 1797778039898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-23-baekho", "name": "2023 백호은침", "type": "silver_needle", "status": "active", "note": "오리엔티(ORIENTEA) · 2023 백호은침 · 복정대백차 싹만으로 만든 백호은침 — 솜털 같은 향에 멜론·꿀·건초, 가볍고 둥근 단맛.", "createdAt": 1797778040898, "updatedAt": 1797778062898, "vintage": "2023", "rating": 10}, {"id": "tn-def-tea-04-7542", "name": "2004 7542", "type": "sheng_aged", "status": "active", "note": "맹해차창 · 2004 생차 · 7542 레시피 · 맹해차창 클래식 레시피 7542의 22년차. 탕색은 적갈, 목향·약향·마른 대추, 쓴맛은 거의 풀리고 회감이 길게 남는다.", "createdAt": 1797778041898, "updatedAt": 1797778062898, "vintage": "2004", "rating": 10}, {"id": "tn-def-tea-06-noboi", "name": "2006 노보이", "type": "sheng_aged", "status": "active", "note": "2006 생차 · 20년 노차 · 20년 묵은 노보이차 — 목향·약향·대추, 탕색은 짙은 호박, 바디는 부드럽고 회감이 길다.", "createdAt": 1797778042898, "updatedAt": 1797778062898, "vintage": "2006", "rating": 10}, {"id": "tn-def-tea-11-jinmiho", "name": "2011 진미호 소경곡 고죽산", "type": "sheng_aged", "status": "active", "note": "진미호 · 경곡 소경곡 고죽산(해발 2,200m) · 2011 · 해발 2,200m 소경곡 고죽산 고수 — 부드럽고 시원한 탕질에 향긋한 여운. 다만 전체적으로 맛과 향의 밀도는 담백한 편.", "createdAt": 1797778043898, "updatedAt": 1797778062898, "vintage": "2011", "rating": 10}, {"id": "tn-def-tea-15-daeseolsan", "name": "2015 대설산 야생", "type": "sheng_aged", "status": "active", "note": "대설산 야생형 고차수 · 2015 생차 · 야생형 고차수 특유의 꿀향과 트로피컬 노트, 쓴맛·떫은맛이 적고 단맛과 감칠맛의 비중이 높다. 탕은 맑고 굴절률이 높다.", "createdAt": 1797778044898, "updatedAt": 1797778062898, "vintage": "2015", "rating": 8}, {"id": "tn-def-tea-15-yimu", "name": "2015 이무", "type": "sheng_aged", "status": "active", "note": "이무(易武) · 2015 생차 · 이무 특유의 유연함 — 부드러운 질감에 꿀·난향, 쓴맛이 적고 회감이 천천히 온다. 바디는 가늘지만 길게 남는다.", "createdAt": 1797778045898, "updatedAt": 1797778062898, "vintage": "2015", "rating": 8}, {"id": "tn-def-tea-16-janghyang", "name": "2016 장향", "type": "shou", "status": "active", "note": "무심헌 · 2016 숙병 · 맹납 차구 · 맹납 차구 차청을 발효한 숙차 — 목질 향과 구수한 단맛, 부드러운 탕질. '장향'은 녹나무 향이 아니라 발효에서 오는 목질 향.", "createdAt": 1797778046898, "updatedAt": 1797778062898, "vintage": "2016", "rating": 8}, {"id": "tn-def-tea-17-gosuhwangpyun", "name": "2017 고수 황편", "type": "sheng_gushu", "status": "active", "note": "고수 황편(古樹黃片) · 2017 · 고수차의 노엽(황편) — 잎이 두껍고 단맛이 진하며 떫은맛이 적다. 탕색이 짙고 바디가 묵직, 대추·꿀 계열.", "createdAt": 1797778047898, "updatedAt": 1797778062898, "vintage": "2017", "rating": 8}, {"id": "tn-def-tea-18-gwaunhwahyang", "name": "2018 과운화향", "type": "sheng_gushu", "status": "active", "note": "노반차품 · 포랑산 고수 생차 · 2018 · 포랑산 고수 생차 — 열대과일 단맛과 꽃향. 8년이 지나 고삽미가 풀리고 난향·목향으로 넘어가는 중.", "createdAt": 1797778048898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 8}, {"id": "tn-def-tea-18-bangdong-gosu", "name": "2018 방동 고수", "type": "sheng_gushu", "status": "active", "note": "방동(邦東) 고수 · 2018 생차 · 방동 특유의 바위향(석두향) — 미네랄과 젖은 돌, 쌉쌀한 뒤에 오는 단맛, 빠르고 시원한 회감.", "createdAt": 1797778049898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 8}, {"id": "tn-def-tea-19-bongik", "name": "2019 봉익 숙병", "type": "shou", "status": "active", "note": "무심헌 · 2019 숙병 · 무심헌 봉익동 라인의 숙병 — 갈홍색 탕에 구수한 단맛과 부드러운 목넘김. 발효향은 5년을 넘어 안정된 상태.", "createdAt": 1797778050898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-19-22-baekcha", "name": "19미 22정선 백차", "type": "white", "status": "active", "note": "2019년 원료 · 2022 정선 백차 · 2019년 잎을 2022년에 정선한 백차 — 마른 과일·꿀·약초, 탕은 금빛, 부드럽고 긴 단맛.", "createdAt": 1797778051898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-20-changnyeong", "name": "2020 창녕 야생", "type": "sheng_gushu", "status": "active", "note": "창녕(昌寧) 야생 · 2020 생차 · 창녕 야생차 — 박하 같은 청량감이 입안에 퍼지고, 풋풋한 꽃향과 시원한 회감. 마신 뒤 목이 서늘해지는 타입.", "createdAt": 1797778052898, "updatedAt": 1797778062898, "vintage": "2020", "rating": 8}, {"id": "tn-def-tea-22-bangdong", "name": "2022 방동 대설산", "type": "sheng_gushu", "status": "active", "note": "방동 대설산 · 2022 생차 · 방동과 대설산 사이 산지 — 대설산의 부드러운 감칠맛에 방동의 바위향이 더해진 결. 아직 신차라 풋향이 남아 있다.", "createdAt": 1797778053898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 8}, {"id": "tn-def-tea-22-baekaeng", "name": "2022 백앵 단주", "type": "sheng_gushu", "status": "active", "note": "백앵산(白鶯山) 단주 · 2022 생차 · 임창 운현 백앵산은 야생·반야생 차나무가 모인 곳. 단주차라 향이 개성적 — 꽃향·꿀에 은은한 스파이스, 부드러운 단맛.", "createdAt": 1797778054898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-10-hongha", "name": "2010 홍하 야생", "type": "sheng_aged", "status": "active", "note": "홍하 야생 · 2010 생차 · 16년 숙성 · 16년 묵은 야생 생차 — 탕색은 호박빛, 목향·약향에 꿀 단맛, 쓴맛이 거의 없이 부드러운 회감.", "createdAt": 1797778055898, "updatedAt": 1797778062898, "vintage": "2010", "rating": 8}, {"id": "tn-def-tea-20-wolgwang", "name": "2020 월광백 야생", "type": "white", "status": "active", "note": "야생 월광백 · 2020 백차 · 2020 월광백 — 6년이 지나 마른 과일·꿀·건초, 탕은 짙은 금색, 부드럽고 둥근 단맛.", "createdAt": 1797778056898, "updatedAt": 1797778062898, "vintage": "2020", "rating": 8}];
+    const OWNER_SEED_TEA_CELLAR = [{"id": "tn-puer-chagao", "name": "보이차고 (普洱茶膏)", "type": "shou", "status": "active", "note": "健(건) 금빛 틴 · 보이차 농축 엑기스(차고). 뜨거운 물(97°C) 250ml에 1알(0.75g) 녹여 마시기.", "createdAt": 1797780531359, "updatedAt": 1797780531359}, {"id": "tn-blanbunny-coffee-puerh", "name": "블랜버니 순향 커피 보이 (Coffee Puerh)", "type": "shou", "status": "active", "note": "BLAN BUNNY (상하이) · 45g 틴 · 보이 숙차 + 로스팅 커피 블렌딩. 구수한 커피향과 달큰한 숙차 목넘김.", "createdAt": 1797780113703, "updatedAt": 1797780113703}, {"id": "tn-fm-royal", "name": "포트넘 앤 메이슨 로얄 블렌드", "type": "euro_black", "status": "active", "note": "Fortnum & Mason · Royal Blend 틴 · 아삼+실론 블렌드. 몰티하고 꿀처럼 부드러운 바디, 밀크티로도 훌륭.", "createdAt": 1797780098750, "updatedAt": 1797780098750}, {"id": "tn-fm-afternoon", "name": "포트넘 앤 메이슨 애프터눈 블렌드", "type": "euro_black", "status": "active", "note": "Fortnum & Mason · Afternoon Blend 틴 · 실론 저지대/고지대 블렌드. 산뜻하고 가벼운 바디, 오후 티타임용.", "createdAt": 1797780098749, "updatedAt": 1797780098749}, {"id": "tn-gaomaerxi-heicha", "name": "고마이계 안화흑차 (高馬二溪)", "type": "shou", "status": "active", "note": "호남성 고마이계차업 · 안화 흑차(순후 醇厚) 소포장 3봉. 구수하고 부드러운 목넘김.", "createdAt": 1797779732706, "updatedAt": 1797779732706}, {"id": "tn-22-keemun-hong", "name": "2022 명전특급 기문홍차", "type": "black", "vintage": "2022", "status": "active", "note": "2022 명전특급 기문홍(祁門紅) · 황산. 기문향 특유의 난향·장미·과일향과 부드러운 단맛.", "createdAt": 1797779732705, "updatedAt": 1797779732705}, {"id": "tn-wuyi-dahongpao", "name": "무이암차 대홍포 (大红袍)", "type": "oolong_rock", "vintage": "2025", "status": "active", "note": "무이암차 대홍포 · 2025.03.10 포장 · 2봉. 구운 향과 균형 잡힌 암운, 부드러운 단맛.", "createdAt": 1797779732704, "updatedAt": 1797779732704}, {"id": "tn-wuyistar-rougui", "name": "무이성 무이육계 (武夷肉桂)", "type": "oolong_rock", "status": "active", "note": "무이성(WUYISTAR) · 무이암차 육계 · 2박스. 계피처럼 알싸한 향과 패기 있는 암운.", "createdAt": 1797779732703, "updatedAt": 1797779732703}, {"id": "tn-taiwan-dingji-hongcha", "name": "대만 정극홍차 (頂極紅茶)", "type": "black", "status": "active", "note": "대만(Taiwan Highest Collection) · 농순향(濃醇香) 홍차 소포장. 진하고 둥근 밀향과 깔끔한 단맛.", "createdAt": 1797779714622, "updatedAt": 1797779714622}, {"id": "tn-laocong-shuixian", "name": "무이암차 노총수선", "type": "oolong_rock", "status": "active", "note": "중국 무이산 · 무이암차 노총수선(老枞水仙) 소포장. 수선 특유의 총운(이끼·목질향)과 둥근 탕감, 암운.", "createdAt": 1797779714621, "updatedAt": 1797779714621}, {"id": "tn-yunling-baya", "name": "운령팔아 (농향형)", "type": "oolong_rock", "status": "active", "note": "화운(華韻) · 복건 안계현 운령차업 · 농향형(濃香型) 우롱 소포장 2봉. 구운 향과 깊은 난향·단맛.", "createdAt": 1797779714620, "updatedAt": 1797779714620}, {"id": "tn-taetea-100g", "name": "2011 대익 갑급타차 (102배차)", "type": "sheng_aged", "status": "active", "note": "대익(TAETEA) · 맹해차창 · 대익 갑급타차 102배차 · 2011년 생차(15년 숙성) · 100g. 세월감 있는 목향과 맑은 단맛, 긴 회감.", "createdAt": 1797779714619, "updatedAt": 1797779714619, "vintage": "2011"}, {"id": "tn-musim-23-jinggu-hong", "name": "2023 경곡고수홍", "type": "black", "vintage": "2023", "status": "active", "note": "무심헌(無心軒) TEA SAMPLER · 운남 경곡 고수 홍차(Jinggu Black Tea). 부드러운 꿀향과 맑은 과일 단맛.", "createdAt": 1797779239742, "updatedAt": 1797779239742}, {"id": "tn-seolguk", "name": "설국 (雪菊)", "type": "white", "status": "active", "note": "꽃차 · 소분 보관 중 · 87°C로 은은한 국화향과 깔끔한 단맛. 국보이(숙차 블렌딩) 황금비율: 숙차 5~6g에 설국 딱 2~3송이(많이 넣으면 국화향이 숙차를 덮음).", "createdAt": 1797779163669, "updatedAt": 1797779163669}, {"id": "tn-musim-20-yasaeng-hong", "name": "2020 야생고수홍", "type": "black", "vintage": "2020", "status": "active", "note": "무심헌 특급 · 2020년 조춘 · 임창 대설산계 해발 2,500m · 50g · 운남 고법 쇄홍(홍차). 금홍색 탕, 진한 과일향과 산야 기운.", "createdAt": 1797779090097, "updatedAt": 1797779090097}, {"id": "tn-yulin-mudan", "name": "우림고수차 고수모란백차", "type": "white", "vintage": "2021", "status": "active", "note": "우림고차방(雨林古樹茶) · 100g 소병 (2021YL73243) · 운남 대엽종 일아일엽(백모란) 백차. 맑고 달큰한 밀향·꽃향, 부드러운 목넘김.", "createdAt": 1797779053942, "updatedAt": 1797779053942}, {"id": "tn-ow-19-mi", "name": "2019 미(美)", "type": "sheng_gushu", "vintage": "2019", "status": "active", "note": "석가명차(오운산) · 2019 생차 · 50년+ 당년차미 · 100g 소병 (0755/1000) · 부드러운 단맛과 안정된 숙성감.", "createdAt": 1797778983049, "updatedAt": 1797778983049}, {"id": "tn-ow-22-seokgabaekcha", "name": "2022 석가백차 (공미)", "type": "white", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 공미(貢眉) · 100g 소병 (048/150) · 마른 과일·꿀·건초 향의 부드러운 백차.", "createdAt": 1797778983048, "updatedAt": 1797778983048}, {"id": "tn-ow-22-seokgajungsun", "name": "2022 석가정선", "type": "sheng_gushu", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 임창 · 100g 소병 (098/150) · 임창 고수 생차. 화사한 향과 부드러운 단맛.", "createdAt": 1797778983047, "updatedAt": 1797778983047}, {"id": "tn-ow-23-seokwa", "name": "2023 석와고수", "type": "sheng_gushu", "vintage": "2023", "status": "active", "note": "오운산(석가명차) · 100g 소병 (065) · 석와고수 생차. 깔끔한 꽃향과 산뜻한 회감.", "createdAt": 1797778983046, "updatedAt": 1797778983046}, {"id": "tn-ow-22-hongha", "name": "2022 홍하삼림고수", "type": "sheng_gushu", "vintage": "2022", "status": "active", "note": "오운산(석가명차) · 100g 소병 (079/150) · 홍하 삼림 고수 생차. 야생 삼림의 청량한 화향과 부드러운 단맛.", "createdAt": 1797778983045, "updatedAt": 1797778983045}, {"id": "tn-def-tea-16-musim", "name": "2016 무심진장", "type": "sheng_aged", "status": "active", "note": "무심헌 · 2016 생차(청병) · 10년 숙성 · 10년 지난 생차 — 탕색은 금황에서 호박빛, 풋내는 걷히고 꿀·마른 풀·은은한 난향. 쓴맛과 떫은맛이 줄고 단맛과 회감이 중심.", "createdAt": 1797778032898, "updatedAt": 1797778062898, "vintage": "2016", "rating": 10}, {"id": "tn-def-tea-17-sipgi", "name": "2017 무심십기", "type": "sheng_gushu", "status": "active", "note": "무심헌 특별기획 · 2017 청병 · 무심헌이 소장용으로 특별기획한 2017 청병. 9년차로 구조가 살아 있고, 꽃향에서 꿀·목향으로 넘어가는 중간 지점.", "createdAt": 1797778033898, "updatedAt": 1797778062898, "vintage": "2017", "rating": 10}, {"id": "tn-def-tea-18-miljang", "name": "2018 밀장", "type": "shou", "status": "active", "note": "무심헌 · 2018 숙병 · 포랑산 반장 5개 마을 · 반장 5개 마을의 묵직하고 구수한 숙차. 진한 바디에 부드러운 단맛과 깔끔한 목넘김.", "createdAt": 1797778034898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 10}, {"id": "tn-def-tea-21-daehochae", "name": "2021 대호채", "type": "shou", "status": "active", "note": "무심헌 · 2021 숙병 · 임창 쌍강 맹고 대호채(大户赛) · 임창 쌍강 맹고의 대호채 — 빙도·소호새와 함께 임창 고수 산지로 꼽히는 곳. 꽃향과 맑은 단맛에 빙도보다 힘 있는 바디.", "createdAt": 1797778035898, "updatedAt": 1797778062898, "vintage": "2021", "rating": 10}, {"id": "tn-def-tea-22-deokgoeng", "name": "2022 덕굉 단주", "type": "sheng_gushu", "status": "active", "note": "오운산 · 2022 단주 생차 · 덕굉(德宏) · 덕굉 지역 한 그루에서만 딴 단주차. 부드러운 감잎·꿀 향에 열대과일 단맛, 쓴맛이 적고 목넘김이 순하다.", "createdAt": 1797778036898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-21-deokgoeng", "name": "2021 덕굉", "type": "sheng_gushu", "status": "active", "note": "무심헌 · 2021 생차 · 덕굉 · 덕굉 고수 계열의 2021 생차 — 부드러운 단맛과 은은한 꽃향, 바디는 중간.", "createdAt": 1797778037898, "updatedAt": 1797778062898, "vintage": "2021", "rating": 8}, {"id": "tn-def-tea-19-baekcha", "name": "2019 야생백차", "type": "white", "status": "active", "note": "무심헌 · 2019 야생 백차 · 야생 고차수 잎을 백차로 — 마른 과일·꿀·건초 향, 탕은 연한 금색, 부드러운 단맛.", "createdAt": 1797778038898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-22-wolgwang", "name": "2022 야생월광백 (100g 틴 2캔)", "type": "white", "status": "active", "note": "무심헌 · 2022 야생월광백 (단주급 고수 용주) · 100g×2 · 열대과일의 상큼함과 스파이스, 순한 감칠맛.", "createdAt": 1797778039898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-23-baekho", "name": "2023 백호은침", "type": "silver_needle", "status": "active", "note": "오리엔티(ORIENTEA) · 2023 백호은침 · 복정대백차 싹만으로 만든 백호은침 — 솜털 같은 향에 멜론·꿀·건초, 가볍고 둥근 단맛.", "createdAt": 1797778040898, "updatedAt": 1797778062898, "vintage": "2023", "rating": 10}, {"id": "tn-def-tea-04-7542", "name": "2004 7542", "type": "sheng_aged", "status": "active", "note": "맹해차창 · 2004 생차 · 7542 레시피 · 맹해차창 클래식 레시피 7542의 22년차. 탕색은 적갈, 목향·약향·마른 대추, 쓴맛은 거의 풀리고 회감이 길게 남는다.", "createdAt": 1797778041898, "updatedAt": 1797778062898, "vintage": "2004", "rating": 10}, {"id": "tn-def-tea-06-noboi", "name": "2006 노보이", "type": "sheng_aged", "status": "active", "note": "2006 생차 · 20년 노차 · 20년 묵은 노보이차 — 목향·약향·대추, 탕색은 짙은 호박, 바디는 부드럽고 회감이 길다.", "createdAt": 1797778042898, "updatedAt": 1797778062898, "vintage": "2006", "rating": 10}, {"id": "tn-def-tea-11-jinmiho", "name": "2011 진미호 소경곡 고죽산", "type": "sheng_aged", "status": "active", "note": "진미호 · 경곡 소경곡 고죽산(해발 2,200m) · 2011 · 해발 2,200m 소경곡 고죽산 고수 — 부드럽고 시원한 탕질에 향긋한 여운. 다만 전체적으로 맛과 향의 밀도는 담백한 편.", "createdAt": 1797778043898, "updatedAt": 1797778062898, "vintage": "2011", "rating": 10}, {"id": "tn-def-tea-15-daeseolsan", "name": "2015 대설산 야생", "type": "sheng_aged", "status": "active", "note": "대설산 야생형 고차수 · 2015 생차 · 야생형 고차수 특유의 꿀향과 트로피컬 노트, 쓴맛·떫은맛이 적고 단맛과 감칠맛의 비중이 높다. 탕은 맑고 굴절률이 높다.", "createdAt": 1797778044898, "updatedAt": 1797778062898, "vintage": "2015", "rating": 8}, {"id": "tn-def-tea-15-yimu", "name": "2015 이무", "type": "sheng_aged", "status": "active", "note": "이무(易武) · 2015 생차 · 이무 특유의 유연함 — 부드러운 질감에 꿀·난향, 쓴맛이 적고 회감이 천천히 온다. 바디는 가늘지만 길게 남는다.", "createdAt": 1797778045898, "updatedAt": 1797778062898, "vintage": "2015", "rating": 8}, {"id": "tn-def-tea-16-janghyang", "name": "2016 장향", "type": "shou", "status": "active", "note": "무심헌 · 2016 숙병 · 맹납 차구 · 맹납 차구 차청을 발효한 숙차 — 목질 향과 구수한 단맛, 부드러운 탕질. '장향'은 녹나무 향이 아니라 발효에서 오는 목질 향.", "createdAt": 1797778046898, "updatedAt": 1797778062898, "vintage": "2016", "rating": 8}, {"id": "tn-def-tea-17-gosuhwangpyun", "name": "2017 고수 황편", "type": "sheng_gushu", "status": "active", "note": "고수 황편(古樹黃片) · 2017 · 고수차의 노엽(황편) — 잎이 두껍고 단맛이 진하며 떫은맛이 적다. 탕색이 짙고 바디가 묵직, 대추·꿀 계열.", "createdAt": 1797778047898, "updatedAt": 1797778062898, "vintage": "2017", "rating": 8}, {"id": "tn-def-tea-18-gwaunhwahyang", "name": "2018 과운화향", "type": "sheng_gushu", "status": "active", "note": "노반차품 · 포랑산 고수 생차 · 2018 · 포랑산 고수 생차 — 열대과일 단맛과 꽃향. 8년이 지나 고삽미가 풀리고 난향·목향으로 넘어가는 중.", "createdAt": 1797778048898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 8}, {"id": "tn-def-tea-18-bangdong-gosu", "name": "2018 방동 고수", "type": "sheng_gushu", "status": "active", "note": "방동(邦東) 고수 · 2018 생차 · 방동 특유의 바위향(석두향) — 미네랄과 젖은 돌, 쌉쌀한 뒤에 오는 단맛, 빠르고 시원한 회감.", "createdAt": 1797778049898, "updatedAt": 1797778062898, "vintage": "2018", "rating": 8}, {"id": "tn-def-tea-19-bongik", "name": "2019 봉익 숙병", "type": "shou", "status": "active", "note": "무심헌 · 2019 숙병 · 무심헌 봉익동 라인의 숙병 — 갈홍색 탕에 구수한 단맛과 부드러운 목넘김. 발효향은 5년을 넘어 안정된 상태.", "createdAt": 1797778050898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-19-22-baekcha", "name": "19미 22정선 백차", "type": "white", "status": "active", "note": "2019년 원료 · 2022 정선 백차 · 2019년 잎을 2022년에 정선한 백차 — 마른 과일·꿀·약초, 탕은 금빛, 부드럽고 긴 단맛.", "createdAt": 1797778051898, "updatedAt": 1797778062898, "vintage": "2019", "rating": 8}, {"id": "tn-def-tea-20-changnyeong", "name": "2020 창녕 야생", "type": "sheng_gushu", "status": "active", "note": "창녕(昌寧) 야생 · 2020 생차 · 창녕 야생차 — 박하 같은 청량감이 입안에 퍼지고, 풋풋한 꽃향과 시원한 회감. 마신 뒤 목이 서늘해지는 타입.", "createdAt": 1797778052898, "updatedAt": 1797778062898, "vintage": "2020", "rating": 8}, {"id": "tn-def-tea-22-bangdong", "name": "2022 방동 대설산", "type": "sheng_gushu", "status": "active", "note": "방동 대설산 · 2022 생차 · 방동과 대설산 사이 산지 — 대설산의 부드러운 감칠맛에 방동의 바위향이 더해진 결. 아직 신차라 풋향이 남아 있다.", "createdAt": 1797778053898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 8}, {"id": "tn-def-tea-22-baekaeng", "name": "2022 백앵 단주", "type": "sheng_gushu", "status": "active", "note": "백앵산(白鶯山) 단주 · 2022 생차 · 임창 운현 백앵산은 야생·반야생 차나무가 모인 곳. 단주차라 향이 개성적 — 꽃향·꿀에 은은한 스파이스, 부드러운 단맛.", "createdAt": 1797778054898, "updatedAt": 1797778062898, "vintage": "2022", "rating": 10}, {"id": "tn-def-tea-10-hongha", "name": "2010 홍하 야생", "type": "sheng_aged", "status": "active", "note": "홍하 야생 · 2010 생차 · 16년 숙성 · 16년 묵은 야생 생차 — 탕색은 호박빛, 목향·약향에 꿀 단맛, 쓴맛이 거의 없이 부드러운 회감.", "createdAt": 1797778055898, "updatedAt": 1797778062898, "vintage": "2010", "rating": 8}, {"id": "tn-def-tea-20-wolgwang", "name": "2020 월광백 야생", "type": "white", "status": "active", "note": "야생 월광백 · 2020 백차 · 2020 월광백 — 6년이 지나 마른 과일·꿀·건초, 탕은 짙은 금색, 부드럽고 둥근 단맛.", "createdAt": 1797778056898, "updatedAt": 1797778062898, "vintage": "2020", "rating": 8}];
     const OWNER_SEED_BEANS = [{"id": "def-coffee-mejorado", "en": "149. Costa Rica Alto El Vapor Typica Mejorado Natural", "title": "149. 코스타리카 알토 엘 바포르 티피카 메호라도 내추럴", "meta": "커피플레이스 · 500g · 43,000원 (2026-12-11 로스팅)", "status": "stock", "taste": "히비스커스, 제비꽃, 레모네이드, 구아바, 과일젤리 노트. 꽃향과 단맛이 긴 내추럴.", "tip": "Best after 14 days(12/25 이후 추천) · 92°C · 오리가미 16.5g · 물 ×16(264g) · 2분 30초.", "memo": "12/15 도착.", "rating": 10, "rebuy": false, "fav": true}, {"id": "def-coffee-mokonisa", "en": "Ethiopia Mokonisa Washed", "title": "에티오피아 모코니사 워시드", "meta": "이박 진공용기 보관 중", "status": "stock", "taste": "자스민·베르가못 향에 복숭아처럼 둥근 단맛. 워시드의 투명한 산미.", "tip": "1:15, 93°C. 진공용기에 오래 둔 원두는 개봉 후 하루 숨을 틔우면 향이 돌아온다.", "memo": "", "rating": 8, "rebuy": false, "fav": false}];
     function ownerSeedTombstoneTs(key) {
       try {
@@ -3640,11 +3692,20 @@
       return changed;
     }
     const setMsg = (t) => { if (msg) msg.textContent = t || ""; };
-    const lock = (t) => { if (gate) gate.classList.add("on"); setMsg(t); };
+    const lock = (t) => {
+      if (window.__brewTeaShareMode && !window.__brewTeaShareAuthAsked) { setMsg(""); return; }
+      if (gate) gate.classList.add("on");
+      setMsg(t);
+    };
     const unlock = (u) => {
       if (gate) gate.classList.remove("on");
       if (acctEmail) acctEmail.textContent = u.email || "";
+      window.__brewAuthedEmail = String(u.email || "").toLowerCase();
       setMsg("");
+      if (window.__brewTeaSharePendingSave) {
+        window.__brewTeaSharePendingSave = false;
+        try { if (window.__brewTeaShareSave) window.__brewTeaShareSave(); } catch (e) {}
+      }
       const email = String(u.email || "").toLowerCase();
       const box = document.getElementById("admBox");
       if (box) {
@@ -4101,7 +4162,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.36",
+            ver: "1.9.37",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4503,7 +4564,9 @@
         } else {
           const deniedEmail = String(user.email || "").toLowerCase();
           try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
-          if (_brewPausedReason) {
+          if (window.__brewTeaShareMode && !window.__brewTeaShareAuthAsked) {
+            try { await signOut(auth); } catch (e) {}
+          } else if (_brewPausedReason) {
             lock("");
             showBrewPopup("이용 일시 정지", "현재 이용이 일시 정지된 계정입니다. 관리자에게 문의해 주십시오.", () => {
               openBrewPausedInquiryModal(deniedEmail);
@@ -4960,11 +5023,11 @@
           <div class="manual-list" style="margin-top:8px">
             <div class="manual-step">
               <b>고수차 (古樹茶 · 수백 년 야생/반야생 교목)</b>
-              <p>깊은 산림에서 뿌리를 깊게 내리고 자란 오래된 차나무입니다. 잎이 두껍고 미네랄이 풍부해 <b>97~100℃ 고온</b>에도 떫지 않으며, 여러 포(10포+) 우려도 탕감이 단단하고 목 뒤의 <b>회감(단맛)과 차기</b>가 깁니다.</p>
+              <p>깊은 산림에서 뿌리를 깊게 내리고 자란 오래된 차나무입니다. 잎이 두껍고 미네랄이 풍부해 <b>98℃ 고온</b>에도 떫지 않으며, 여러 포(10포+) 우려도 탕감이 단단하고 목 뒤의 <b>회감(단맛)과 차기</b>가 깁니다.</p>
             </div>
             <div class="manual-step">
               <b>생태차 (生態茶 · 자연림 대수/교목)</b>
-              <p>농약·화학비료 없이 자연 숲에서 자란 차나무입니다. 대지차보다 맑고 향긋하며 고수차보다 살짝 가벼워, <b>94~97℃</b>로 부담 없이 즐기기 좋습니다.</p>
+              <p>농약·화학비료 없이 자연 숲에서 자란 차나무입니다. 대지차보다 맑고 향긋하며 고수차보다 살짝 가벼워, <b>95℃</b>로 부담 없이 즐기기 좋습니다.</p>
             </div>
             <div class="manual-step">
               <b>대지차 (台地茶 · 계단식 밭 밀식 재배)</b>
@@ -4990,14 +5053,14 @@
         <div class="grinder-box">
           <div class="gb-head"><h3 data-ico="teacup">차 12종별 특징 · 추천 다구</h3><span class="hint">우림 백과</span></div>
           <div class="manual-list" style="margin-top:8px">
-            <div class="manual-step"><b>고수 생차 (97~100℃ · 개완 ★)</b><p>신차부터 내포성이 좋아 고온·단시간 출수로 화향과 긴 회감을 끌어올립니다.</p></div>
-            <div class="manual-step"><b>보이 노차 (98~100℃ · 자사호 ★)</b><p>10년+ 숙성 청병. 높은 보온력의 자사호로 약향과 묵직한 목넘김을 살립니다.</p></div>
-            <div class="manual-step"><b>보이 숙차 (98~100℃ · 자사호 ★)</b><p>악퇴 발효로 탕색이 붉고 부드러우며 속이 편안합니다. 앞 포수는 짧게 뺍니다.</p></div>
-            <div class="manual-step"><b>백차 · 백호은침 (85~94℃ · 개완 ★)</b><p>가공을 최소화해 은은한 꽃향·밀향이 살아납니다. 싹차인 은침은 85~88℃로 더 순하게.</p></div>
-            <div class="manual-step"><b>노백차 (96~100℃ · 자사호 ★)</b><p>3년 이상 묵힌 백차. 고온에서 대추·한약재 같은 달큰한 약향이 깊어집니다.</p></div>
-            <div class="manual-step"><b>청향 우롱 · 동방미인 (88~95℃ · 개완 ★)</b><p>청향은 첫 포 25초로 알을 펴 주고, 동방미인은 90℃ 전후로 꿀향을 살립니다.</p></div>
-            <div class="manual-step"><b>무이암차 (98~100℃ · 자사호 ★)</b><p>강한 배화의 구운 향과 암운이 매력. 100℃ 물로 뚜껑을 덮지 말고 바로 출수합니다.</p></div>
-            <div class="manual-step"><b>중국 홍차 · 유럽 홍차 · 녹차</b><p>중국 홍차(90~93℃)는 개완 다회 우림, 유럽 홍차(95~98℃)는 티포트에 1:60으로 2분30초, 녹차(75~80℃)는 한 김 식혀 감칠맛을 살립니다.</p></div>
+            <div class="manual-step"><b>고수 생차 (98℃ · 개완 ★)</b><p>신차부터 내포성이 좋아 고온·단시간 출수로 화향과 긴 회감을 끌어올립니다.</p></div>
+            <div class="manual-step"><b>보이 노차 (99℃ · 자사호 ★)</b><p>10년+ 숙성 청병. 높은 보온력의 자사호로 약향과 묵직한 목넘김을 살립니다.</p></div>
+            <div class="manual-step"><b>보이 숙차 (99℃ · 자사호 ★)</b><p>악퇴 발효로 탕색이 붉고 부드러우며 속이 편안합니다. 앞 포수는 짧게 뺍니다.</p></div>
+            <div class="manual-step"><b>백차 · 백호은침 (87℃ · 개완 ★)</b><p>가공을 최소화해 은은한 꽃향·밀향이 살아납니다. 싹차인 은침은 87℃로 더 순하게.</p></div>
+            <div class="manual-step"><b>노백차 (98℃ · 자사호 ★)</b><p>3년 이상 묵힌 백차. 고온에서 대추·한약재 같은 달큰한 약향이 깊어집니다.</p></div>
+            <div class="manual-step"><b>청향 우롱 · 동방미인 (90℃ · 개완 ★)</b><p>청향은 첫 포 25초로 알을 펴 주고, 동방미인은 90℃ 전후로 꿀향을 살립니다.</p></div>
+            <div class="manual-step"><b>무이암차 (99℃ · 자사호 ★)</b><p>강한 배화의 구운 향과 암운이 매력. 100℃ 물로 뚜껑을 덮지 말고 바로 출수합니다.</p></div>
+            <div class="manual-step"><b>중국 홍차 · 유럽 홍차 · 녹차</b><p>중국 홍차(92℃)는 개완 다회 우림, 유럽 홍차(97℃)는 티포트에 1:60으로 2분 30초, 녹차(78℃)는 한 김 식혀 감칠맛을 살립니다.</p></div>
           </div>
         </div>
       </section>
@@ -5141,7 +5204,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.36</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.37</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -5180,7 +5243,7 @@
               </div>
               <div class="manual-step">
                 <b>2. 오늘 추출 맞추기 · 라벨 스캔</b>
-                <p>배전도(LIGHT·MEDIUM·DARK·GEISHA), 밸런스·가공, 원두량(±0.5g), HOT/ICE, 비율(1:14~1:16.5 TEA-LIKE)을 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다. 상단 카메라 아이콘으로 원두 봉투를 찍어 자동 입력할 수도 있습니다.</p>
+                <p>배전도(LIGHT·MEDIUM·DARK·GEISHA), 밸런스·가공, 원두량(±0.5g), HOT/ICE, 비율(1:14 · 1:15 · 1:16 · 1:16.5 TEA-LIKE)을 누르면 물양·얼음·온도·분쇄도가 바로 계산됩니다. 상단 카메라 아이콘으로 원두 봉투를 찍어 자동 입력할 수도 있습니다.</p>
               </div>
               <div class="manual-step">
                 <b>3. 원두 관리 · 디개싱 적기</b>
@@ -5336,7 +5399,7 @@
         </div>
         <div class="bf-field">
           <label id="mrGrindLabel">분쇄도 (클릭)</label>
-          <input type="text" id="mrGrind" placeholder="예: 22~23">
+          <input type="text" id="mrGrind" placeholder="예: 22">
         </div>
         <div class="bf-field">
           <label>총 시간</label>
@@ -5471,7 +5534,9 @@
     </nav>
 
     <section id="teaTabBrew">
+      <div id="teaShareGuestBar" class="tea-share-guest-slot hide"></div>
       <div id="teaSelBadge" class="tea-sel-slot"></div>
+      <div id="teaPresetCard" class="tea-preset-slot hide"></div>
       <div id="teaTasteBanner" class="tea-taste-slot"></div>
       <div id="teaQuickBar" class="hide" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch"></div>
       <section class="console" style="margin-bottom:12px">
@@ -5512,7 +5577,7 @@
         <div style="margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
           <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">3 · 권장 세팅</div>
           <div class="readout">
-            <div class="ro"><span>물 온도</span><strong id="teaOutTemp">93~96℃</strong></div>
+            <div class="ro"><span>물 온도</span><strong id="teaOutTemp">95℃</strong></div>
             <div class="ro"><span>세차</span><strong id="teaOutRinse">1회 · 5초</strong></div>
             <div class="ro main"><span>차 잎 · 물</span><strong id="teaOutLeaf">6.0g / 120ml</strong></div>
           </div>
@@ -5943,94 +6008,94 @@
   const RATIO_LABEL = { 14: "진하게", 15: "표준", 16: "깔끔하게", 16.5: "티라이크" };
 
   const TEA_RATIO = 16.5;
-  const TEA_TEMP = "90~92°C";
+  const TEA_TEMP = "91°C";
   const TEA_GRIND = {
     v60: {
-      hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.2" }, ek43: { pick: "8.5", range: "8.2~8.8" }, zp6: { pick: "4.8", range: "4.6~5.0" } },
-      ice: { c40: { pick: "21", range: "20~22" }, ode: { pick: "4.0", range: "3.9~4.2" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.4" } }
+      hot: { c40: { pick: "24", range: "24" }, ode: { pick: "5.0", range: "5.0" }, ek43: { pick: "8.5", range: "8.5" }, zp6: { pick: "4.8", range: "4.8" } },
+      ice: { c40: { pick: "21", range: "21" }, ode: { pick: "4.0", range: "4.0" }, ek43: { pick: "7.8", range: "7.8" }, zp6: { pick: "4.2", range: "4.2" } }
     },
     switch: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.1", range: "5.0~5.2" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.1", range: "4.0~4.2" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
+      hot: { c40: { pick: "25", range: "25" }, ode: { pick: "5.1", range: "5.1" }, ek43: { pick: "8.7", range: "8.7" }, zp6: { pick: "5.0", range: "5.0" } },
+      ice: { c40: { pick: "22", range: "22" }, ode: { pick: "4.1", range: "4.1" }, ek43: { pick: "8.0", range: "8.0" }, zp6: { pick: "4.4", range: "4.4" } }
     },
     tri: {
-      hot: { c40: { pick: "24", range: "23~25" }, ode: { pick: "5.0", range: "4.9~5.1" }, ek43: { pick: "8.5", range: "8.2~8.8" }, zp6: { pick: "4.8", range: "4.6~5.0" } },
-      ice: { c40: { pick: "20~21", range: "19~22" }, ode: { pick: "3.2~4.0", range: "3.1~4.1" }, ek43: { pick: "7.6~7.8", range: "7.3~8.1" }, zp6: { pick: "4.0~4.2", range: "3.8~4.4" } }
+      hot: { c40: { pick: "24", range: "24" }, ode: { pick: "5.0", range: "5.0" }, ek43: { pick: "8.5", range: "8.5" }, zp6: { pick: "4.8", range: "4.8" } },
+      ice: { c40: { pick: "21", range: "21" }, ode: { pick: "3.6", range: "3.6" }, ek43: { pick: "7.7", range: "7.7" }, zp6: { pick: "4.1", range: "4.1" } }
     },
     kalita: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
+      hot: { c40: { pick: "25", range: "25" }, ode: { pick: "5.2", range: "5.2" }, ek43: { pick: "8.7", range: "8.7" }, zp6: { pick: "5.0", range: "5.0" } },
+      ice: { c40: { pick: "22", range: "22" }, ode: { pick: "4.2", range: "4.2" }, ek43: { pick: "8.0", range: "8.0" }, zp6: { pick: "4.4", range: "4.4" } }
     },
     origami: {
-      hot: { c40: { pick: "23", range: "22~24" }, ode: { pick: "4.8", range: "4.7~5.0" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~4.8" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.8", range: "3.7~4.0" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
+      hot: { c40: { pick: "23", range: "23" }, ode: { pick: "4.8", range: "4.8" }, ek43: { pick: "8.3", range: "8.3" }, zp6: { pick: "4.6", range: "4.6" } },
+      ice: { c40: { pick: "20", range: "20" }, ode: { pick: "3.8", range: "3.8" }, ek43: { pick: "7.6", range: "7.6" }, zp6: { pick: "4.0", range: "4.0" } }
     },
     chemex: {
-      hot: { c40: { pick: "27", range: "26~28" }, ode: { pick: "5.7", range: "5.6~5.9" }, ek43: { pick: "9.2", range: "8.9~9.5" }, zp6: { pick: "5.4", range: "5.2~5.6" } },
-      ice: { c40: { pick: "24", range: "23~25" }, ode: { pick: "4.7", range: "4.6~4.9" }, ek43: { pick: "8.5", range: "8.2~8.8" }, zp6: { pick: "4.8", range: "4.6~5.0" } }
+      hot: { c40: { pick: "27", range: "27" }, ode: { pick: "5.7", range: "5.7" }, ek43: { pick: "9.2", range: "9.2" }, zp6: { pick: "5.4", range: "5.4" } },
+      ice: { c40: { pick: "24", range: "24" }, ode: { pick: "4.7", range: "4.7" }, ek43: { pick: "8.5", range: "8.5" }, zp6: { pick: "4.8", range: "4.8" } }
     },
     aeropress: {
-      hot: { c40: { pick: "21", range: "20~22" }, ode: { pick: "4.2", range: "4.1~4.4" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.4" } },
-      ice: { c40: { pick: "18", range: "17~19" }, ode: { pick: "3.2", range: "3.1~3.4" }, ek43: { pick: "7.1", range: "6.8~7.4" }, zp6: { pick: "3.6", range: "3.4~3.8" } }
+      hot: { c40: { pick: "21", range: "21" }, ode: { pick: "4.2", range: "4.2" }, ek43: { pick: "7.8", range: "7.8" }, zp6: { pick: "4.2", range: "4.2" } },
+      ice: { c40: { pick: "18", range: "18" }, ode: { pick: "3.2", range: "3.2" }, ek43: { pick: "7.1", range: "7.1" }, zp6: { pick: "3.6", range: "3.6" } }
     },
     clever: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.3", range: "5.2~5.5" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.3", range: "4.2~4.5" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
+      hot: { c40: { pick: "25", range: "25" }, ode: { pick: "5.3", range: "5.3" }, ek43: { pick: "8.7", range: "8.7" }, zp6: { pick: "5.0", range: "5.0" } },
+      ice: { c40: { pick: "22", range: "22" }, ode: { pick: "4.3", range: "4.3" }, ek43: { pick: "8.0", range: "8.0" }, zp6: { pick: "4.4", range: "4.4" } }
     },
     kono: {
-      hot: { c40: { pick: "25", range: "24~26" }, ode: { pick: "5.2", range: "5.1~5.4" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.2" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "4.2", range: "4.1~4.4" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
+      hot: { c40: { pick: "25", range: "25" }, ode: { pick: "5.2", range: "5.2" }, ek43: { pick: "8.7", range: "8.7" }, zp6: { pick: "5.0", range: "5.0" } },
+      ice: { c40: { pick: "22", range: "22" }, ode: { pick: "4.2", range: "4.2" }, ek43: { pick: "8.0", range: "8.0" }, zp6: { pick: "4.4", range: "4.4" } }
     }
   };
-  const TEA_TIP = "90~92°C · 표준보다 +2클릭(오드2 +2눈금 · EK43 +0.5 · ZP6 +0.4) 굵게 자동 반영됨 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
+  const TEA_TIP = "91°C · 표준보다 +2클릭(오드2 +2눈금 · EK43 +0.5 · ZP6 +0.4) 굵게 자동 반영됨 · 스월링·교반은 최소화하고 가늘고 얌전한 중앙 물줄기로 차처럼 맑고 긴 여운.";
   const TEA_NOTE_SWAPS = [["가볍게 스월링", "스월링 없이 얌전히"], ["스월링 후 대기", "살짝만 흔들고 대기"], ["서버 스월", "서버 살짝 흔들기"]];
 
   const GRIND_ORDER = ["v60", "switch", "tri", "kalita", "origami", "chemex", "aeropress", "clever", "kono"];
   const GRIND = {
     v60: {
       name: "하리오 V60",
-      hot: { c40: { pick: "22", range: "21~24" }, ode: { pick: "4.2", range: "4.1~5.0" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.8" } },
-      ice: { c40: { pick: "19", range: "18~20" }, ode: { pick: "3.2", range: "3.1~4.0" }, ek43: { pick: "7.3", range: "7.0~7.6" }, zp6: { pick: "3.8", range: "3.6~4.0" } }
+      hot: { c40: { pick: "22", range: "22" }, ode: { pick: "4.2", range: "4.2" }, ek43: { pick: "8.0", range: "8.0" }, zp6: { pick: "4.4", range: "4.4" } },
+      ice: { c40: { pick: "19", range: "19" }, ode: { pick: "3.2", range: "3.2" }, ek43: { pick: "7.3", range: "7.3" }, zp6: { pick: "3.8", range: "3.8" } }
     },
     switch: {
       name: "하리오 스위치",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "5.0", range: "4.2~5.1" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "4.0", range: "3.2~4.1" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
+      hot: { c40: { pick: "23", range: "23" }, ode: { pick: "5.0", range: "5.0" }, ek43: { pick: "8.3", range: "8.3" }, zp6: { pick: "4.6", range: "4.6" } },
+      ice: { c40: { pick: "20", range: "20" }, ode: { pick: "4.0", range: "4.0" }, ek43: { pick: "7.6", range: "7.6" }, zp6: { pick: "4.0", range: "4.0" } }
     },
     tri: {
       name: "트리콜레이트",
-      hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.1", range: "3.2~4.2" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.6" } },
-      ice: { c40: { pick: "18~19", range: "17~20" }, ode: { pick: "3.1", range: "3.0~3.2" }, ek43: { pick: "7.1~7.3", range: "6.8~7.6" }, zp6: { pick: "3.6~3.8", range: "3.4~4.0" } }
+      hot: { c40: { pick: "21", range: "21" }, ode: { pick: "4.1", range: "4.1" }, ek43: { pick: "7.8", range: "7.8" }, zp6: { pick: "4.2", range: "4.2" } },
+      ice: { c40: { pick: "19", range: "19" }, ode: { pick: "3.1", range: "3.1" }, ek43: { pick: "7.2", range: "7.2" }, zp6: { pick: "3.7", range: "3.7" } }
     },
     kalita: {
       name: "칼리타 웨이브",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.6", range: "4.3~5.2" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
-      ice: { c40: { pick: "20", range: "19~22" }, ode: { pick: "3.8", range: "3.5~4.2" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.4" } }
+      hot: { c40: { pick: "23", range: "23" }, ode: { pick: "4.6", range: "4.6" }, ek43: { pick: "8.3", range: "8.3" }, zp6: { pick: "4.6", range: "4.6" } },
+      ice: { c40: { pick: "20", range: "20" }, ode: { pick: "3.8", range: "3.8" }, ek43: { pick: "7.6", range: "7.6" }, zp6: { pick: "4.0", range: "4.0" } }
     },
     origami: {
       name: "오리가미",
-      hot: { c40: { pick: "21", range: "20~23" }, ode: { pick: "4.0", range: "3.9~4.8" }, ek43: { pick: "7.8", range: "7.5~8.1" }, zp6: { pick: "4.2", range: "4.0~4.6" } },
-      ice: { c40: { pick: "18", range: "17~19" }, ode: { pick: "3.0", range: "2.9~3.8" }, ek43: { pick: "7.1", range: "6.8~7.4" }, zp6: { pick: "3.6", range: "3.4~3.8" } }
+      hot: { c40: { pick: "21", range: "21" }, ode: { pick: "4.0", range: "4.0" }, ek43: { pick: "7.8", range: "7.8" }, zp6: { pick: "4.2", range: "4.2" } },
+      ice: { c40: { pick: "18", range: "18" }, ode: { pick: "3.0", range: "3.0" }, ek43: { pick: "7.1", range: "7.1" }, zp6: { pick: "3.6", range: "3.6" } }
     },
     chemex: {
       name: "케멕스",
-      hot: { c40: { pick: "25", range: "24~27" }, ode: { pick: "4.9", range: "4.8~5.7" }, ek43: { pick: "8.7", range: "8.4~9.0" }, zp6: { pick: "5.0", range: "4.8~5.4" } },
-      ice: { c40: { pick: "22", range: "21~23" }, ode: { pick: "3.9", range: "3.8~4.7" }, ek43: { pick: "8.0", range: "7.7~8.3" }, zp6: { pick: "4.4", range: "4.2~4.6" } }
+      hot: { c40: { pick: "25", range: "25" }, ode: { pick: "4.9", range: "4.9" }, ek43: { pick: "8.7", range: "8.7" }, zp6: { pick: "5.0", range: "5.0" } },
+      ice: { c40: { pick: "22", range: "22" }, ode: { pick: "3.9", range: "3.9" }, ek43: { pick: "8.0", range: "8.0" }, zp6: { pick: "4.4", range: "4.4" } }
     },
     aeropress: {
       name: "에어로프레스",
-      hot: { c40: { pick: "19", range: "18~21" }, ode: { pick: "3.4", range: "3.3~4.2" }, ek43: { pick: "7.3", range: "7.0~7.6" }, zp6: { pick: "3.8", range: "3.6~4.2" } },
-      ice: { c40: { pick: "16", range: "15~17" }, ode: { pick: "2.4", range: "2.3~3.2" }, ek43: { pick: "6.6", range: "6.3~6.9" }, zp6: { pick: "3.2", range: "3.0~3.4" } }
+      hot: { c40: { pick: "19", range: "19" }, ode: { pick: "3.4", range: "3.4" }, ek43: { pick: "7.3", range: "7.3" }, zp6: { pick: "3.8", range: "3.8" } },
+      ice: { c40: { pick: "16", range: "16" }, ode: { pick: "2.4", range: "2.4" }, ek43: { pick: "6.6", range: "6.6" }, zp6: { pick: "3.2", range: "3.2" } }
     },
     clever: {
       name: "클레버",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.5", range: "4.4~5.3" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.5", range: "3.4~4.3" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
+      hot: { c40: { pick: "23", range: "23" }, ode: { pick: "4.5", range: "4.5" }, ek43: { pick: "8.3", range: "8.3" }, zp6: { pick: "4.6", range: "4.6" } },
+      ice: { c40: { pick: "20", range: "20" }, ode: { pick: "3.5", range: "3.5" }, ek43: { pick: "7.6", range: "7.6" }, zp6: { pick: "4.0", range: "4.0" } }
     },
     kono: {
       name: "코노",
-      hot: { c40: { pick: "23", range: "22~25" }, ode: { pick: "4.4", range: "4.3~5.2" }, ek43: { pick: "8.3", range: "8.0~8.6" }, zp6: { pick: "4.6", range: "4.4~5.0" } },
-      ice: { c40: { pick: "20", range: "19~21" }, ode: { pick: "3.4", range: "3.3~4.2" }, ek43: { pick: "7.6", range: "7.3~7.9" }, zp6: { pick: "4.0", range: "3.8~4.2" } }
+      hot: { c40: { pick: "23", range: "23" }, ode: { pick: "4.4", range: "4.4" }, ek43: { pick: "8.3", range: "8.3" }, zp6: { pick: "4.6", range: "4.6" } },
+      ice: { c40: { pick: "20", range: "20" }, ode: { pick: "3.4", range: "3.4" }, ek43: { pick: "7.6", range: "7.6" }, zp6: { pick: "4.0", range: "4.0" } }
     }
   };
 
@@ -6704,17 +6769,17 @@
       badge: "LIGHT",
       ratio: 16,
       hot: {
-        temp: "92~95°C",
-        v60: { c40: "21~22클릭", ode: "4.1~4.2", ek43: "7.8~8.0", zp6: "4.2~4.4" },
-        switch: { c40: "22~23클릭", ode: "4.2~5.0", ek43: "8.0~8.3", zp6: "4.4~4.6" },
-        tri: { c40: "21~22클릭", ode: "4.0~4.2", ek43: "7.8~8.0", zp6: "4.2~4.4" },
-        note: "높은 물 온도(92~95°C)와 비교적 고운 분쇄도로 약배전 특유의 화사한 산미와 꽃·과일 향을 충분히 끌어냅니다."
+        temp: "93°C",
+        v60: { c40: "22클릭", ode: "4.2", ek43: "7.9", zp6: "4.3" },
+        switch: { c40: "23클릭", ode: "4.6", ek43: "8.2", zp6: "4.5" },
+        tri: { c40: "22클릭", ode: "4.1", ek43: "7.9", zp6: "4.3" },
+        note: "높은 물 온도(93°C)와 비교적 고운 분쇄도로 약배전 특유의 화사한 산미와 꽃·과일 향을 충분히 끌어냅니다."
       },
       ice: {
-        temp: "93~95°C",
-        v60: { c40: "18~19클릭", ode: "3.1~3.2", ek43: "7.1~7.3", zp6: "3.6~3.8" },
-        switch: { c40: "19~20클릭", ode: "3.2~4.0", ek43: "7.3~7.6", zp6: "3.8~4.0" },
-        tri: { c40: "18~19클릭", ode: "3.0~3.2", ek43: "7.1~7.3", zp6: "3.6~3.8" },
+        temp: "94°C",
+        v60: { c40: "19클릭", ode: "3.2", ek43: "7.2", zp6: "3.7" },
+        switch: { c40: "20클릭", ode: "3.6", ek43: "7.5", zp6: "3.9" },
+        tri: { c40: "19클릭", ode: "3.1", ek43: "7.2", zp6: "3.7" },
         note: "얼음 급랭으로 상큼한 산미와 클린한 여운을 극대화하는 라이트 아이스 세팅입니다."
       }
     },
@@ -6723,18 +6788,18 @@
       badge: "MEDIUM",
       ratio: 15,
       hot: {
-        temp: "90~92°C",
-        v60: { c40: "23~24클릭", ode: "4.2~5.0", ek43: "8.3~8.5", zp6: "4.6~4.8" },
-        switch: { c40: "24~25클릭", ode: "5.0~5.1", ek43: "8.5~8.7", zp6: "4.8~5.0" },
-        tri: { c40: "23~24클릭", ode: "4.2~5.0", ek43: "8.3~8.5", zp6: "4.6~4.8" },
-        note: "90~92°C 물 온도와 표준 분쇄도로 단맛·산미·바디의 밸런스를 가장 안정적으로 맞춰 내립니다."
+        temp: "91°C",
+        v60: { c40: "24클릭", ode: "4.6", ek43: "8.4", zp6: "4.7" },
+        switch: { c40: "25클릭", ode: "5.1", ek43: "8.6", zp6: "4.9" },
+        tri: { c40: "24클릭", ode: "4.6", ek43: "8.4", zp6: "4.7" },
+        note: "91°C 물 온도와 표준 분쇄도로 단맛·산미·바디의 밸런스를 가장 안정적으로 맞춰 내립니다."
       },
       ice: {
-        temp: "90~92°C",
-        v60: { c40: "20~21클릭", ode: "3.2~4.0", ek43: "7.6~7.8", zp6: "4.0~4.2" },
-        switch: { c40: "21~22클릭", ode: "4.0~4.1", ek43: "7.8~8.0", zp6: "4.2~4.4" },
-        tri: { c40: "20~21클릭", ode: "3.2~4.0", ek43: "7.6~7.8", zp6: "4.0~4.2" },
-        note: "밸런스 좋은 단맛이 얼음에 희석되지 않도록 표준 1:15 비율과 20~21클릭으로 탄탄하게 내립니다."
+        temp: "91°C",
+        v60: { c40: "21클릭", ode: "3.6", ek43: "7.7", zp6: "4.1" },
+        switch: { c40: "22클릭", ode: "4.1", ek43: "7.9", zp6: "4.3" },
+        tri: { c40: "21클릭", ode: "3.6", ek43: "7.7", zp6: "4.1" },
+        note: "밸런스 좋은 단맛이 얼음에 희석되지 않도록 표준 1:15 비율과 20클릭으로 탄탄하게 내립니다."
       }
     },
     gesha: {
@@ -6742,15 +6807,15 @@
       badge: "GEISHA",
       ratio: 16,
       hot: {
-        temp: "91~92°C",
-        v60: { c40: "23~24클릭", ode: "5.0", ek43: "8.3~8.5", zp6: "4.6~4.8" },
-        switch: { c40: "24클릭", ode: "5.0~5.1", ek43: "8.5", zp6: "4.8" },
+        temp: "92°C",
+        v60: { c40: "24클릭", ode: "5.0", ek43: "8.4", zp6: "4.7" },
+        switch: { c40: "24클릭", ode: "5.1", ek43: "8.5", zp6: "4.8" },
         tri: { c40: "23클릭", ode: "4.2", ek43: "8.3", zp6: "4.6" },
-        note: "게샤·치로소 같은 향미형 원두는 91~92°C와 1:16, 살짝 굵은 분쇄로 꽃향과 섬세한 산미를 살립니다."
+        note: "게샤·치로소 같은 향미형 원두는 92°C와 1:16, 살짝 굵은 분쇄로 꽃향과 섬세한 산미를 살립니다."
       },
       ice: {
-        temp: "92~93°C",
-        v60: { c40: "20~21클릭", ode: "4.0", ek43: "7.6~7.8", zp6: "4.0~4.2" },
+        temp: "92°C",
+        v60: { c40: "21클릭", ode: "4.0", ek43: "7.7", zp6: "4.1" },
         switch: { c40: "21클릭", ode: "4.1", ek43: "7.8", zp6: "4.2" },
         tri: { c40: "20클릭", ode: "3.2", ek43: "7.6", zp6: "4.0" },
         note: "얼음을 넣어도 플로럴 향이 남도록 물 온도를 살리고 추출은 살짝 짧게 가져갑니다."
@@ -6761,17 +6826,17 @@
       badge: "DARK",
       ratio: 14,
       hot: {
-        temp: "85~88°C",
-        v60: { c40: "25~27클릭", ode: "5.1~6.0", ek43: "8.7~9.2", zp6: "5.0~5.4" },
-        switch: { c40: "26~28클릭", ode: "5.2~6.1", ek43: "9.0~9.4", zp6: "5.2~5.6" },
-        tri: { c40: "25~26클릭", ode: "5.1~6.0", ek43: "8.7~9.0", zp6: "5.0~5.2" },
-        note: "물 온도를 85~88°C로 낮추고 굵게 갈아 과추출·쓴맛을 막고 다크초콜릿 같은 묵직한 단맛을 살립니다."
+        temp: "87°C",
+        v60: { c40: "26클릭", ode: "5.6", ek43: "9.0", zp6: "5.2" },
+        switch: { c40: "27클릭", ode: "5.7", ek43: "9.2", zp6: "5.4" },
+        tri: { c40: "26클릭", ode: "5.6", ek43: "8.9", zp6: "5.1" },
+        note: "물 온도를 87°C로 낮추고 굵게 갈아 과추출·쓴맛을 막고 다크초콜릿 같은 묵직한 단맛을 살립니다."
       },
       ice: {
-        temp: "86~88°C",
-        v60: { c40: "22~24클릭", ode: "4.1~4.2", ek43: "8.0~8.5", zp6: "4.4~4.8" },
-        switch: { c40: "23~25클릭", ode: "4.2~5.0", ek43: "8.3~8.7", zp6: "4.6~5.0" },
-        tri: { c40: "22~23클릭", ode: "4.1~4.2", ek43: "8.0~8.3", zp6: "4.4~4.6" },
+        temp: "87°C",
+        v60: { c40: "23클릭", ode: "4.2", ek43: "8.3", zp6: "4.6" },
+        switch: { c40: "24클릭", ode: "4.6", ek43: "8.5", zp6: "4.8" },
+        tri: { c40: "23클릭", ode: "4.2", ek43: "8.2", zp6: "4.5" },
         note: "낮은 온도와 약간 굵은 분쇄로 잡미를 줄이고, 고소하고 진한 아이스 커피로 마무리합니다."
       }
     }
@@ -6842,10 +6907,10 @@
     if (has("sour") && has("bitter")) {
       out.push("한 번에 하나만 바꾸십시오. 먼저 분쇄를 1클릭 곱게 하고 온도는 그대로 두고 다시 봅니다.");
     } else {
-      if (has("sour")) out.push("분쇄 1~2클릭 곱게, 물 온도 2°C 올리기.");
-      if (has("bitter")) out.push("분쇄 1~2클릭 굵게, 물 온도 2°C 내리기.");
+      if (has("sour")) out.push("분쇄 1클릭 곱게, 물 온도 2°C 올리기.");
+      if (has("bitter")) out.push("분쇄 1클릭 굵게, 물 온도 2°C 내리기.");
     }
-    if (has("weak")) out.push("비율을 한 단계 진하게(1:16 → 1:15), 도징은 0.5~1g 올리기.");
+    if (has("weak")) out.push("비율을 한 단계 진하게(1:16 → 1:15), 도징은 1g 올리기.");
     if (has("muddy")) out.push("분쇄 1클릭 굵게, 마지막 스월링은 줄이고 드로다운을 짧게.");
     if (!out.length && has("good")) out.push("좋았던 세팅입니다. 다른 항목도 함께 고른 경우 위 조정만 적용하십시오.");
     return out;
@@ -7194,7 +7259,7 @@
       +   '<label style="' + lblCss + '">총 물량 (g)<input type="number" step="1" id="leTotal" value="' + esc(cur.total != null ? cur.total : "") + '" style="' + inpCss + '"></label>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-      +   '<label style="' + lblCss + '">물 온도<input type="text" id="leTemp" placeholder="예: 89~91°C" value="' + esc(cur.temp || "") + '" style="' + inpCss + '"></label>'
+      +   '<label style="' + lblCss + '">물 온도<input type="text" id="leTemp" placeholder="예: 90°C" value="' + esc(cur.temp || "") + '" style="' + inpCss + '"></label>'
       +   '<label style="' + lblCss + '">실제 시간 (분:초)<input type="text" id="leElapsed" placeholder="예: 02:30" value="' + esc(fmtClock(cur.elapsed || 0)) + '" style="' + inpCss + '"></label>'
       + '</div>'
       + '<label style="' + lblCss + '">분쇄도<input type="text" id="leGrind" value="' + esc(cur.grind || "") + '" style="' + inpCss + '"></label>'
@@ -7563,7 +7628,7 @@
           row.appendChild(cell);
         };
 
-        mk("온도", "text", "temp", rb.temp, { placeholder: "92~95°C" });
+        mk("온도", "text", "temp", rb.temp, { placeholder: "93°C" });
         mk("비율", "select", "ratio", rb.ratio);
         mk("C40", "text", "c40", rb.c40, { placeholder: "22클릭" });
         mk("오드2", "text", "ode", rb.ode, { placeholder: "4.2" });
@@ -7725,21 +7790,21 @@
       key: "medium", tag: "배전 · 표준",
       when: "브라질·콜롬비아·과테말라처럼 매일 마시는 데일리 원두",
       taste: "단맛·산미·바디의 균형. 어떤 드리퍼로도 크게 흔들리지 않습니다.",
-      set: "90~92°C·표준 분쇄·1:15. 실패가 가장 적은 기준선입니다.",
+      set: "91°C·표준 분쇄·1:15. 실패가 가장 적은 기준선입니다.",
       watch: "맛이 밍밍하면 분쇄를 한 단계 곱게, 쓰면 한 단계 굵게 옮기면 됩니다."
     },
     {
       key: "dark", tag: "배전 · 진함",
       when: "다크초콜릿·고소한 향, 우유와 먹는 원두. 디카페인도 여기",
       taste: "묵직한 단맛과 고소함. 온도가 높으면 탄 맛과 쓴맛이 확 올라옵니다.",
-      set: "85~88°C·굵은 분쇄·1:14. 추출은 짧게 끊습니다.",
+      set: "87°C·굵은 분쇄·1:14. 추출은 짧게 끊습니다.",
       watch: "물 온도를 낮추는 게 핵심입니다. 분쇄를 곱게 하면 바로 쓴맛입니다."
     },
     {
       key: "gesha", tag: "품종 · 향미형",
       when: "게이샤·치로소처럼 향이 주인공인 원두(배전도와 별개 축)",
       taste: "꽃향·복숭아·베르가못 같은 섬세한 향. 흔들면 향이 날아갑니다.",
-      set: "91~92°C·1:16·살짝 굵게, 저교반으로 조용히. 물줄기는 가늘게.",
+      set: "92°C·1:16·살짝 굵게, 저교반으로 조용히. 물줄기는 가늘게.",
       watch: "게이샤는 대개 약배전으로 볶으니 LIGHT·MEDIUM 없이 GEISHA만 고르면 됩니다. 다크로 볶은 게이샤는 향이 거의 죽어서 DARK를 고르십시오."
     }
   ];
@@ -7853,7 +7918,7 @@
       if (servings > 1) {
         brewScaleNote.style.display = "";
         brewScaleNote.innerHTML = icoText("👥 " + servings + "인분(" + (servings * cupMl) + "ml 목표) · 원두 " + dose + "g / 총 물양 " + t.total + "g"
-          + (dose >= 35 ? " (대용량이라 2~3클릭 풀어 주십시오!)" : ""));
+          + (dose >= 35 ? " (대용량이라 2클릭 풀어 주십시오!)" : ""));
       } else {
         brewScaleNote.style.display = "none";
       }
@@ -8042,7 +8107,7 @@
     hot: [
       {
         id: "v60h", dripper: "v60", name: "하리오 V60 핫", badge: "산미·클린컵",
-        temp: "92~94°C", time: "약 2분 30초",
+        temp: "93°C", time: "약 2분 30초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초, 가볍게 스월링" },
           { t: "0:40", pct: 40, note: "1차 · 원을 그리며 천천히" },
@@ -8053,7 +8118,7 @@
       },
       {
         id: "swh", dripper: "switch", name: "하리오 스위치 핫", badge: "단맛·바디",
-        temp: "92~94°C", time: "약 2분 40초",
+        temp: "93°C", time: "약 2분 40초",
         steps: [
           { t: "0:00", pct: 20, valve: "open", note: "밸브 열림 · 40초 뜸" },
           { t: "0:40", pct: 80, valve: "closed", note: "밸브 닫고 나머지 붓기 · 1분 10초 침출" },
@@ -8064,7 +8129,7 @@
       },
       {
         id: "trih", dripper: "tri", name: "트리콜레이트 핫", badge: "바이패스 없음",
-        temp: "93~95°C", time: "약 3분 10초",
+        temp: "94°C", time: "약 3분 10초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 45초, 가볍게 스월링" },
           { t: "0:45", pct: 80, note: "나머지 · 샤워 스크린 위로 천천히" },
@@ -8074,7 +8139,7 @@
       },
       {
         id: "kalh", dripper: "kalita", name: "칼리타 웨이브 핫", badge: "평탄 베드·균일",
-        temp: "92~94°C", time: "약 3분",
+        temp: "93°C", time: "약 3분",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 45초, 살짝 흔들어 평탄하게" },
           { t: "0:45", pct: 40, note: "1차 · 중심부터 원을 그리며" },
@@ -8087,7 +8152,7 @@
     ice: [
       {
         id: "v60i", dripper: "v60", name: "하리오 V60 아이스", badge: "산미·클린컵",
-        temp: "93~95°C", time: "약 2분 20초",
+        temp: "94°C", time: "약 2분 20초",
         steps: [
           { t: "0:00", pct: 33.3, note: "뜸 · 45초, 가볍게 스월링" },
           { t: "0:45", pct: 33.3, note: "천천히 원을 그리며" },
@@ -8098,7 +8163,7 @@
       },
       {
         id: "swi", dripper: "switch", name: "하리오 스위치 아이스", badge: "단맛·바디",
-        temp: "93~95°C", time: "약 2분 25초",
+        temp: "94°C", time: "약 2분 25초",
         steps: [
           { t: "0:00", pct: 33.3, valve: "open", note: "밸브 열림 · 40초 뜸" },
           { t: "0:40", pct: 66.7, valve: "closed", note: "밸브 닫고 나머지 · 1분 침출" },
@@ -8109,7 +8174,7 @@
       },
       {
         id: "trii", dripper: "tri", name: "트리콜레이트 아이스", badge: "바이패스 없음",
-        temp: "94~95°C", time: "약 3분",
+        temp: "94°C", time: "약 3분",
         steps: [
           { t: "0:00", pct: 33.3, note: "뜸 · 45초, 가볍게 스월링" },
           { t: "0:45", pct: 66.7, note: "샤워 스크린 위로 천천히" },
@@ -8119,7 +8184,7 @@
       },
       {
         id: "kali", dripper: "kalita", name: "칼리타 웨이브 아이스", badge: "평탄 베드·균일",
-        temp: "93~95°C", time: "약 2분 50초",
+        temp: "94°C", time: "약 2분 50초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 45초" },
           { t: "0:45", pct: 45, note: "1차 · 중심 위주로" },
@@ -8130,7 +8195,7 @@
       },
       {
         id: "orii", dripper: "origami", name: "오리가미 아이스", badge: "선명한 산미",
-        temp: "93~95°C", time: "약 2분",
+        temp: "94°C", time: "약 2분",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 35초" },
           { t: "0:35", pct: 45, note: "1차 · 빠르고 굵게" },
@@ -8141,7 +8206,7 @@
       },
       {
         id: "chxi", dripper: "chemex", name: "케멕스 아이스", badge: "투명한 클린컵",
-        temp: "93~95°C", time: "약 3분",
+        temp: "94°C", time: "약 3분",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초" },
           { t: "0:40", pct: 45, note: "1차 · 중심 서클 푸어" },
@@ -8152,7 +8217,7 @@
       },
       {
         id: "aeri", dripper: "aeropress", name: "에어로프레스 아이스", badge: "진한 밸런스",
-        temp: "91~93°C", time: "약 1분 50초",
+        temp: "92°C", time: "약 1분 50초",
         steps: [
           { t: "0:00", pct: 100, note: "전량 붓고 5번 젓기" },
           { t: "0:20", note: "1분 침출" },
@@ -8163,7 +8228,7 @@
       },
       {
         id: "clvi", dripper: "clever", name: "클레버 아이스", badge: "깔끔·균일",
-        temp: "93~95°C", time: "약 2분 40초",
+        temp: "94°C", time: "약 2분 40초",
         steps: [
           { t: "0:00", pct: 100, valve: "closed", note: "전량 붓기 · 3번 저어 주기" },
           { t: "0:20", valve: "closed", note: "1분 30초 침출" },
@@ -8174,14 +8239,14 @@
       },
       {
         id: "koni", dripper: "kono", name: "코노 아이스", badge: "단맛·바디감",
-        temp: "90~92°C", time: "약 2분 25초",
+        temp: "91°C", time: "약 2분 25초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초" },
           { t: "0:40", pct: 45, note: "1차 · 중심 위주 천천히" },
           { t: "1:30", pct: 35, note: "2차 · 수위 유지" },
           { t: "~2:25", done: true, note: "얼음 급랭" }
         ],
-        tip: "아이스에서도 코노 특유의 진득한 단맛이 남도록 90~92°C로 조금 낮춰 내리는 것을 추천합니다."
+        tip: "아이스에서도 코노 특유의 진득한 단맛이 남도록 91°C로 조금 낮춰 내리는 것을 추천합니다."
       }
     ]
   };
@@ -8191,7 +8256,7 @@
     hot: [
       {
         id: "gv60h", dripper: "v60", name: "게샤 V60 핫", badge: "저교반·긴 드로다운",
-        temp: "91~92°C", time: "약 2분 10초",
+        temp: "92°C", time: "약 2분 10초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초, 스월 대신 가볍게 한 번만" },
           { t: "0:40", pct: 80, note: "한 번에 천천히 · 물줄기 가늘게, 젓지 않기" },
@@ -8201,7 +8266,7 @@
       },
       {
         id: "gswh", dripper: "switch", name: "게샤 스위치 핫", badge: "밸브 침출",
-        temp: "91~92°C", time: "약 2분 30초",
+        temp: "92°C", time: "약 2분 30초",
         steps: [
           { t: "0:00", pct: 20, valve: "open", note: "밸브 열림 · 40초 뜸" },
           { t: "0:40", pct: 80, valve: "closed", note: "밸브 닫고 55초 침출 · 스월 없이" },
@@ -8222,7 +8287,7 @@
       },
       {
         id: "gkalh", dripper: "kalita", name: "게샤 칼리타 웨이브 핫", badge: "저교반·균일",
-        temp: "91~92°C", time: "약 2분 40초",
+        temp: "92°C", time: "약 2분 40초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 45초, 스월 최소로" },
           { t: "0:45", pct: 45, note: "1차 · 중심에 가늘게" },
@@ -8235,7 +8300,7 @@
     ice: [
       {
         id: "gv60i", dripper: "v60", name: "게샤 V60 아이스", badge: "향 보존",
-        temp: "92~93°C", time: "약 1분 50초",
+        temp: "92°C", time: "약 1분 50초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초" },
           { t: "0:40", pct: 80, note: "추출수 한 번에 · 젓지 않기" },
@@ -8256,7 +8321,7 @@
       },
       {
         id: "gtri", dripper: "tri", name: "게샤 트리콜레이트 아이스", badge: "바이패스 없음",
-        temp: "92~93°C", time: "약 2분 30초",
+        temp: "92°C", time: "약 2분 30초",
         steps: [
           { t: "0:00", pct: 33.3, note: "뜸 · 45초" },
           { t: "0:45", pct: 66.7, note: "샤워 스크린 위로 천천히" },
@@ -8266,7 +8331,7 @@
       },
       {
         id: "gkali", dripper: "kalita", name: "게샤 칼리타 웨이브 아이스", badge: "향 보존",
-        temp: "92~93°C", time: "약 2분 20초",
+        temp: "92°C", time: "약 2분 20초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초" },
           { t: "0:40", pct: 45, note: "1차 · 가늘게" },
@@ -8277,7 +8342,7 @@
       },
       {
         id: "gorii", dripper: "origami", name: "게샤 오리가미 아이스", badge: "화사·급랭",
-        temp: "92~93°C", time: "약 1분 55초",
+        temp: "92°C", time: "약 1분 55초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 35초" },
           { t: "0:35", pct: 80, note: "한 번에 천천히" },
@@ -8287,7 +8352,7 @@
       },
       {
         id: "gchxi", dripper: "chemex", name: "게샤 케멕스 아이스", badge: "맑은 여운",
-        temp: "92~93°C", time: "약 2분 50초",
+        temp: "92°C", time: "약 2분 50초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초" },
           { t: "0:40", pct: 80, note: "중앙 유지" },
@@ -8317,7 +8382,7 @@
       },
       {
         id: "gkoni", dripper: "kono", name: "게샤 코노 아이스", badge: "단맛·향",
-        temp: "91~92°C", time: "약 2분 20초",
+        temp: "92°C", time: "약 2분 20초",
         steps: [
           { t: "0:00", pct: 20, note: "뜸 · 40초" },
           { t: "0:40", pct: 80, note: "가늘게 한 번에" },
@@ -8872,7 +8937,7 @@
     {
       id: "wolfl24", name: "마르틴 뵐플", year: "2024", country: "오스트리아",
       dripper: "OREA V4 · 패스트 바텀", drip: "tri", grinds: { c40: "23", ode: "≈4.6", ek43: "8.3", zp6: "4.6" }, dose: 17, ratio: 16, ratioLabel: "1:15.9",
-      temp: "93℃", grind: "중간-굵게 · C40 23클릭", total: "2:20~2:40",
+      temp: "93℃", grind: "중간-굵게 · C40 23클릭", total: "2:30",
       note: "파나마 게이샤. 모든 붓기를 멜로드립으로 저교반, 물줄기는 6g/s로 빠르게.",
       steps: [["0:00", "60g", "블룸 40초"], ["0:40", "120g", "빠르게"], ["1:20", "170g", "천천히"], ["2:00", "270g", "마지막 붓기"]]
     },
@@ -8893,7 +8958,7 @@
     {
       id: "winton21", name: "매트 윈턴", year: "2021", country: "스위스",
       dripper: "하리오 V60 메탈", drip: "v60", grinds: { c40: "12", ode: "≈2.0", ek43: "5.7", zp6: "2.4" }, dose: 20, ratio: 15, ratioLabel: "1:15",
-      temp: "93℃ (후반 88℃)", grind: "굵게 · 하리오 12클릭", total: "3:10~3:45",
+      temp: "93℃ (후반 88℃)", grind: "굵게 · 하리오 12클릭", total: "3:30",
       note: "60g씩 다섯 번, 앞물이 거의 떨어질 때 다음 붓기. 물줄기를 세게 쳐서 뒤집습니다.",
       steps: [["0:00", "60g", "블룸 30초"], ["0:45", "120g", "거의 빠지면"], ["1:25", "180g", ""], ["2:05", "240g", ""], ["2:35", "300g", "마지막"]]
     }
@@ -9114,9 +9179,11 @@
           b.textContent = v.pick;
           val.append(b);
           val.appendChild(document.createTextNode(gr.unit + " "));
-          const i = document.createElement("i");
-          i.textContent = v.range;
-          val.appendChild(i);
+          if (v.range && v.range !== v.pick) {
+            const i = document.createElement("i");
+            i.textContent = v.range;
+            val.appendChild(i);
+          }
           row.appendChild(val);
         });
 
@@ -9134,18 +9201,18 @@
       const teaWarn = document.createElement("strong");
       teaWarn.className = "grind-tea";
       teaWarn.innerHTML = icoText(brewMode === "hot"
-        ? "🍵 티라이크 · 핫 — 표준 핫보다 2~3클릭 굵게: 코만단테 " + teaGrindSpan("c40", "hot") + "클릭 · 오드2 " + teaGrindSpan("ode", "hot") + " · EK43 " + teaGrindSpan("ek43", "hot") + " · ZP6 " + teaGrindSpan("zp6", "hot") + "."
+        ? "🍵 티라이크 · 핫 — 표준 핫보다 2클릭 굵게: 코만단테 " + teaGrindSpan("c40", "hot") + "클릭 · 오드2 " + teaGrindSpan("ode", "hot") + " · EK43 " + teaGrindSpan("ek43", "hot") + " · ZP6 " + teaGrindSpan("zp6", "hot") + "."
         : "🍵 티라이크 · 아이스 — 아이스 기본보다 2클릭 굵게: 코만단테 " + teaGrindSpan("c40", "ice") + "클릭 · 오드2 " + teaGrindSpan("ode", "ice") + " · EK43 " + teaGrindSpan("ek43", "ice") + " · ZP6 " + teaGrindSpan("zp6", "ice") + ".");
       grindNote.appendChild(teaWarn);
     }
     if (dose >= 20) {
       const warn = document.createElement("strong");
       warn.className = "grind-warn";
-      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1~2클릭(오드2는 1~2눈금, EK43·ZP6는 +0.2~0.5)만 풀어 주십시오.");
+      warn.innerHTML = icoText("⚠️ 도징 20g 이상 — 물 빠짐이 느려지니 추천값보다 1클릭(오드2는 1눈금, EK43·ZP6는 +0.3)만 풀어 주십시오.");
       grindNote.appendChild(warn);
     }
     grindNote.appendChild(document.createTextNode(
-      "굵은 숫자가 추천값, 작은 숫자는 허용 범위(" + (tea ? "티라이크" : "라이트~미디엄 라이트") + "·15g 기준). 핫/아이스 줄을 누르면 모드가 바뀝니다."
+      "굵은 숫자가 단일 확정 추천값(" + (tea ? "티라이크" : "라이트·미디엄 라이트") + "·15g 기준). 핫/아이스 줄을 누르면 모드가 바뀝니다."
     ));
   }
 
@@ -10363,8 +10430,8 @@
       ratio: 16,
       dose: 16.5,
       dripper: "하리오 V60",
-      hot: { temp: "92°C", c40: "22~23클릭", ode: "4.2~5.0", ek43: "8.0~8.3", zp6: "4.4~4.6", note: "공식 레시피(92°C · 1:16 · 2분 30초). 히비스커스·구아바 과즙감과 레모네이드 산미를 살리는 세팅 (12/25 이후 피크)." },
-      ice: { temp: "93°C", c40: "19~20클릭", ode: "3.2~4.0", ek43: "7.3~7.6", zp6: "3.8~4.0", note: "얼음 급랭으로 과일젤리·레모네이드 청량감을 살리는 아이스 세팅." }
+      hot: { temp: "92°C", c40: "22클릭", ode: "4.2", ek43: "8.0", zp6: "4.5", note: "공식 레시피(92°C · 1:16 · 2분 30초). 히비스커스·구아바 과즙감과 레모네이드 산미를 살리는 세팅 (12/25 이후 피크)." },
+      ice: { temp: "93°C", c40: "20클릭", ode: "3.6", ek43: "7.5", zp6: "3.9", note: "얼음 급랭으로 과일젤리·레모네이드 청량감을 살리는 아이스 세팅." }
     },
     "def-coffee-mokonisa": {
       ratio: 15,
@@ -10375,14 +10442,14 @@
     "def-coffee-karimikui": {
       ratio: 16,
       dripper: "하리오 스위치",
-      hot: { temp: "93~94°C", c40: "23~24클릭", ode: "5.0", ek43: "8.3~8.5", zp6: "4.6~4.8", note: "산미가 뾰족하지 않고 블랙커런트·흑설탕 단맛이 나오도록 표준보다 1~2클릭 굵게 추천." },
+      hot: { temp: "93°C", c40: "24클릭", ode: "5.0", ek43: "8.4", zp6: "4.7", note: "산미가 뾰족하지 않고 블랙커런트·흑설탕 단맛이 나오도록 표준보다 2클릭 굵게 추천." },
       ice: { temp: "94°C", c40: "20클릭", ode: "4.0", ek43: "7.6", zp6: "4.0", note: "자몽 같은 청량한 산미를 살리는 아이스 세팅(1:14면 단맛 강조)." }
     },
     "def-coffee-chiroso": {
       ratio: 16.5,
       dripper: "하리오 V60",
-      hot: { temp: "90~92°C", c40: "24클릭", ode: "5.0", ek43: "8.5", zp6: "4.8", note: "홍차처럼 섬세한 치로소는 낮은 온도(90~92°C)와 굵은 분쇄, 얌전한 물줄기(티라이크)가 가장 잘 맞습니다." },
-      ice: { temp: "91~92°C", c40: "21클릭", ode: "4.0", ek43: "7.8", zp6: "4.2", note: "차처럼 맑은 아이스 티라이크 세팅 · 스월링 최소화." }
+      hot: { temp: "91°C", c40: "24클릭", ode: "5.0", ek43: "8.5", zp6: "4.8", note: "홍차처럼 섬세한 치로소는 낮은 온도(91°C)와 굵은 분쇄, 얌전한 물줄기(티라이크)가 가장 잘 맞습니다." },
+      ice: { temp: "92°C", c40: "21클릭", ode: "4.0", ek43: "7.8", zp6: "4.2", note: "차처럼 맑은 아이스 티라이크 세팅 · 스월링 최소화." }
     },
     "def-coffee-mex-gesha": {
       ratio: 16,
@@ -10393,7 +10460,7 @@
     "def-coffee-gua-gesha": {
       ratio: 16,
       dripper: "하리오 스위치",
-      hot: { temp: "91~92°C", c40: "23~24클릭", ode: "5.0", ek43: "8.3~8.5", zp6: "4.6~4.8", note: "와일드 이스트 발효향이 과하지 않고 복숭아·꿀 단맛만 남도록 91~92°C로 살짝 낮춰 추출." },
+      hot: { temp: "92°C", c40: "24클릭", ode: "5.0", ek43: "8.4", zp6: "4.7", note: "와일드 이스트 발효향이 과하지 않고 복숭아·꿀 단맛만 남도록 92°C로 살짝 낮춰 추출." },
       ice: { temp: "92°C", c40: "20클릭", ode: "4.0", ek43: "7.6", zp6: "4.0", note: "발효 뉘앙스가 깔끔하게 정돈되는 아이스 세팅." }
     }
   };
@@ -10407,19 +10474,19 @@
     const isFerm = /내추럴|와일드|이스트|무산소|anaerobic|natural|허니/.test(txt);
     const isKenya = /케냐|sl28|sl34/.test(txt);
     let ratio = 15, dripper = "하리오 스위치";
-    let hTemp = "92~93°C", hC40 = "22~23클릭", hOde = "4.2~5.0", hNote = "표준 라이트~미디엄 라이트 밸런스 세팅입니다.";
-    let iTemp = "93~94°C", iC40 = "19~20클릭", iOde = "3.2~4.0", iNote = "산미와 단맛을 깔끔하게 잡는 아이스 세팅입니다.";
+    let hTemp = "92°C", hC40 = "23클릭", hOde = "4.6", hNote = "표준 라이트~미디엄 라이트 밸런스 세팅입니다.";
+    let iTemp = "93°C", iC40 = "20클릭", iOde = "3.6", iNote = "산미와 단맛을 깔끔하게 잡는 아이스 세팅입니다.";
     if (isDark) {
-      ratio = 14; hTemp = "88~90°C"; hC40 = "24~25클릭"; hOde = "5.0~5.1"; hNote = "강배전/묵직한 원두는 낮은 온도와 굵은 분쇄로 쓴맛을 줄입니다.";
+      ratio = 14; hTemp = "89°C"; hC40 = "25클릭"; hOde = "5.1"; hNote = "강배전/묵직한 원두는 낮은 온도와 굵은 분쇄로 쓴맛을 줄입니다.";
       iTemp = "90°C"; iC40 = "21클릭"; iOde = "4.1"; iNote = "묵직한 단맛이 살아나는 아이스 세팅.";
     } else if (isGesha) {
-      ratio = 16; dripper = "하리오 V60"; hTemp = "91~92°C"; hC40 = "23~24클릭"; hOde = "5.0"; hNote = "꽃향·섬세한 산미를 살리려면 91~92°C · 1:16 · 살짝 굵게.";
-      iTemp = "92~93°C"; iC40 = "20~21클릭"; iOde = "4.0"; iNote = "플로럴 향을 선명하게 남기는 아이스 세팅.";
+      ratio = 16; dripper = "하리오 V60"; hTemp = "92°C"; hC40 = "24클릭"; hOde = "5.0"; hNote = "꽃향·섬세한 산미를 살리려면 92°C · 1:16 · 살짝 굵게.";
+      iTemp = "92°C"; iC40 = "21클릭"; iOde = "4.0"; iNote = "플로럴 향을 선명하게 남기는 아이스 세팅.";
     } else if (isFerm) {
-      ratio = 16; hTemp = "91~92°C"; hC40 = "23클릭"; hOde = "5.0"; hNote = "내추럴·발효 계열은 과추출을 피해 91~92°C · 1:16을 추천합니다.";
-      iTemp = "92~93°C"; iC40 = "20클릭"; iOde = "4.0"; iNote = "과일향과 단맛이 깔끔한 아이스 세팅.";
+      ratio = 16; hTemp = "92°C"; hC40 = "23클릭"; hOde = "5.0"; hNote = "내추럴·발효 계열은 과추출을 피해 92°C · 1:16을 추천합니다.";
+      iTemp = "92°C"; iC40 = "20클릭"; iOde = "4.0"; iNote = "과일향과 단맛이 깔끔한 아이스 세팅.";
     } else if (isKenya) {
-      ratio = 16; hTemp = "93~94°C"; hC40 = "23~24클릭"; hOde = "5.0"; hNote = "케냐 계열은 높은 온도·살짝 굵은 분쇄로 산미와 단맛을 엽니다.";
+      ratio = 16; hTemp = "93°C"; hC40 = "24클릭"; hOde = "5.0"; hNote = "케냐 계열은 높은 온도·살짝 굵은 분쇄로 산미와 단맛을 엽니다.";
       iTemp = "94°C"; iC40 = "20클릭"; iOde = "4.0"; iNote = "청량한 베리·자몽 산미가 돋보이는 아이스 세팅.";
     }
     return { ratio, dripper,
@@ -10532,7 +10599,7 @@
     }
     const prof = inferBeanProfile(bean);
     const m = prof[brewMode];
-    const doseAdj = dose >= 20 ? " (+1~2클릭 풀기)" : "";
+    const doseAdj = dose >= 20 ? " (+1클릭 풀기)" : "";
     activeBeanCard.classList.remove("hide");
     activeBeanCard.innerHTML = "";
 
@@ -10671,7 +10738,7 @@
     setTxt("teaSetVessel", pick("#teaVesselGrid .ratio-pill.active"));
     const leafEl = document.getElementById("teaOutLeaf");
     setTxt("teaSetLeaf", leafEl ? leafEl.textContent.trim() : "");
-    const ratioName = pick("#teaRatioPills .ratio-pill.active");
+    const ratioName = pick("#teaRatioGrid .ratio-pill.active");
     const tempEl = document.getElementById("teaOutTemp");
     setTxt("teaSetRatio", [ratioName, tempEl ? tempEl.textContent.trim() : ""].filter(Boolean).join(" · "));
   }
@@ -10941,49 +11008,111 @@
 <script>
 (function initTeaMode(){
   const TEA_TYPES = [
-    { id:"sheng_gushu", name:"고수 생차", temp:"97~100℃", rinse:"1회 · 5초", recVessel:"gaiwan",
+    { id:"sheng_gushu", name:"고수 생차", temp:"98℃", rinse:"1회 · 5초", recVessel:"gaiwan",
       infusions:[8,10,12,15,20,28,38,50],
-      tip:"고수 청병은 신차부터 잎이 두껍고 내포성이 좋아 97~100℃ 높은 온도로 빠르게 출수해야 화향·수목향과 깊은 회감이 살아납니다." },
-    { id:"sheng_aged", name:"보이 노차", temp:"98~100℃", rinse:"2회 · 5~8초", recVessel:"yixing",
+      tip:"고수 청병은 신차부터 잎이 두껍고 내포성이 좋아 98℃ 높은 온도로 빠르게 출수해야 화향·수목향과 깊은 회감이 살아납니다." },
+    { id:"sheng_aged", name:"보이 노차", temp:"99℃", rinse:"2회 · 6초", recVessel:"yixing",
       infusions:[8,10,12,18,25,35,50,70],
       tip:"10년 이상 숙성된 생차나 노차는 팔팔 끓는 물로 온도를 높여야 진향·약향과 묵직한 회감이 살아납니다." },
-    { id:"shou", name:"보이 숙차", temp:"98~100℃", rinse:"2회 · 8~10초", recVessel:"yixing",
+    { id:"shou", name:"보이 숙차", temp:"99℃", rinse:"2회 · 9초", recVessel:"yixing",
       infusions:[8,8,12,16,22,30,45,60],
-      tip:"숙차는 앞 포수에서 우러남이 빠르니 1~2포는 짧게 빼고, 중반 이후 물 온도를 유지하면 깔끔하고 달큰한 목넘김이 납니다." },
-    { id:"white", name:"백차", temp:"90~94℃", rinse:"생략 · 3초", recVessel:"gaiwan",
+      tip:"숙차는 앞 포수에서 우러남이 빠르니 첫 포는 짧게 빼고, 중반 이후 물 온도를 유지하면 깔끔하고 달큰한 목넘김이 납니다." },
+    { id:"white", name:"백차", temp:"92℃", rinse:"생략 · 3초", recVessel:"gaiwan",
       infusions:[15,15,20,25,35,45,60,80],
-      tip:"백차는 찻잎이 부드러워 세차를 생략하거나 아주 짧게만 하고, 92℃ 전후 물로 우리면 꽃향과 꿀단맛이 맑게 피어납니다." },
-    { id:"silver_needle", name:"백호은침", temp:"85~88℃", rinse:"생략", recVessel:"gaiwan",
+      tip:"백차는 찻잎이 부드러워 세차를 생략하거나 아주 짧게만 하고, 92℃ 물로 우리면 꽃향과 꿀단맛이 맑게 피어납니다." },
+    { id:"silver_needle", name:"백호은침", temp:"87℃", rinse:"생략", recVessel:"gaiwan",
       infusions:[20,20,25,35,45,60,75,90],
-      tip:"솜털이 풍성한 싹차라 세차 없이 85~88℃로 한 김 식힌 물을 벽면으로 천천히 부어야 맑은 감칠맛과 밀향이 살아납니다." },
-    { id:"aged_white", name:"노백차", temp:"96~100℃", rinse:"1회 · 5초", recVessel:"yixing",
+      tip:"솜털이 풍성한 싹차라 세차 없이 87℃로 한 김 식힌 물을 벽면으로 천천히 부어야 맑은 감칠맛과 밀향이 살아납니다." },
+    { id:"aged_white", name:"노백차", temp:"98℃", rinse:"1회 · 5초", recVessel:"yixing",
       infusions:[12,15,20,25,35,45,60,90],
       tip:"묵은 노백차는 고온에서 약향·대추향이 깊어집니다. 후반부에는 자사호나 주전자에 약불로 살짝 끓여 드셔도 좋습니다." },
-    { id:"oolong_light", name:"청향 우롱", temp:"92~95℃", rinse:"1회 · 5초", recVessel:"gaiwan",
+    { id:"oolong_light", name:"청향 우롱", temp:"93℃", rinse:"1회 · 5초", recVessel:"gaiwan",
       infusions:[25,20,25,35,45,60,75,90],
       tip:"알이 단단히 말린 청향 우롱은 첫 포에 25초 정도 두어 잎을 충분히 펴 주고, 2포부터 짧게 끊어 향을 살립니다." },
-    { id:"oriental_beauty", name:"동방미인", temp:"88~92℃", rinse:"생략 · 3초", recVessel:"gaiwan",
+    { id:"oriental_beauty", name:"동방미인", temp:"90℃", rinse:"생략 · 3초", recVessel:"gaiwan",
       infusions:[15,15,20,25,35,45,60,80],
-      tip:"벌레 먹은 어린 잎 특유의 꿀향과 잘 익은 과일향이 핵심이라 90℃ 전후로 부드럽게 우리면 단맛이 화사하게 올라옵니다." },
-    { id:"oolong_rock", name:"무이암차", temp:"98~100℃", rinse:"1회 · 5초", recVessel:"yixing",
+      tip:"벌레 먹은 어린 잎 특유의 꿀향과 잘 익은 과일향이 핵심이라 90℃로 부드럽게 우리면 단맛이 화사하게 올라옵니다." },
+    { id:"oolong_rock", name:"무이암차", temp:"99℃", rinse:"1회 · 5초", recVessel:"yixing",
       infusions:[10,12,18,25,35,45,60,80],
-      tip:"배화가 강한 암차는 100℃ 높은 열기로 출수해야 암운과 구운 향이 선명합니다. 뚜껑을 살짝 덮어 뜸을 들이지 마십시오." },
-    { id:"black", name:"중국 홍차", temp:"90~93℃", rinse:"생략", recVessel:"gaiwan",
+      tip:"배화가 강한 암차는 99℃ 높은 열기로 출수해야 암운과 구운 향이 선명합니다. 뚜껑을 살짝 덮어 뜸을 들이지 마십시오." },
+    { id:"black", name:"중국 홍차", temp:"92℃", rinse:"생략", recVessel:"gaiwan",
       infusions:[15,15,20,30,40,55,70,90],
-      tip:"전홍·정산소종 등 중국 홍차는 고온에서 오래 우리면 떫어지기 쉬워 92℃ 전후로 짧게 여러 포 출수하면 과일향과 단맛이 깔끔합니다." },
-    { id:"euro_black", name:"유럽 홍차", temp:"95~98℃", rinse:"생략", recVessel:"pot", western:true,
+      tip:"전홍·정산소종 등 중국 홍차는 고온에서 오래 우리면 떫어지기 쉬워 92℃로 짧게 여러 포 출수하면 과일향과 단맛이 깔끔합니다." },
+    { id:"euro_black", name:"유럽 홍차", temp:"97℃", rinse:"생략", recVessel:"pot", western:true,
       infusions:[150,210],
-      tip:"얼그레이·다즐링·잉글리시 브렉퍼스트 등은 티포트에 뚜껑을 덮고 2~3분간 한 번에 우려낸 뒤 찻잎을 모두 건져 내야 떫지 않습니다." },
-    { id:"green", name:"녹차", temp:"75~80℃", rinse:"생략", recVessel:"gaiwan",
+      tip:"얼그레이·다즐링·잉글리시 브렉퍼스트 등은 티포트에 뚜껑을 덮고 2분 30초간 한 번에 우려낸 뒤 찻잎을 모두 건져 내야 떫지 않습니다." },
+    { id:"green", name:"녹차", temp:"78℃", rinse:"생략", recVessel:"gaiwan",
       infusions:[40,30,45,60,75,90,90,90],
-      tip:"녹차는 높은 온도에서 금방 떫고 써집니다. 75~80℃로 한 김 충분히 식힌 물로 감칠맛을 살려 주십시오." }
+      tip:"녹차는 높은 온도에서 금방 떫고 써집니다. 78℃로 한 김 충분히 식힌 물로 감칠맛을 살려 주십시오." }
   ];
   const TEA_TOP_IDS = TEA_TYPES.slice(0, 6).map(t => t.id);
+  /* ── 🍵 내 찻장 46종 개별 맞춤 우림 세팅 (v1.9.37) ──
+     차마다 잎의 두께·숙성·산지 특성이 달라 온도·비율·세차·포수 시간을 따로 잡았습니다.
+     temp 는 범위가 아닌 단일 확정 온도(°C), ratio 는 단일 비율(1:ratio), pours 는 포수별 단일 초(sec)입니다. */
+  const TEA_CELLAR_PRESETS = {
+    /* ── 고수 생차 (13종) ── */
+    "tn-def-tea-17-gosuhwangpyun": { badgeLabel: "2017 고수 황편 맞춤 세팅", temp: "99°C", ratio: 18, rinse: "1회 · 5초", pours: [10, 12, 15, 20, 28, 40, 55, 75], tip: "두꺼운 노엽 황편은 99°C 고온으로 첫 포부터 10초 이상 길게 출수해야 대추·꿀 단맛과 묵직한 바디가 살아납니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-22-deokgoeng": { badgeLabel: "2022 덕굉 단주 맞춤 세팅", temp: "92°C", ratio: 20, rinse: "생략 · 3초", pours: [6, 7, 8, 10, 14, 20, 28, 40], tip: "신차 단주는 92°C 낮은 온도에서 7초로 짧게 빼야 감잎·꿀 향과 열대과일 단맛이 떫음 없이 맑게 올라옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-21-deokgoeng": { badgeLabel: "2021 덕굉 맞춤 세팅", temp: "93°C", ratio: 20, rinse: "1회 · 4초", pours: [6, 7, 9, 12, 16, 22, 32, 45], tip: "1년 더 묵은 덕굉은 93°C에서 짧게 끊어 부드러운 단맛과 은은한 꽃향을 유지합니다. 바디가 중간이라 후반 포는 5초씩 늘립니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-22-baekaeng": { badgeLabel: "2022 백앵 단주 맞춤 세팅", temp: "91°C", ratio: 20, rinse: "생략 · 3초", pours: [7, 8, 10, 13, 18, 25, 35, 50], tip: "백앵 단주는 향이 개성적이라 91°C로 낮춰 꽃향·허브 스파이스를 지키고, 7초 안팎으로 짧게 출수해 쓴맛을 피합니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-20-changnyeong": { badgeLabel: "2020 창녕 야생 맞춤 세팅", temp: "90°C", ratio: 22, rinse: "1회 · 4초", pours: [6, 8, 10, 13, 18, 26, 38, 52], tip: "창녕 야생의 박하 같은 청량감은 90°C 비교적 낮은 온도에서 짧게 빼야 가장 선명합니다. 1:22로 연하게 우리면 시원한 회감이 오래갑니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-18-bangdong-gosu": { badgeLabel: "2018 방동 고수 맞춤 세팅", temp: "96°C", ratio: 18, rinse: "1회 · 5초", pours: [8, 10, 12, 16, 22, 32, 45, 60], tip: "방동 특유의 바위향(석두향)은 96°C 고온에서 살아납니다. 쌉쌀함 뒤에 오는 단맛과 빠른 회감을 느끼려면 1:18로 진하게 잡습니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-22-bangdong": { badgeLabel: "2022 방동 대설산 맞춤 세팅", temp: "95°C", ratio: 20, rinse: "1회 · 5초", pours: [7, 9, 11, 14, 20, 28, 40, 55], tip: "대설산의 감칠맛에 방동의 바위향이 더해진 차라 95°C에서 첫 포로 풋향을 털어내고 9초부터 향을 엽니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-ow-22-hongha": { badgeLabel: "2022 홍하삼림고수 맞춤 세팅", temp: "94°C", ratio: 20, rinse: "1회 · 4초", pours: [7, 9, 11, 15, 21, 30, 42, 58], tip: "홍하 삼림 고수의 청량한 화향은 94°C에서 짧게 끊어야 산뜻합니다. 부드러운 단맛을 위해 1:20으로 담백하게 시작합니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-ow-23-seokwa": { badgeLabel: "2023 석와고수 맞춤 세팅", temp: "93°C", ratio: 20, rinse: "생략 · 3초", pours: [6, 8, 10, 13, 18, 26, 38, 52], tip: "2023 석와고수는 어린 생차라 93°C에서 세차를 살짝만 해 깔끔한 꽃향과 산뜻한 회감을 그대로 살립니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-ow-22-seokgajungsun": { badgeLabel: "2022 석가정선 맞춤 세팅", temp: "95°C", ratio: 20, rinse: "1회 · 4초", pours: [7, 9, 11, 14, 20, 28, 40, 55], tip: "임창 고수 석가정선은 95°C에서 화사한 향과 부드러운 단맛이 균형을 이룹니다. 2포부터 1초씩 늘려 주십시오.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-ow-19-mi": { badgeLabel: "2019 미(美) 맞춤 세팅", temp: "97°C", ratio: 18, rinse: "1회 · 5초", pours: [8, 10, 12, 16, 22, 32, 45, 62], tip: "6년 숙성으로 안정된 단맛을 가진 미(美)는 97°C로 진하게 내려야 숙성감과 부드러운 바디가 둥글게 모입니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-17-sipgi": { badgeLabel: "2017 무심십기 맞춤 세팅", temp: "98°C", ratio: 18, rinse: "1회 · 5초", pours: [8, 10, 13, 17, 24, 34, 48, 65], tip: "꽃향에서 꿀·목향으로 넘어가는 2017 무심십기는 98°C에서 구조를 살려야 3포 이후 목향과 긴 여운이 나옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-18-gwaunhwahyang": { badgeLabel: "2018 과운화향 맞춤 세팅", temp: "96°C", ratio: 19, rinse: "1회 · 5초", pours: [8, 10, 12, 16, 22, 32, 46, 62], tip: "포랑산 과운화향은 96°C에서 열대과일 단맛과 꽃향이 함께 열립니다. 고삽미가 풀린 8년차라 1:19로 부드럽게 잡습니다.", vessel: "gaiwan", vesselLabel: "개완" },
+
+    /* ── 보이 노차 (8종) ── */
+    "tn-def-tea-04-7542": { badgeLabel: "2004 7542 맞춤 세팅", temp: "100°C", ratio: 18, rinse: "2회 · 6초", pours: [8, 10, 12, 16, 22, 30, 42, 60], tip: "22년차 7542는 팔팔 끓는 100°C로 세차 2회 후 우리면 적갈 탕색과 깊은 약향·목향·마른 대추 단맛이 진하게 나옵니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-06-noboi": { badgeLabel: "2006 노보이 맞춤 세팅", temp: "100°C", ratio: 18, rinse: "2회 · 6초", pours: [8, 10, 12, 16, 22, 30, 42, 60], tip: "20년 묵은 노보이는 100°C 고온과 세차 2회가 핵심입니다. 목향·대추향과 길게 남는 회감을 위해 1:18로 진하게 우립니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-10-hongha": { badgeLabel: "2010 홍하 야생 맞춤 세팅", temp: "95°C", ratio: 19, rinse: "1회 · 5초", pours: [8, 10, 13, 17, 24, 34, 48, 65], tip: "16년 숙성 홍하 야생은 95°C에서 부드럽게 내려야 목향·약향과 꿀 단맛이 유연한 질감으로 이어집니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-taetea-100g": { badgeLabel: "2011 대익 갑급타차 맞춤 세팅", temp: "96°C", ratio: 19, rinse: "2회 · 5초", pours: [8, 10, 13, 17, 24, 34, 48, 65], tip: "대익 102배차는 세차 2회로 창고 냄새를 털고 96°C로 우리면 맹해 특유의 목향과 맑은 단맛·긴 회감이 깔끔하게 올라옵니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-11-jinmiho": { badgeLabel: "2011 진미호 소경곡 고죽산 맞춤 세팅", temp: "94°C", ratio: 18, rinse: "1회 · 5초", pours: [9, 11, 14, 18, 25, 35, 50, 68], tip: "담백한 편인 진미호는 94°C에서 1:18로 살짝 진하게 잡아야 해발 2,200m 고죽산의 시원한 탕질과 향긋한 여운이 또렷해집니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-15-daeseolsan": { badgeLabel: "2015 대설산 야생 맞춤 세팅", temp: "94°C", ratio: 20, rinse: "1회 · 5초", pours: [8, 10, 12, 16, 22, 32, 45, 60], tip: "대설산 야생의 꿀향·트로피컬 노트는 94°C에서 둥글게 열립니다. 쓴맛이 적으니 1:20으로 연하게 내려 감칠맛을 살립니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-15-yimu": { badgeLabel: "2015 이무 맞춤 세팅", temp: "93°C", ratio: 19, rinse: "1회 · 5초", pours: [8, 10, 13, 18, 25, 36, 50, 70], tip: "이무 특유의 유연함은 93°C에서 천천히 우려야 꿀·난향과 가늘지만 길게 남는 회감이 부드럽게 이어집니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-16-musim": { badgeLabel: "2016 무심진장 맞춤 세팅", temp: "97°C", ratio: 18, rinse: "1회 · 5초", pours: [8, 10, 12, 16, 22, 32, 46, 64], tip: "10년 숙성 무심진장은 97°C에서 꿀·마른 풀·은은한 난향을 열고, 1:18로 잡아야 단맛과 회감이 중심이 됩니다.", vessel: "yixing", vesselLabel: "자사호" },
+
+    /* ── 보이 숙차 · 흑차 (7종) ── */
+    "tn-def-tea-18-miljang": { badgeLabel: "2018 밀장 맞춤 세팅", temp: "100°C", ratio: 18, rinse: "2회 · 8초", pours: [8, 8, 10, 14, 20, 28, 40, 55], tip: "반장 5개 마을의 묵직한 숙차라 100°C에서 세차 2회 후 우리면 구수한 진한 바디와 부드러운 단맛이 깔끔하게 나옵니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-21-daehochae": { badgeLabel: "2021 대호채 맞춤 세팅", temp: "99°C", ratio: 19, rinse: "2회 · 8초", pours: [6, 7, 9, 12, 18, 26, 36, 50], tip: "2021 대호채는 연차가 짧아 앞 포수를 6초로 짧게 빼야 꽃향과 맑은 단맛이 살고, 힘 있는 바디는 후반에 열립니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-16-janghyang": { badgeLabel: "2016 장향 맞춤 세팅", temp: "100°C", ratio: 18, rinse: "2회 · 8초", pours: [7, 8, 10, 14, 20, 28, 40, 55], tip: "맹납 차구 장향은 100°C에서 발효 목질향과 구수한 단맛이 깊어집니다. 세차 2회로 개운하게 시작하십시오.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-def-tea-19-bongik": { badgeLabel: "2019 봉익 숙병 맞춤 세팅", temp: "99°C", ratio: 19, rinse: "2회 · 8초", pours: [6, 7, 9, 12, 18, 26, 38, 52], tip: "발효향이 안정된 2019 봉익은 99°C에서 첫 2포를 짧게 빼야 갈홍색 탕색과 구수한 단맛, 부드러운 목넘김이 또렷합니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-gaomaerxi-heicha": { badgeLabel: "고마이계 안화흑차 맞춤 세팅", temp: "98°C", ratio: 20, rinse: "1회 · 8초", pours: [8, 8, 10, 14, 20, 28, 40, 55], tip: "호남 안화흑차는 98°C에서 세차 1회 후 8초부터 우리면 순후한 구수함과 부드러운 목넘김이 편안하게 이어집니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-blanbunny-coffee-puerh": { badgeLabel: "블랜버니 순향 커피 보이 맞춤 세팅", temp: "93°C", ratio: 20, rinse: "1회 · 5초", pours: [5, 6, 8, 10, 14, 20, 28, 38], tip: "커피 블렌딩 숙차는 93°C에서 5초로 짧게 출수해야 커피의 떫은맛 없이 구수한 커피향과 달큰한 숙차 목넘김만 남습니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-puer-chagao": { badgeLabel: "보이차고 맞춤 세팅", temp: "97°C", ratio: 300, rinse: "생략", pours: [120, 150], tip: "보이차고는 우려내는 차가 아니라 녹여 마시는 농축 엑기스입니다. 97°C 물 250ml에 1알(0.75g)을 넣고 2분 녹인 뒤 잘 저어 드십시오. 기호에 따라 200ml(진하게)나 300ml(연하게)로 농도를 조절하고, 이어 마실 때는 물을 다시 부어 2분 30초 녹입니다.", note: "우림이 아닌 녹여 마시는 차고 — 250ml에 1알(0.75g) 기준.", vessel: "pot", ml: 300, vesselLabel: "컵" },
+
+    /* ── 백차 · 꽃차 (8종) ── */
+    "tn-def-tea-23-baekho": { badgeLabel: "2023 백호은침 맞춤 세팅", temp: "84°C", ratio: 22, rinse: "생략", pours: [20, 20, 25, 35, 45, 60, 75, 90], tip: "솜털이 풍성한 싹차는 84°C로 한 김 식힌 물을 벽면으로 천천히 부어야 세차 없이 맑은 감칠맛과 멜론·꿀 향이 살아납니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-22-wolgwang": { badgeLabel: "2022 야생월광백 맞춤 세팅", temp: "89°C", ratio: 20, rinse: "생략 · 3초", pours: [15, 15, 20, 26, 34, 45, 60, 80], tip: "2022 야생월광백은 89°C에서 열대과일의 상큼함과 스파이스가 맑게 피어납니다. 세차는 생략하고 첫 포부터 15초로 넉넉히 우립니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-20-wolgwang": { badgeLabel: "2020 월광백 야생 맞춤 세팅", temp: "90°C", ratio: 20, rinse: "1회 · 3초", pours: [14, 15, 20, 26, 34, 46, 60, 80], tip: "6년 묵은 월광백은 90°C에서 짧게 세차한 뒤 우리면 마른 과일·꿀·건초 향과 둥근 단맛이 깊게 올라옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-19-baekcha": { badgeLabel: "2019 야생백차 맞춤 세팅", temp: "88°C", ratio: 20, rinse: "1회 · 4초", pours: [14, 15, 18, 24, 32, 44, 60, 80], tip: "야생 고차수 잎으로 만든 2019 야생백차는 88°C에서 은은하게 내려야 마른 과일·꿀·건초 향과 부드러운 단맛이 맑습니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-def-tea-19-22-baekcha": { badgeLabel: "19미 22정선 백차 맞춤 세팅", temp: "94°C", ratio: 20, rinse: "1회 · 4초", pours: [12, 14, 18, 24, 32, 44, 60, 80], tip: "2019년 잎을 2022년에 정선한 백차는 잎이 익어 94°C에서 마른 과일·약초 향과 금빛 탕색, 긴 단맛이 진하게 나옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-ow-22-seokgabaekcha": { badgeLabel: "2022 석가백차 공미 맞춤 세팅", temp: "93°C", ratio: 20, rinse: "1회 · 4초", pours: [12, 14, 18, 24, 32, 44, 60, 80], tip: "공미는 잎과 싹이 섞여 93°C에서 마른 과일·꿀·건초 향과 부드러운 단맛이 균형 있게 나옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-yulin-mudan": { badgeLabel: "우림고수차 고수모란백차 맞춤 세팅", temp: "92°C", ratio: 20, rinse: "생략 · 3초", pours: [13, 15, 18, 24, 32, 44, 60, 80], tip: "일아일엽 백모란은 92°C에서 세차를 짧게 하고 우리면 맑고 달큰한 밀향·꽃향과 부드러운 목넘김이 살아납니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-seolguk": { badgeLabel: "설국 맞춤 세팅", temp: "87°C", ratio: 80, rinse: "생략", pours: [30, 40, 50, 65, 85], tip: "설국 단독 우림은 87°C로 은은한 국화향과 깔끔한 단맛을 냅니다. 국보이(숙차) 블렌딩 황금비율은 숙차 5~6g에 설국 2~3송이 — 많이 넣으면 국화향이 숙차를 덮습니다.", note: "단독 우림 87°C · 국보이 블렌딩 황금비율: 숙차 5~6g + 설국 2~3송이", vessel: "gaiwan", vesselLabel: "개완" },
+
+    /* ── 홍차 (6종) ── */
+    "tn-musim-20-yasaeng-hong": { badgeLabel: "2020 야생고수홍 맞춤 세팅", temp: "89°C", ratio: 20, rinse: "생략", pours: [10, 12, 15, 20, 28, 38, 52, 68], tip: "임창 대설산계 야생고수홍은 89°C에서 짧게 끊어야 금홍색 탕과 진한 과일향, 산야 기운이 떫지 않게 살아납니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-musim-23-jinggu-hong": { badgeLabel: "2023 경곡고수홍 맞춤 세팅", temp: "88°C", ratio: 20, rinse: "생략", pours: [10, 12, 15, 20, 28, 38, 52, 68], tip: "경곡 고수홍은 88°C에서 부드럽게 내려야 꿀향과 맑은 과일 단맛이 떫음 없이 깔끔하게 올라옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-22-keemun-hong": { badgeLabel: "2022 명전특급 기문홍차 맞춤 세팅", temp: "91°C", ratio: 20, rinse: "생략", pours: [12, 14, 18, 24, 32, 44, 60, 80], tip: "기문홍은 91°C에서 난향·장미·과일향과 부드러운 단맛이 고루 열립니다. 세차 없이 첫 포부터 향을 담습니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-taiwan-dingji-hongcha": { badgeLabel: "대만 정극홍차 맞춤 세팅", temp: "92°C", ratio: 20, rinse: "생략", pours: [12, 14, 18, 24, 32, 44, 60, 80], tip: "대만 정극홍차는 92°C에서 진하고 둥근 밀향과 깔끔한 단맛이 나옵니다. 92°C를 넘기면 떫음이 먼저 올라옵니다.", vessel: "gaiwan", vesselLabel: "개완" },
+    "tn-fm-royal": { badgeLabel: "포트넘 앤 메이슨 로얄 블렌드 맞춤 세팅", temp: "97°C", ratio: 50, rinse: "생략", pours: [150, 180, 210], tip: "아삼+실론 로얄 블렌드는 97°C 티포트에서 2분 30초로 한 번에 우려 찻잎을 건져야 몰티함과 꿀 같은 바디가 깔끔합니다. 밀크티는 3분 30초로 진하게 우린 뒤 따뜻한 우유를 1/3 넣습니다.", vessel: "pot", ml: 300, vesselLabel: "티포트", western: true },
+    "tn-fm-afternoon": { badgeLabel: "포트넘 앤 메이슨 애프터눈 블렌드 맞춤 세팅", temp: "96°C", ratio: 50, rinse: "생략", pours: [150, 165, 180], tip: "실론 저지대·고지대 블렌드인 애프터눈은 96°C에서 2분 30초로 가볍게 우려야 산뜻한 바디가 살고 떫지 않습니다. 밀크티는 3분으로 조금 길게 우립니다.", vessel: "pot", ml: 300, vesselLabel: "티포트", western: true },
+
+    /* ── 우롱 · 암차 (4종) ── */
+    "tn-laocong-shuixian": { badgeLabel: "무이암차 노총수선 맞춤 세팅", temp: "100°C", ratio: 16, rinse: "1회 · 5초", pours: [6, 6, 7, 9, 12, 16, 22, 30, 40, 55], tip: "노총수선은 100°C 고온에서 6초로 빠르게 출수해야 이끼·목질향(총운)과 둥근 탕감, 암운이 선명합니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-wuyistar-rougui": { badgeLabel: "무이성 무이육계 맞춤 세팅", temp: "100°C", ratio: 16, rinse: "1회 · 5초", pours: [5, 6, 7, 8, 10, 13, 18, 25, 35, 48], tip: "무이육계는 100°C에서 6초로 짧게 빼야 계피처럼 알싸한 향과 패기 있는 암운이 살고, 길게 두면 쓴맛이 앞섭니다.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-wuyi-dahongpao": { badgeLabel: "무이암차 대홍포 맞춤 세팅", temp: "99°C", ratio: 16, rinse: "1회 · 5초", pours: [6, 6, 7, 9, 12, 16, 22, 30, 42, 55], tip: "대홍포는 99°C에서 6초 고온 빠른 출수로 구운 향과 균형 잡힌 암운, 부드러운 단맛을 담습니다. 뚜껑을 덮어 뜸을 들이지 마십시오.", vessel: "yixing", vesselLabel: "자사호" },
+    "tn-yunling-baya": { badgeLabel: "운령팔아 맞춤 세팅", temp: "98°C", ratio: 17, rinse: "1회 · 5초", pours: [5, 6, 7, 9, 12, 16, 22, 32, 45, 60], tip: "농향형 운령팔아는 98°C에서 6초로 빠르게 출수해야 구운 향과 깊은 난향, 단맛이 균형 있게 이어집니다.", vessel: "yixing", vesselLabel: "자사호" },
+  };
   const VESSELS = [
     { id:"gaiwan", name:"개완", note:"향(香氣)을 선명하게 느끼기 좋습니다. 손잡이 테두리를 피해 출수하십시오." },
     { id:"yixing", name:"자사호", note:"보온력이 좋아 노차·숙차·암차의 탕감을 둥글고 묵직하게 모아 줍니다." },
     { id:"easy", name:"표일배", note:"일정 시간 뒤 버튼으로 한 번에 거를 수 있어 초보자도 농도 실패가 적습니다." },
-    { id:"pot", name:"티포트", note:"용량이 크므로 차 잎을 조금 줄이고(1:25~1:30) 1~2분씩 넉넉히 우려내십시오." }
+    { id:"pot", name:"티포트", note:"용량이 크므로 차 잎을 조금 줄이고(1:30) 1분 30초씩 넉넉히 우려내십시오." }
   ];
 
   let startModePref = localStorage.getItem("brew:start_mode") || "last";
@@ -11156,8 +11285,8 @@
       return String(n);
     });
   }
-  function teaTempNow(T) { const t = activeTeaTasteTune(); return shiftTeaTemp(T.temp, t ? (t.tempDelta || 0) : 0); }
-  function teaInfusionsNow(T) { const t = activeTeaTasteTune(); const d = t ? (t.timeDelta || 0) : 0; return T.infusions.map(sec => Math.max(3, Math.round(Number(sec) + d))); }
+  function teaTempNow(T) { if (window.__brewTeaSharePreview) return T.temp; const t = activeTeaTasteTune(); return shiftTeaTemp(T.temp, t ? (t.tempDelta || 0) : 0); }
+  function teaInfusionsNow(T) { const base = T.infusions || []; if (window.__brewTeaSharePreview) return base.map(sec => Math.max(3, Math.round(Number(sec)))); const t = activeTeaTasteTune(); const d = t ? (t.timeDelta || 0) : 0; return base.map(sec => Math.max(3, Math.round(Number(sec) + d))); }
   function teaLatestTasteRec(keys) {
     const store = loadTeaTasteLearn();
     let best = null;
@@ -11204,6 +11333,7 @@
     if (teaTune && keys.indexOf(teaTune.key) >= 0) { teaTune = null; saveTeaTune(); }
   }
   function teaTasteBannerInfo() {
+    if (window.__brewTeaSharePreview) return null;
     const T = curTeaObj();
     const keys = teaTuneKeys(T, teaActiveTeaName || T.name);
     const rec = teaLatestTasteRec(keys);
@@ -11311,7 +11441,7 @@
     const infList = teaInfusionsNow(T);
     const leafG = (teaMl / teaRatio).toFixed(1);
     return {
-      v: 1, mode: "tea", teaName: teaActiveTeaName || T.name, teaTypeId: T.id, teaTypeName: T.name,
+      v: 1, mode: "tea", teaName: curTeaDisplayName(), teaTypeId: T.id, teaTypeName: T.name,
       vesselId: V.id, vesselName: V.name, ml: teaMl, ratio: teaRatio, leaf: leafG,
       temp: teaTempNow(T), baseTemp: T.temp, rinse: T.rinse, infusions: infList, baseInfusions: T.infusions.slice(),
       tune: tune ? { tempDelta: tune.tempDelta || 0, timeDelta: tune.timeDelta || 0, summary: tune.summary || "", tasteLabel: tune.label || "" } : { tempDelta: 0, timeDelta: 0 },
@@ -11319,7 +11449,39 @@
     };
   }
 
-  function curTeaObj() { return TEA_TYPES.find(t => t.id === teaTypeId) || TEA_TYPES[0]; }
+  function curTeaBaseObj() { return TEA_TYPES.find(t => t.id === teaTypeId) || TEA_TYPES[0]; }
+  function curTeaDisplayName() {
+    const prev = window.__brewTeaSharePreview;
+    if (prev && prev.mode === "tea" && prev.name) return prev.name;
+    return teaActiveTeaName || curTeaObj().name;
+  }
+  function curTeaObj() {
+    const base = TEA_TYPES.find(t => t.id === teaTypeId) || TEA_TYPES[0];
+    const prev = window.__brewTeaSharePreview;
+    if (prev && prev.mode === "tea") {
+      return Object.assign({}, base, {
+        temp: prev.temp || base.temp,
+        rinse: (prev.rinse != null && prev.rinse !== "") ? prev.rinse : base.rinse,
+        infusions: (Array.isArray(prev.pours) && prev.pours.length) ? prev.pours.map(Number) : base.infusions,
+        tip: prev.tip || base.tip,
+        western: (prev.western != null) ? !!prev.western : !!base.western,
+        recVessel: prev.vessel || base.recVessel,
+        preset: prev, presetName: prev.name || base.name, isPreview: true
+      });
+    }
+    const c = teaCellarFindSelected();
+    const p = c ? (TEA_CELLAR_PRESETS[String(c.id)] || (c.preset && typeof c.preset === "object" ? c.preset : null)) : null;
+    if (!p) return base;
+    return Object.assign({}, base, {
+      temp: p.temp || base.temp,
+      rinse: (p.rinse != null && p.rinse !== "") ? p.rinse : base.rinse,
+      infusions: (Array.isArray(p.pours) && p.pours.length) ? p.pours.map(Number) : base.infusions,
+      tip: p.tip || base.tip,
+      western: (p.western != null) ? !!p.western : !!base.western,
+      recVessel: p.vessel || base.recVessel,
+      preset: p, presetName: c.name
+    });
+  }
   function curVesselObj() { return VESSELS.find(v => v.id === teaVesselId) || VESSELS[0]; }
   function fmtTeaSec(s) {
     const n = Math.max(0, Math.round(Number(s) || 0));
@@ -11536,11 +11698,13 @@
       b.onclick = () => {
         if (on) { teaActiveCellarId = ""; teaActiveTeaName = ""; }
         else {
+          window.__brewTeaSharePreview = null;
           teaActiveCellarId = c.id;
           teaActiveTeaName = c.name;
           teaTypeId = c.type || teaTypeId;
           try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
           teaRevealSelectedType();
+          teaApplyPresetToState(c);
         }
         teaInfIdx = 0;
         teaCheckedPours = [];
@@ -11630,27 +11794,33 @@
   function renderTeaBrew() {
     renderTeaQuickBar();
     renderTeaSelBadge();
+    renderTeaShareGuestBar();
+    renderTeaPresetCard();
     if (typeof renderTeaTasteBanner === "function") renderTeaTasteBanner();
     const T = curTeaObj();
     const V = curVesselObj();
-    const rList = T.western ? [80, 60, 45] : [25, 20, 15];
+    const trPreset = (T.preset && Number(T.preset.ratio) > 0) ? Number(T.preset.ratio) : 0;
+    let rList, rLabels;
+    if (trPreset) {
+      if (trPreset >= 40) rList = [Math.round(trPreset * 1.3), trPreset, Math.max(8, Math.round(trPreset * 0.7))];
+      else rList = [trPreset + 4, trPreset, Math.max(10, trPreset - 4)];
+      rLabels = ["연하게", "추천", "진하게"];
+    } else {
+      rList = T.western ? [80, 60, 45] : [25, 20, 15];
+      rLabels = ["연하게", "표준", "진하게"];
+    }
     if (rList.indexOf(teaRatio) < 0) teaRatio = rList[1];
-    const rpWrap = document.getElementById("teaRatioPills");
-    if (rpWrap) {
-      const rLabels = ["연하게", "표준", "진하게"];
-      rpWrap.innerHTML = "";
+    const trg = document.getElementById("teaRatioGrid");
+    if (trg) {
+      trg.innerHTML = "";
       rList.forEach((rv, i) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ratio-pill" + (teaRatio === rv ? " active" : "");
         b.dataset.tratio = String(rv);
+        b.style.textAlign = "center";
         b.textContent = "1:" + rv + " " + rLabels[i];
-        b.onclick = () => {
-          teaRatio = rv;
-          try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch (e) {}
-          renderTeaBrew();
-        };
-        rpWrap.appendChild(b);
+        trg.appendChild(b);
       });
     }
     const tg = document.getElementById("teaTypeGrid");
@@ -11744,7 +11914,7 @@
     if (sl) sl.textContent = (teaInfIdx + 1) + (T.western ? "차 · " : "포 · ") + (curSec >= 60 ? Math.floor(curSec/60) + "분" + (curSec%60 ? (curSec%60)+"초" : "") : curSec + "초");
 
     const tsTitle = document.getElementById("tsTitle");
-    if (tsTitle) tsTitle.textContent = teaActiveTeaName || T.name;
+    if (tsTitle) tsTitle.textContent = curTeaDisplayName();
     const tsSub = document.getElementById("tsSub");
     if (tsSub) tsSub.textContent = V.name + " · " + teaMl + "ml · " + leafG + "g (1:" + teaRatio + ")";
     const tsTemp = document.getElementById("tsTemp"); if (tsTemp) tsTemp.textContent = effTemp;
@@ -11814,7 +11984,7 @@
       tShare.addEventListener("click", () => {
         const snap = buildTeaShareSnapshot();
         const url = "https://kkwe1074-dev.github.io/coffee-brewing/?share=" + brewShareEncode(snap);
-        brewShareUrl(url, "차 우림 레시피 · " + (teaActiveTeaName || curTeaObj().name), window.__brewShareSummaryHtml ? window.__brewShareSummaryHtml(snap) : "");
+        brewShareUrl(url, "차 우림 레시피 · " + curTeaDisplayName(), window.__brewShareSummaryHtml ? window.__brewShareSummaryHtml(snap) : "");
       });
     }
   }
@@ -11862,11 +12032,13 @@
     useBtn.style.cssText = "padding:6px 11px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px";
     useBtn.innerHTML = svgIcon("teacup") + "<span>이 차로 우리기</span>";
     useBtn.onclick = () => {
+      window.__brewTeaSharePreview = null;
       teaTypeId = T.id;
       teaActiveCellarId = c.id;
       teaActiveTeaName = c.name;
       try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
       teaRevealSelectedType();
+      teaApplyPresetToState(c);
       teaInfIdx = 0;
       teaCheckedPours = [];
       teaRinseDone = false;
@@ -11903,7 +12075,13 @@
       renderTeaCellar();
       renderTeaBrew();
     };
-    row.appendChild(useBtn); row.appendChild(editBtn); row.appendChild(delBtn);
+    const shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "tm-btn tea-cellar-share-btn";
+    shareBtn.style.cssText = "padding:6px 11px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px";
+    shareBtn.innerHTML = svgIcon("share") + "<span>우림법 공유</span>";
+    shareBtn.onclick = () => teaShareCellar(c);
+    row.appendChild(useBtn); row.appendChild(shareBtn); row.appendChild(editBtn); row.appendChild(delBtn);
     art.appendChild(row);
     return art;
   }
@@ -12569,6 +12747,313 @@
     renderTeaBrew();
   };
 
+
+  /* ── 🍵 찻장 맞춤 세팅 적용 · 맞춤 카드 · 우림법 공유 (v1.9.37) ── */
+  function teaPresetOfCellar(c) {
+    if (!c) return null;
+    const byId = TEA_CELLAR_PRESETS[String(c.id)];
+    if (byId) return byId;
+    if (c.preset && typeof c.preset === "object") return c.preset;
+    return null;
+  }
+  function teaApplyPresetToState(c) {
+    const p = teaPresetOfCellar(c);
+    if (!p) return;
+    if (Number(p.ratio) > 0) {
+      teaRatio = Number(p.ratio);
+      try { localStorage.setItem("tea:ratio", String(teaRatio)); } catch (e) {}
+    }
+    if (p.vessel && VESSELS.some(v => v.id === p.vessel)) {
+      teaVesselId = p.vessel;
+      try { localStorage.setItem("tea:vessel", teaVesselId); } catch (e) {}
+    }
+    if (Number(p.ml) > 0) {
+      teaMl = Math.min(500, Math.max(60, Math.round(Number(p.ml))));
+      teaVesselMlMap[teaVesselId] = teaMl;
+      try { localStorage.setItem("tea:ml", String(teaMl)); localStorage.setItem("tea:vessel_ml", JSON.stringify(teaVesselMlMap)); } catch (e) {}
+    } else if (p.vessel && teaVesselMlMap[teaVesselId]) {
+      teaMl = teaVesselMlMap[teaVesselId];
+      try { localStorage.setItem("tea:ml", String(teaMl)); } catch (e) {}
+    }
+  }
+  function teaPresetSubline(p) {
+    const r = Number(p.ratio) || 20;
+    const vLabel = p.vesselLabel || (p.western ? "티포트" : "개완");
+    const baseMl = Number(p.ml) > 0 ? Number(p.ml) : 100;
+    const leaf = Math.round((baseMl / r) * 10) / 10;
+    return [p.temp || "", "1:" + r, "세차 " + (p.rinse || "생략"), vLabel + " " + baseMl + "ml 기준 " + leaf.toFixed(1) + "g"].join(" · ");
+  }
+  function renderTeaShareGuestBar() {
+    const host = document.getElementById("teaShareGuestBar");
+    if (!host) return;
+    host.innerHTML = "";
+    const prev = window.__brewTeaSharePreview;
+    if (!prev || prev.mode !== "tea") { host.classList.add("hide"); return; }
+    host.classList.remove("hide");
+    const box = document.createElement("div");
+    box.className = "tea-share-guest";
+    box.id = "teaShareGuestBox";
+    const ico = document.createElement("span");
+    ico.className = "tsg-ico";
+    ico.innerHTML = svgIcon("share");
+    const body = document.createElement("div");
+    body.className = "tsg-body";
+    const t1 = document.createElement("div");
+    t1.className = "tsg-title";
+    t1.textContent = "공유받은 우림법";
+    const t2 = document.createElement("div");
+    t2.className = "tsg-sub";
+    t2.textContent = "공유받은 이 차 1종만 미리 보기로 열었습니다. 내 찻장 목록은 그대로 비공개입니다.";
+    body.appendChild(t1); body.appendChild(t2);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "teaShareSaveBtn";
+    btn.className = "tsg-save";
+    btn.textContent = "로그인해서 내 찻장에 담기";
+    btn.onclick = () => {
+      let authed = !!window.__brewAuthedEmail;
+      if (!authed) {
+        try {
+          const g = document.getElementById("authGate");
+          authed = !!localStorage.getItem("brew:allow") && !(g && g.classList.contains("on"));
+        } catch (e) {}
+      }
+      if (authed) {
+        if (window.__brewTeaShareSave) window.__brewTeaShareSave();
+      } else {
+        window.__brewTeaSharePendingSave = true;
+        if (window.__brewShowAuthGate) window.__brewShowAuthGate("공유받은 차를 내 찻장에 담으려면 로그인해 주십시오.");
+      }
+    };
+    box.appendChild(ico); box.appendChild(body); box.appendChild(btn);
+    host.appendChild(box);
+  }
+  function renderTeaPresetCard() {
+    const host = document.getElementById("teaPresetCard");
+    if (!host) return;
+    host.innerHTML = "";
+    const prev = window.__brewTeaSharePreview;
+    const c = prev ? null : teaCellarFindSelected();
+    const p = prev ? prev : teaPresetOfCellar(c);
+    if (!p || (!prev && !c)) { host.classList.add("hide"); return; }
+    const name = prev ? (prev.name || "공유받은 차") : c.name;
+    host.classList.remove("hide");
+    const card = document.createElement("div");
+    card.className = "tea-preset-card";
+    card.id = "teaPresetCardInner";
+    const head = document.createElement("div");
+    head.className = "tpc-head";
+    const ico = document.createElement("span");
+    ico.className = "tpc-ico";
+    ico.innerHTML = svgIcon("sparkles");
+    const body = document.createElement("div");
+    body.className = "tpc-body";
+    const badge = document.createElement("div");
+    badge.className = "tpc-badge";
+    badge.id = "teaPresetBadge";
+    badge.textContent = p.badgeLabel || (name + " 맞춤 세팅");
+    const sub = document.createElement("div");
+    sub.className = "tpc-sub";
+    sub.id = "teaPresetSub";
+    sub.textContent = teaPresetSubline(p);
+    body.appendChild(badge); body.appendChild(sub);
+    const sh = document.createElement("button");
+    sh.type = "button";
+    sh.id = "teaPresetShareBtn";
+    sh.className = "tpc-share";
+    sh.innerHTML = svgIcon("share") + "<span>우림법 공유</span>";
+    sh.onclick = () => { if (prev) teaSharePayload(prev); else teaShareCellar(c); };
+    head.appendChild(ico); head.appendChild(body); head.appendChild(sh);
+    card.appendChild(head);
+    if (p.tip) {
+      const tip = document.createElement("div");
+      tip.className = "tpc-tip";
+      tip.id = "teaPresetTip";
+      tip.textContent = p.tip;
+      card.appendChild(tip);
+    }
+    if (p.note) {
+      const nt = document.createElement("div");
+      nt.className = "tpc-note";
+      nt.id = "teaPresetNote";
+      nt.textContent = p.note;
+      card.appendChild(nt);
+    }
+    host.appendChild(card);
+  }
+  function teaFmtPourSec(sec) {
+    const n = Math.round(Number(sec) || 0);
+    if (n >= 60) return Math.floor(n / 60) + "m" + (n % 60 ? (n % 60) + "s" : "");
+    return n + "s";
+  }
+  function teaSharePayloadForCellar(c) {
+    const T = TEA_TYPES.find(t => t.id === c.type) || TEA_TYPES[0];
+    const p = teaPresetOfCellar(c);
+    const base = p || { temp: T.temp, ratio: 20, rinse: T.rinse, pours: T.infusions.slice(), tip: T.tip, note: "", vessel: T.recVessel, western: !!T.western };
+    return {
+      v: 1, mode: "tea", name: c.name, type: T.id, typeName: T.name,
+      temp: base.temp || T.temp, ratio: Number(base.ratio) || 20, rinse: base.rinse || "생략",
+      pours: Array.isArray(base.pours) ? base.pours.map(Number) : (T.infusions || []).slice(),
+      tip: base.tip || T.tip, note: base.note || c.note || "",
+      badgeLabel: base.badgeLabel || (c.name + " 맞춤 세팅"),
+      vessel: base.vessel || T.recVessel, ml: Number(base.ml) || 0, vesselLabel: base.vesselLabel || "",
+      western: !!base.western
+    };
+  }
+  function teaSharePayload(prevPayload) {
+    if (!prevPayload) return;
+    const T = TEA_TYPES.find(t => t.id === prevPayload.type) || TEA_TYPES[0];
+    const nm = prevPayload.name || T.name;
+    const payload = {
+      v: 1, mode: "tea", name: nm, type: T.id, typeName: prevPayload.typeName || T.name,
+      temp: prevPayload.temp || T.temp, ratio: Number(prevPayload.ratio) || 20, rinse: prevPayload.rinse || "생략",
+      pours: Array.isArray(prevPayload.pours) ? prevPayload.pours.map(Number) : T.infusions.slice(),
+      tip: prevPayload.tip || T.tip, note: prevPayload.note || "",
+      badgeLabel: prevPayload.badgeLabel || (nm + " 맞춤 세팅"),
+      vessel: prevPayload.vessel || T.recVessel, ml: Number(prevPayload.ml) || 0, vesselLabel: prevPayload.vesselLabel || "",
+      western: !!prevPayload.western
+    };
+    teaSharePageOpen(payload);
+  }
+  function teaShareTextOf(p, url) {
+    const lines = [];
+    lines.push("[" + (p.name || "차") + "] 우림 가이드");
+    if (p.typeName) lines.push("종류: " + p.typeName);
+    lines.push("추천 온도: " + (p.temp || ""));
+    const r = Number(p.ratio) || 20;
+    const vLabel = p.vesselLabel || (p.western ? "티포트" : "개완");
+    const baseMl = Number(p.ml) > 0 ? Number(p.ml) : 100;
+    const leaf = Math.round((baseMl / r) * 10) / 10;
+    lines.push("비율: " + vLabel + " " + baseMl + "ml 기준 차잎 " + (leaf % 1 === 0 ? leaf.toFixed(0) : leaf.toFixed(1)) + "g (1:" + r + ")");
+    if (p.rinse) lines.push("세차: " + p.rinse);
+    if (Array.isArray(p.pours) && p.pours.length) lines.push("포수: " + p.pours.map((s, i) => (i + 1) + "포 " + teaFmtPourSec(s)).join(" → "));
+    if (p.tip) lines.push("팁: " + p.tip);
+    if (url) { lines.push(""); lines.push(url); }
+    return lines.join("\n");
+  }
+  async function teaSharePageOpen(payload) {
+    try {
+      const clean = Object.assign({}, payload);
+      delete clean.at;
+      const url = "https://kkwe1074-dev.github.io/coffee-brewing/?tea=" + window.brewShareEncode(clean);
+      const text = teaShareTextOf(clean, url);
+      window.__brewLastTeaShare = { url: url, text: text, payload: clean };
+      if (navigator.share && !window.__brewNoNativeShare) {
+        try { await navigator.share({ title: (clean.name || "차") + " 우림 가이드", text: text }); return true; }
+        catch (se) { if (se && se.name === "AbortError") return false; }
+      }
+      let copied = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (e) {}
+      window.__teaShareOpenModal(clean, text, url, copied);
+      return true;
+    } catch (e) { return false; }
+  }
+  function teaShareCellar(c) {
+    if (!c) return;
+    teaSharePageOpen(teaSharePayloadForCellar(c));
+  }
+  window.__teaShareOpenModal = function(payload, text, url, copied) {
+    try {
+      const old = document.getElementById("teaShareModal");
+      if (old) old.remove();
+      const ov = document.createElement("div");
+      ov.id = "teaShareModal";
+      ov.style.cssText = "position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.68);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px";
+      ov.innerHTML = '<div role="dialog" aria-modal="true" aria-label="우림법 공유" style="width:100%;max-width:384px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 20px 54px rgba(0,0,0,.5);color:var(--ink);font-family:inherit">'
+        + '<div style="display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;line-height:1.35">'
+        + '<span style="display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);flex:0 0 auto">' + svgIcon("share") + '</span>'
+        + '<span>우림법 공유</span></div>'
+        + '<p style="margin:9px 0 0;font-size:12px;line-height:1.55;color:var(--muted)">' + (copied ? "공유 문구를 클립보드에 복사했습니다. 받는 분께 그대로 붙여넣어 보내 주십시오." : "아래 문구를 복사해 받는 분께 보내 주십시오. 링크를 열면 로그인 없이도 이 차의 우림 가이드가 바로 열립니다.") + '</p>'
+        + '<textarea readonly id="teaShareTextBox" rows="9" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:12px;line-height:1.55;resize:none;white-space:pre-wrap"></textarea>'
+        + '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><input type="text" readonly id="teaShareLinkBox" value="' + brewEsc(url) + '" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-family:JetBrains Mono,monospace;font-size:10px">'
+        + '<button type="button" id="teaShareLinkCopy" class="tm-btn" style="flex:0 0 auto;padding:9px 11px;font-size:11.5px">링크 복사</button></div>'
+        + '<div style="display:flex;gap:8px;margin-top:12px">'
+        + '<button type="button" id="teaShareClose" class="tm-btn" style="flex:1;padding:11px 12px;font-size:13px">닫기</button>'
+        + '<button type="button" id="teaShareCopyAll" class="tm-btn pri" style="flex:1.6;padding:11px 12px;font-size:13px">문구 전체 복사</button>'
+        + '</div></div>';
+      document.body.appendChild(ov);
+      const ta = ov.querySelector("#teaShareTextBox");
+      ta.value = text;
+      const copy = async (txt, okMsg) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(txt);
+          else { ta.focus(); ta.select(); document.execCommand("copy"); }
+          if (window.brewToast) window.brewToast(okMsg || "복사했습니다.");
+        } catch (e) {
+          try { ta.focus(); ta.select(); document.execCommand("copy"); if (window.brewToast) window.brewToast(okMsg || "복사했습니다."); } catch (e2) {}
+        }
+      };
+      const close = () => ov.remove();
+      ov.querySelector("#teaShareClose").onclick = close;
+      ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+      ov.querySelector("#teaShareCopyAll").onclick = () => copy(text, "공유 문구를 복사했습니다.");
+      ov.querySelector("#teaShareLinkCopy").onclick = () => copy(url, "공유 링크를 복사했습니다.");
+    } catch (e) {}
+  };
+  window.__teaApplyPreview = function(snap) {
+    if (!snap || typeof snap !== "object") return false;
+    try {
+      const tp = TEA_TYPES.some(t => t.id === snap.type) ? snap.type : TEA_TYPES[0].id;
+      teaTypeId = tp;
+      teaActiveCellarId = "";
+      teaActiveTeaName = "";
+      teaRevealSelectedType();
+      teaTune = null;
+      if (snap.vessel && VESSELS.some(v => v.id === snap.vessel)) teaVesselId = snap.vessel;
+      if (Number(snap.ml) > 0) teaMl = Math.min(500, Math.max(60, Math.round(Number(snap.ml))));
+      else if (snap.vessel && teaVesselMlMap[teaVesselId]) teaMl = teaVesselMlMap[teaVesselId];
+      if (Number(snap.ratio) > 0) teaRatio = Math.round(Number(snap.ratio) * 10) / 10;
+      teaInfIdx = 0; teaCheckedPours = []; teaRinseDone = false;
+      resetTeaStepSec();
+      teaQtResetForTea();
+      switchTeaTab("brew");
+      renderTeaAll();
+      return true;
+    } catch (e) { return false; }
+  };
+  window.__brewTeaShareSave = function() {
+    const prev = window.__brewTeaSharePreview;
+    if (!prev || typeof prev !== "object" || prev.mode !== "tea") return false;
+    try {
+      const list = loadTeaCellar();
+      const now = Date.now();
+      const preset = {
+        temp: prev.temp || "", ratio: Number(prev.ratio) || 20, rinse: prev.rinse || "생략",
+        pours: Array.isArray(prev.pours) ? prev.pours.map(Number) : [], tip: prev.tip || "", note: prev.note || "",
+        badgeLabel: prev.badgeLabel || "", vessel: prev.vessel || "", ml: Number(prev.ml) || 0,
+        vesselLabel: prev.vesselLabel || "", western: !!prev.western
+      };
+      const tp = TEA_TYPES.some(t => t.id === prev.type) ? prev.type : "sheng_gushu";
+      const nm = prev.name || "공유받은 차";
+      let item = list.find(x => x && x.name === nm && (x.type || "") === tp);
+      if (!item) {
+        item = { id: "t-" + now, name: nm, type: tp, status: "active", note: prev.note || "", preset: preset, createdAt: now, updatedAt: now };
+        list.unshift(item);
+      } else {
+        item.preset = preset;
+        if (prev.note && !item.note) item.note = prev.note;
+        item.updatedAt = now;
+      }
+      saveTeaCellar(list);
+      window.__brewTeaSharePreview = null;
+      window.__brewTeaShareMode = false;
+      teaTypeId = tp;
+      teaActiveCellarId = item.id;
+      teaActiveTeaName = item.name;
+      try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
+      teaRevealSelectedType();
+      teaApplyPresetToState(item);
+      teaInfIdx = 0; teaCheckedPours = []; teaRinseDone = false;
+      resetTeaStepSec();
+      teaQtResetForTea();
+      try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {}
+      switchTeaTab("brew");
+      renderTeaAll();
+      if (window.brewToast) window.brewToast("내 찻장에 담았습니다. 내 찻장 탭에서 다시 꺼내 쓸 수 있습니다.", 3200);
+      return true;
+    } catch (e) { return false; }
+  };
+
   window.__brewSetAppMode = function(m) {
     if (m !== "coffee" && m !== "tea") return;
     appMode = m;
@@ -12620,6 +13105,26 @@
   initTeaQuickTimer();
   resetTeaStepSec();
   applyAppMode();
+})();
+</script>
+<script>
+(function initBrewTeaSharePreview(){
+  function qp(name) { try { return new URLSearchParams(location.search).get(name) || ""; } catch (e) { return ""; } }
+  function stripParam() { try { if (history.replaceState) history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {} }
+  var raw = qp("tea");
+  if (!raw) return;
+  var snap = null;
+  try { snap = window.brewShareDecode ? window.brewShareDecode(raw) : null; } catch (e) { snap = null; }
+  if (!snap || typeof snap !== "object" || (!snap.name && !snap.temp)) {
+    window.__brewTeaShareMode = false;
+    stripParam();
+    return;
+  }
+  snap.mode = "tea";
+  window.__brewTeaSharePreview = snap;
+  window.__brewTeaShareMode = true;
+  try { if (window.__brewSetAppMode) window.__brewSetAppMode("tea"); } catch (e) {}
+  try { if (window.__teaApplyPreview) window.__teaApplyPreview(snap); } catch (e) {}
 })();
 </script>
 <script>
