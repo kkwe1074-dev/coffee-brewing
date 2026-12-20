@@ -3344,6 +3344,13 @@
   #bsSoundBtn[data-mode="vibrate"] { color: var(--accent); border-color: var(--accent); }
   #bsSoundBtn[data-mode="off"] { opacity: .6; }
   #bsSoundBtn > .ico-svg { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; }
+  /* ===== 📳 iOS · 웹 진동 미지원 안내 (v1.9.34) ===== */
+  .bs-vib-note { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 10px 0 0; padding: 5px 7px; border-radius: 10px; border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; text-align: center; word-break: keep-all; }
+  .bs-vib-note.hide { display: none; }
+  .bs-vib-note .ico-svg { flex: 0 0 auto; width: 11px; height: 11px; }
+  .tea-qt-vibnote { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 8px 0 0; padding: 5px 7px; border-radius: 9px; border: 1px dashed rgba(252, 211, 77, .55); background: rgba(252, 211, 77, .1); color: #fcd34d; font-size: 10px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; text-align: center; word-break: keep-all; }
+  .tea-qt-vibnote.hide { display: none; }
+  .tea-qt-vibnote .ico-svg { flex: 0 0 auto; width: 11px; height: 11px; }
   @media (prefers-reduced-motion: reduce) { #teaTimerBar.pulse, .bs-timer-card.flash { animation: none !important; } }
 
 </style>
@@ -3911,7 +3918,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.33",
+            ver: "1.9.34",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4938,7 +4945,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.33</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.34</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -5346,6 +5353,7 @@
           <button type="button" id="teaQtStart" class="tm-btn pri">시작</button>
           <button type="button" id="teaQtReset" class="tm-btn">초기화</button>
         </div>
+        <div class="tea-qt-vibnote hide" id="teaQtVibNote" role="note"></div>
       </section>
     </section>
 
@@ -5430,6 +5438,7 @@
           <button class="tm-btn pri" id="bsToggleBtn" type="button">▶ 시작</button>
           <button class="tm-btn pri hide" id="bsDoneBtn" type="button">✓ 추출 완료</button>
         </div>
+        <div class="bs-vib-note hide" id="bsVibNote" role="note"></div>
         <div class="bs-confirm-bar hide" id="bsDoneConfirm">
           <span>추출을 마치고 일지에 저장하시겠습니까?</span>
           <div class="bs-confirm-acts">
@@ -5634,6 +5643,55 @@
     } catch (e) {}
     return false;
   }
+  /* ── 📳 iOS · 웹 진동 미지원 감지 (v1.9.34) ──
+     iOS Safari/WKWebView는 navigator.vibrate 자체가 없습니다. 데스크톱 브라우저는 함수가 있어도
+     진동 하드웨어가 없으므로 터치 지원 여부까지 함께 봅니다. */
+  function brewIsIOS() {
+    try {
+      var ua = (navigator.userAgent || "");
+      if (/iPad|iPhone|iPod/.test(ua)) return true;
+      if (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;
+    } catch (e) {}
+    return false;
+  }
+  function brewIsVibrateSupported() {
+    try {
+      if (brewIsIOS()) return false;
+      if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return false;
+      var touchCapable = (navigator.maxTouchPoints || 0) > 0 || ("ontouchstart" in window);
+      if (!touchCapable) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function brewVibrateUnsupportedMsg() {
+    return brewIsIOS()
+      ? "아이폰에서는 웹 진동이 지원되지 않습니다. 사파리에서는 '소리' 알림을 이용해 주십시오."
+      : "이 기기에서는 웹 진동이 지원되지 않습니다. '소리' 알림을 이용해 주십시오.";
+  }
+  function brewVibrateInlineMsg() {
+    return brewIsIOS()
+      ? "아이폰은 웹 진동이 지원되지 않습니다. '소리'를 이용해 주십시오."
+      : "이 기기에서는 웹 진동이 지원되지 않습니다. '소리'를 이용해 주십시오.";
+  }
+  function brewNotifyVibrateUnsupported() {
+    if (brewIsVibrateSupported()) return false;
+    if (window.brewToast) window.brewToast(brewVibrateUnsupportedMsg(), 3600);
+    return true;
+  }
+  function brewApplyVibNote(el, show) {
+    if (!el) return;
+    if (!show) { el.classList.add("hide"); el.textContent = ""; el.removeAttribute("data-msg"); return; }
+    var msg = brewVibrateInlineMsg();
+    if (el.getAttribute("data-msg") !== msg) {
+      el.innerHTML = svgIcon("alert") + "<span>" + brewEsc(msg) + "</span>";
+      el.setAttribute("data-msg", msg);
+    }
+    el.classList.remove("hide");
+  }
+  window.brewIsIOS = brewIsIOS;
+  window.brewIsVibrateSupported = brewIsVibrateSupported;
+  window.brewNotifyVibrateUnsupported = brewNotifyVibrateUnsupported;
+  window.brewApplyVibNote = brewApplyVibNote;
   window.BREW_ALERT_VIB = BREW_ALERT_VIB;
   window.brewAlertEnsureAudio = brewAlertEnsureAudio;
   window.brewAlertChime = brewAlertChime;
@@ -9150,6 +9208,7 @@
     bsSoundBtn.dataset.mode = soundMode;
     bsSoundBtn.title = "알림 방식: " + soundModeLabel(soundMode) + " (누르면 소리 → 진동 → 꺼짐 순서로 바뀝니다)";
     bsSoundBtn.style.opacity = soundMode === "off" ? "0.65" : "1";
+    if (window.brewApplyVibNote) window.brewApplyVibNote(document.getElementById("bsVibNote"), soundMode === "vibrate" && !window.brewIsVibrateSupported());
   }
   function saveSoundMode() {
     try {
@@ -9204,6 +9263,7 @@
         brewAlertChime(880, "step");
       } else if (soundMode === "vibrate") {
         brewAlertVibrate(BREW_ALERT_VIB.pre);
+        if (window.brewNotifyVibrateUnsupported) window.brewNotifyVibrateUnsupported();
       }
     });
   }
@@ -11237,6 +11297,7 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    if (window.brewApplyVibNote) window.brewApplyVibNote(document.getElementById("teaQtVibNote"), teaQtMode === "vibrate" && !window.brewIsVibrateSupported());
   }
   function initTeaQuickTimer() {
     const icoHost = document.getElementById("teaQtIco");
@@ -11249,6 +11310,7 @@
         teaQtSaveMode();
         if (teaQtMode === "vibrate") {
           brewAlertVibrate(BREW_ALERT_VIB.pre);
+          if (window.brewNotifyVibrateUnsupported) window.brewNotifyVibrateUnsupported();
         } else {
           brewAlertEnsureAudio();
           brewAlertChime(880, "step");
