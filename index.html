@@ -3351,6 +3351,103 @@
   .tea-qt-vibnote { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 8px 0 0; padding: 5px 7px; border-radius: 9px; border: 1px dashed rgba(252, 211, 77, .55); background: rgba(252, 211, 77, .1); color: #fcd34d; font-size: 10px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; text-align: center; word-break: keep-all; }
   .tea-qt-vibnote.hide { display: none; }
   .tea-qt-vibnote .ico-svg { flex: 0 0 auto; width: 11px; height: 11px; }
+  /* ===== ⚖️ 밸런스·가공 요약 바 포인트 강조 (v1.9.35) ===== */
+  :root {
+    --tune-accent: #e0a94f;
+    --tune-accent-rgb: 224, 169, 79;
+    --tune-ink: #f7ddb0;
+    --tune-pill-ink: #1a1208;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tune-accent: #e6b166;
+      --tune-accent-rgb: 230, 177, 102;
+      --tune-ink: #f8e0b6;
+      --tune-pill-ink: #1a1208;
+    }
+  }
+  .tune-bar {
+    margin-top: 8px;
+    padding: 8px 10px 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--tune-accent-rgb), .58);
+    background: linear-gradient(90deg, rgba(var(--tune-accent-rgb), .20), rgba(var(--tune-accent-rgb), .07));
+    box-shadow: inset 2px 0 0 var(--tune-accent), 0 1px 6px rgba(0, 0, 0, .18);
+  }
+  .tune-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    min-height: 22px;
+  }
+  .tune-summary {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--tune-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .tune-summary .ico-inline { gap: 4px; }
+  .tune-summary .ico-svg { color: var(--tune-accent); }
+  .tune-summary .ts-sep { opacity: .7; color: var(--tune-accent); margin: 0 4px; }
+  .tune-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .tune-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--tune-accent);
+    color: var(--tune-pill-ink);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+  }
+  .tune-bar.open .tune-pill {
+    background: transparent;
+    color: var(--tune-accent);
+    box-shadow: inset 0 0 0 1px var(--tune-accent);
+  }
+  .tune-help {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--tune-accent-rgb), .6);
+    background: rgba(var(--tune-accent-rgb), .12);
+    color: var(--tune-accent);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .tune-body {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(var(--tune-accent-rgb), .24);
+  }
+  @media (hover: hover) {
+    .tune-head:hover .tune-pill { filter: brightness(1.06); }
+    .tune-bar.open .tune-head:hover .tune-pill { filter: brightness(1.12); }
+    .tune-help:hover { background: rgba(var(--tune-accent-rgb), .22); }
+  }
+  .tune-head:active .tune-pill,
+  .tune-help:active { transform: scale(.96); }
   @media (prefers-reduced-motion: reduce) { #teaTimerBar.pulse, .bs-timer-card.flash { animation: none !important; } }
 
 </style>
@@ -3918,7 +4015,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.34",
+            ver: "1.9.35",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4631,15 +4728,15 @@
               <button class="roast-chip" data-roast="gesha" type="button"><span class="roast-dot"></span>GEISHA</button>
             </div>
           </div>
-          <div id="tuneBarWrap" style="margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
-            <div id="tuneToggleHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer">
-              <span id="tuneSummary" style="font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">밸런스 (기본) · 가공 기본</span>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-                <span id="tuneToggleChevron" style="font-size:10.5px;font-weight:700;color:var(--muted)">변경 ▾</span>
-                <button type="button" id="brewBalanceHelpBtn" aria-label="밸런스·가공 맞춤 안내" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;line-height:1">?</button>
+          <div id="tuneBarWrap" class="tune-bar">
+            <div id="tuneToggleHead" class="tune-head">
+              <span id="tuneSummary" class="tune-summary">밸런스 (기본) · 가공 기본</span>
+              <div class="tune-actions">
+                <span id="tuneToggleChevron" class="tune-pill">변경 ▾</span>
+                <button type="button" id="brewBalanceHelpBtn" class="tune-help" aria-label="밸런스·가공 맞춤 안내">?</button>
               </div>
             </div>
-            <div id="tuneBody" style="display:none;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)">
+            <div id="tuneBody" class="tune-body">
               <div id="balanceBtns" style="display:flex;gap:5px;flex-wrap:wrap" role="group" aria-label="추출 밸런스">
                 <button type="button" class="ratio-pill active" data-bal="clean" data-ico="balance">밸런스 (기본)</button>
                 <button type="button" class="ratio-pill" data-bal="sweet" data-ico="honey">단맛+</button>
@@ -4945,7 +5042,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.34</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.35</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -8224,12 +8321,14 @@
       }
     }
     window.__brewSyncTuneUi = syncTuneUi;
+    const wrapEl = document.getElementById("tuneBarWrap");
     if (head && body) {
       head.addEventListener("click", (e) => {
         if (e.target.closest("#brewBalanceHelpBtn")) return;
         const open = body.style.display === "flex";
         body.style.display = open ? "none" : "flex";
         if (chevEl) chevEl.textContent = open ? "변경 ▾" : "접기 ▴";
+        if (wrapEl) wrapEl.classList.toggle("open", !open);
       });
     }
     if (balWrap) balWrap.addEventListener("click", (e) => {
