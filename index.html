@@ -4579,7 +4579,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.40",
+            ver: "1.9.41",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5646,7 +5646,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.40</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.41</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -7940,6 +7940,7 @@
         tmBaseMs += Date.now() - tmStartTs;
         tmRunning = false;
         if (tmInt) { clearInterval(tmInt); tmInt = null; }
+        wakeRelease();
         pausedForConfirm = true;
         renderTimer();
       } else {
@@ -7956,6 +7957,7 @@
         tmStartTs = Date.now();
         tmRunning = true;
         tmInt = setInterval(renderTimer, 200);
+        wakeAcquire();
         renderTimer();
       }
     });
@@ -9871,6 +9873,87 @@
   let tmStartTs = 0;
   let tmInt = null;
 
+  /* ── 💡 추출 타이머 화면 꺼짐 방지 (Screen Wake Lock API · v1.9.41) ──
+     시작·계속 → wakeLock.request("screen") / 일시정지·초기화·완료·집중 모드 닫기·차 우림 전환 → release()
+     화면 복귀(visibilitychange) 시 추출 중이면 자동 재요청. 미지원 브라우저·거부 에러는 조용히 무시합니다. */
+  let wakeSentinel = null;
+  let wakeWanted = false;
+  let wakeRequesting = false;
+
+  function wakeLockSupported() {
+    try { return !!(navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function"); } catch (e) { return false; }
+  }
+  function wakeRequest() {
+    if (!wakeWanted) return;
+    try {
+      if (!wakeLockSupported()) return;
+      if (wakeRequesting) return;
+      if (wakeSentinel && !wakeSentinel.released) return;
+      wakeSentinel = null;
+      wakeRequesting = true;
+      const p = navigator.wakeLock.request("screen");
+      if (!p || typeof p.then !== "function") { wakeRequesting = false; return; }
+      p.then(function (sentinel) {
+        wakeRequesting = false;
+        if (!wakeWanted) {
+          try {
+            if (sentinel && typeof sentinel.release === "function") {
+              const r = sentinel.release();
+              if (r && typeof r.catch === "function") r.catch(function () {});
+            }
+          } catch (e) {}
+          return;
+        }
+        wakeSentinel = sentinel;
+        try {
+          sentinel.addEventListener("release", function () {
+            if (wakeSentinel === sentinel) wakeSentinel = null;
+          });
+        } catch (e) {}
+      }).catch(function () {
+        wakeRequesting = false;
+        wakeSentinel = null;
+      });
+    } catch (e) {
+      wakeRequesting = false;
+    }
+  }
+  function wakeAcquire() {
+    wakeWanted = true;
+    wakeRequest();
+  }
+  function wakeRelease() {
+    wakeWanted = false;
+    try {
+      const sentinel = wakeSentinel;
+      wakeSentinel = null;
+      if (sentinel && !sentinel.released && typeof sentinel.release === "function") {
+        const r = sentinel.release();
+        if (r && typeof r.catch === "function") r.catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function wakeResumeIfActive() {
+    if (tmRunning || tmPrepLeft > 0) wakeAcquire();
+  }
+  document.addEventListener("visibilitychange", function () {
+    try {
+      if (document.visibilityState !== "visible") return;
+      if (!wakeWanted) return;
+      if (!wakeLockSupported()) return;
+      if (wakeSentinel && !wakeSentinel.released) return;
+      wakeSentinel = null;
+      wakeRequest();
+    } catch (e) {}
+  });
+  window.__brewWakeLock = {
+    acquire: wakeAcquire,
+    release: wakeRelease,
+    resumeIfActive: wakeResumeIfActive,
+    isWanted: function () { return wakeWanted; },
+    isHeld: function () { return !!(wakeSentinel && !wakeSentinel.released); }
+  };
+
   function currentTimerSec() {
     const ms = tmRunning ? (tmBaseMs + (Date.now() - tmStartTs)) : tmBaseMs;
     return Math.floor(Math.max(0, ms) / 1000);
@@ -10211,18 +10294,22 @@
     if (tmPrepLeft > 0) {
       tmPrepLeft = 0;
       if (tmInt) { clearInterval(tmInt); tmInt = null; }
+      wakeRelease();
     } else if (tmRunning) {
       tmBaseMs += Date.now() - tmStartTs;
       tmRunning = false;
       if (tmInt) { clearInterval(tmInt); tmInt = null; }
+      wakeRelease();
     } else if (tmBaseMs === 0) {
       tmPrepLeft = 5;
       tmPrepEndTs = Date.now() + 5000;
       tmInt = setInterval(renderTimer, 100);
+      wakeAcquire();
     } else {
       tmStartTs = Date.now();
       tmRunning = true;
       tmInt = setInterval(renderTimer, 200);
+      wakeAcquire();
     }
     renderTimer();
   }
@@ -10231,6 +10318,7 @@
     tmRunning = false;
     tmBaseMs = 0;
     if (tmInt) { clearInterval(tmInt); tmInt = null; }
+    wakeRelease();
     renderTimer();
   }
 
@@ -10242,6 +10330,7 @@
         tmPrepLeft = 0;
         tmStartTs = Date.now();
         tmRunning = true;
+        wakeAcquire();
       } else {
         tmPrepLeft = remSec;
         const txt = "00:0" + remSec;
@@ -10298,6 +10387,7 @@
   if (bsCloseBtn) {
     bsCloseBtn.addEventListener("click", () => {
       brewSession.classList.remove("open");
+      wakeRelease();
     });
   }
   if (bsDoseDown) {
@@ -11636,6 +11726,12 @@
         if (typeof renderTeaQuickTimer === "function") renderTeaQuickTimer();
       }
     }
+    try {
+      if (window.__brewWakeLock) {
+        if (isTea) window.__brewWakeLock.release();
+        else window.__brewWakeLock.resumeIfActive();
+      }
+    } catch (e) {}
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".app-mode-chips [data-appmode]");
