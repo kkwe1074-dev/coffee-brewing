@@ -3694,6 +3694,53 @@
   .qms-item:focus-visible { outline: 1.5px solid var(--qms-acc); outline-offset: 2px; }
   .qms-close:focus-visible { outline: 1.5px solid var(--qms-muted); outline-offset: 2px; }
 
+  /* ---------- v1.9.40: 일반 모바일 브라우저 첫 방문 1회 홈 화면 추가 안내 팝업 ---------- */
+  #a2hsOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+    padding:max(18px,calc(env(safe-area-inset-top,0px) + 14px)) 12px max(18px,calc(env(safe-area-inset-bottom,0px) + 14px));
+    background:rgba(36,28,22,.34);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overscroll-behavior:contain;touch-action:pan-y}
+  #a2hsOverlay.on{display:flex}
+  .a2hs-card{position:relative;width:100%;max-width:356px;background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    padding:22px 16px 16px;text-align:center;color:var(--ink);overflow:hidden;
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
+    box-shadow:0 30px 70px -24px rgba(36,28,22,.5),0 2px 10px rgba(36,28,22,.06),inset 0 1px 0 rgba(255,255,255,.6);
+    animation:a2hsIn .26s cubic-bezier(.22,.8,.3,1) both}
+  .a2hs-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--coffee),var(--accent) 55%,transparent)}
+  @keyframes a2hsIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.a2hs-card{animation:none}}
+  .a2hs-ico{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 12px;border-radius:15px;
+    background:var(--accent-soft);border:1px solid rgba(167,90,29,.38);color:var(--accent)}
+  .a2hs-ico svg{width:26px;height:26px;display:block}
+  .a2hs-title{margin:0;font-size:18px;font-weight:900;letter-spacing:-.45px;line-height:1.35;color:var(--ink);word-break:keep-all}
+  .a2hs-sub{margin:7px 4px 0;font-size:12.5px;font-weight:600;letter-spacing:-.15px;line-height:1.62;color:var(--muted);word-break:keep-all}
+  .a2hs-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:15px 0 0;padding:4px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line)}
+  .a2hs-tab{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:34px;padding:0 6px;border-radius:9px;border:1px solid transparent;
+    background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.15px;white-space:nowrap;cursor:pointer;
+    transition:border-color .15s ease,background .15s ease,color .15s ease}
+  .a2hs-tab svg{width:14px;height:14px;flex:0 0 auto}
+  .a2hs-tab[aria-selected="true"]{background:var(--accent-soft);border-color:rgba(167,90,29,.55);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .a2hs-tab[aria-selected="true"] svg{color:var(--accent)}
+  .a2hs-step{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 6px;margin-top:10px;padding:10px 7px;
+    border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+  .a2hs-step[hidden]{display:none}
+  .a2hs-tok{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 8px;border-radius:9px;background:var(--surface);border:1px solid var(--line);
+    color:var(--ink);font-size:11.5px;font-weight:800;letter-spacing:-.25px;white-space:nowrap}
+  .a2hs-tok svg{width:14px;height:14px;flex:0 0 auto;color:var(--accent)}
+  .a2hs-steparrow{width:11px;height:11px;flex:0 0 auto;color:var(--muted);display:block}
+  .a2hs-btns{display:flex;gap:8px;margin-top:14px}
+  .a2hs-btn{flex:1;height:48px;border-radius:13px;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+    transition:transform .12s ease,opacity .15s ease}
+  .a2hs-btn:active{transform:scale(.985)}
+  .a2hs-btn.ghost{flex:.95;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);opacity:.8}
+  .a2hs-btn.primary{flex:1.05;border:1px solid transparent;background:var(--accent);color:#fff;box-shadow:0 14px 26px -16px rgba(139,90,43,.95)}
+  .a2hs-tab:focus-visible,.a2hs-btn:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+  @media (prefers-color-scheme: dark){
+    #a2hsOverlay{background:rgba(0,0,0,.56)}
+    .a2hs-card{box-shadow:0 30px 70px -24px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.06)}
+    .a2hs-ico{border-color:rgba(227,168,96,.42)}
+    .a2hs-tab[aria-selected="true"]{border-color:rgba(227,168,96,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+    .a2hs-btn.primary{color:#1a1410;box-shadow:0 14px 26px -16px rgba(0,0,0,.9)}
+  }
+
 </style>
 </head>
 <body>
@@ -3738,6 +3785,32 @@
       <p class="auth-msg" id="authMsg"></p>
       <p class="auth-privacy">입력하신 이메일은 허용 확인과 무단 배포 방지 용도로만 쓰이며, 다른 용도로는 절대 사용하지 않습니다.</p>
       <button type="button" id="authReqOpen" class="auth-req-link"><span>아직 초대 전이신가요?</span> <u>명단 등록 요청하기</u></button>
+    </div>
+  </div>
+  <!-- v1.9.40: 일반 모바일 브라우저 첫 방문 1회 홈 화면 추가 안내 팝업 -->
+  <div id="a2hsOverlay" role="dialog" aria-modal="true" aria-labelledby="a2hsTitle" aria-describedby="a2hsSub">
+    <div class="a2hs-card">
+      <div class="a2hs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10.6L12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19z"/><path d="M12 11.3v5.2"/><path d="M9.4 13.9h5.2"/></svg></div>
+      <h2 class="a2hs-title" id="a2hsTitle">홈 화면에 먼저 추가해 주십시오</h2>
+      <p class="a2hs-sub" id="a2hsSub">로그인 전에 추가하시면 다음부터 한 번에 열리고,<br>두 번 로그인하실 필요가 없습니다.</p>
+      <div class="a2hs-tabs" role="tablist" aria-label="기기 선택">
+        <button type="button" class="a2hs-tab" id="a2hsTabIos" role="tab" aria-selected="true" aria-controls="a2hsStepIos" data-a2hs-tab="ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.6 18.2h2.8"/></svg><span>iPhone · Safari</span></button>
+        <button type="button" class="a2hs-tab" id="a2hsTabAndroid" role="tab" aria-selected="false" aria-controls="a2hsStepAndroid" data-a2hs-tab="android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.6 18.2h2.8"/></svg><span>Android · Chrome</span></button>
+      </div>
+      <div class="a2hs-step" id="a2hsStepIos" role="tabpanel" aria-labelledby="a2hsTabIos">
+        <span class="a2hs-tok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 8.6H6.1a1.6 1.6 0 0 0-1.6 1.6v7.9a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-7.9a1.6 1.6 0 0 0-1.6-1.6h-2.5"/><path d="M12 14.4V3.6"/><path d="M8.8 6.8L12 3.6l3.2 3.2"/></svg><span>하단 공유 버튼</span></span>
+        <svg class="a2hs-steparrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13"/><path d="M13 6.8L18.2 12 13 17.2"/></svg>
+        <span class="a2hs-tok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="M12 8.3v7.4"/><path d="M8.3 12h7.4"/></svg><span>홈 화면에 추가</span></span>
+      </div>
+      <div class="a2hs-step" id="a2hsStepAndroid" role="tabpanel" aria-labelledby="a2hsTabAndroid" hidden>
+        <span class="a2hs-tok" aria-label="우측 상단 ⋮ 메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5.4h.01"/><path d="M12 12h.01"/><path d="M12 18.6h.01"/></svg><span>우측 상단 메뉴</span></span>
+        <svg class="a2hs-steparrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13"/><path d="M13 6.8L18.2 12 13 17.2"/></svg>
+        <span class="a2hs-tok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="M12 8.3v7.4"/><path d="M8.3 12h7.4"/></svg><span>홈 화면에 설치(권장) / 추가</span></span>
+      </div>
+      <div class="a2hs-btns">
+        <button type="button" class="a2hs-btn ghost" id="a2hsMute">오늘 그만 보기</button>
+        <button type="button" class="a2hs-btn primary" id="a2hsOk">알겠습니다</button>
+      </div>
     </div>
   </div>
   <script>
@@ -3797,6 +3870,105 @@
         if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
       } catch (e) {}
     })();
+  </script>
+  <script>
+  /* v1.9.40: 일반 모바일 브라우저 첫 방문 1회 홈 화면 추가 안내 팝업
+     - 로그인 화면(#authGate.on)이 떠 있고 · 홈 화면 앱(standalone)이 아니고 · 인앱 브라우저(카톡·인스타 등)가 아니고
+       · ?tea= 게스트 공유 링크가 아니고 · 오늘 '오늘 그만 보기'로 닫지 않았을 때만 한 번 띄웁니다. */
+  (function(){
+    var SEEN_KEY = "brew_a2hs_seen_date";
+    var ov = document.getElementById("a2hsOverlay");
+    var gate = document.getElementById("authGate");
+    if(!ov || !gate) return;
+    var tabIos = document.getElementById("a2hsTabIos");
+    var tabAndroid = document.getElementById("a2hsTabAndroid");
+    var stepIos = document.getElementById("a2hsStepIos");
+    var stepAndroid = document.getElementById("a2hsStepAndroid");
+    var btnMute = document.getElementById("a2hsMute");
+    var btnOk = document.getElementById("a2hsOk");
+
+    function pad2(n){ return (n < 10 ? "0" : "") + n; }
+    function todayStr(){
+      var d = new Date();
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+    function isStandalone(){
+      try{
+        if(window.navigator.standalone === true) return true;
+        if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+      }catch(e){}
+      return false;
+    }
+    function isInApp(){
+      var ua = String(navigator.userAgent || "");
+      if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER|DaumApps|BAND\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|Telegram|WhatsApp|GSA\/|Pinterest/i.test(ua)) return true;
+      try{
+        var kw = document.getElementById("brewKakaoWarn");
+        if(kw && window.getComputedStyle(kw).display !== "none") return true;
+      }catch(e){}
+      return false;
+    }
+    function isTeaShareGuest(){
+      try{
+        if(window.__brewTeaShareMode || window.__brewTeaSharePreview) return true;
+        if(document.body && document.body.classList.contains("share-guest-mode")) return true;
+      }catch(e){}
+      return false;
+    }
+    function isMobileBrowser(){
+      var ua = String(navigator.userAgent || "");
+      return /iPhone|iPad|iPod|Android|Mobile/i.test(ua);
+    }
+    function isSeenToday(){
+      try{ return localStorage.getItem(SEEN_KEY) === todayStr(); }catch(e){ return false; }
+    }
+    function detectDevice(){
+      var ua = String(navigator.userAgent || "");
+      if(/Android/i.test(ua)) return "android";
+      return "ios"; /* iPhone·iPad 등, 그 외 모바일은 iPhone 안내를 기본 표시 */
+    }
+    function selectDevice(dev){
+      var isAnd = (dev === "android");
+      if(tabIos && tabAndroid){
+        tabIos.setAttribute("aria-selected", isAnd ? "false" : "true");
+        tabAndroid.setAttribute("aria-selected", isAnd ? "true" : "false");
+      }
+      if(stepIos) stepIos.hidden = isAnd;
+      if(stepAndroid) stepAndroid.hidden = !isAnd;
+    }
+    function hide(){ if(ov.classList.contains("on")) ov.classList.remove("on"); }
+    function maybeShow(){
+      if(!gate.classList.contains("on")){ hide(); return; }
+      if(ov.classList.contains("on")) return;
+      if(isStandalone() || isInApp() || isTeaShareGuest() || isSeenToday() || !isMobileBrowser()) return;
+      selectDevice(detectDevice());
+      ov.classList.add("on");
+    }
+
+    [tabIos, tabAndroid].forEach(function(t){
+      if(!t) return;
+      t.addEventListener("click", function(){ selectDevice(t.getAttribute("data-a2hs-tab") || "ios"); });
+    });
+    if(btnMute){
+      btnMute.addEventListener("click", function(){
+        try{ localStorage.setItem(SEEN_KEY, todayStr()); }catch(e){}
+        hide();
+      });
+    }
+    if(btnOk){
+      btnOk.addEventListener("click", function(){ hide(); });
+    }
+    /* 로그인 화면(#authGate)은 로그인 상태 확인 뒤에 뜨고, 로그인 완료로 해제되면 팝업도 자동으로 닫힙니다 */
+    try{
+      new MutationObserver(function(){ maybeShow(); }).observe(gate, {attributes:true, attributeFilter:["class"]});
+    }catch(e){}
+    if(document.readyState === "loading"){
+      document.addEventListener("DOMContentLoaded", maybeShow);
+    } else {
+      maybeShow();
+    }
+    window.BREW_A2HS = { maybeShow: maybeShow, hide: hide, todayStr: todayStr, isStandalone: isStandalone, isInApp: isInApp, isTeaShareGuest: isTeaShareGuest };
+  })();
   </script>
   <script type="module">
     /* 오프라인(미니앱 포함)에서도 localStorage 폴백으로 동작하도록 Firebase 모듈을 동적 import로 감쌉니다. */
@@ -4407,7 +4579,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.39",
+            ver: "1.9.40",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5474,7 +5646,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.39</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.40</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
