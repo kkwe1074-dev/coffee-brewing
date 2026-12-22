@@ -2694,13 +2694,15 @@
     inset: 0;
     z-index: 9999;
     display: none;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 28px 22px;
     background: var(--bg);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .auth-gate.on { display: flex; }
-  .auth-card { width: 100%; max-width: 340px; text-align: center; }
+  .auth-card { width: 100%; max-width: 340px; margin: auto; text-align: center; }
   .auth-brand {
     font-family: 'JetBrains Mono', monospace;
     font-size: 19px;
@@ -2944,32 +2946,66 @@
   .ico-inline > .ico-svg { width:1.1em; height:1.1em; vertical-align:0; }
   .ts-sep { opacity:.35; margin:0 5px; }
 
-  /* auth gate — card finish */
-  .auth-gate { background: radial-gradient(120% 55% at 50% -8%, var(--accent-soft), transparent 62%), var(--bg); padding: 24px 18px; }
-  .auth-card { position:relative; max-width: 356px; padding: 30px 20px 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 22px 60px rgba(36,28,22,.12), 0 2px 10px rgba(36,28,22,.05); overflow:hidden; text-align:center; }
+  /* auth gate — card finish · v1.9.38 로그인 화면 단순화 (F45 v3.0.43 톤) */
+  .auth-gate { background: radial-gradient(120% 55% at 50% -8%, var(--accent-soft), transparent 62%), var(--bg); padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(20px + env(safe-area-inset-bottom, 0px)); align-items: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .auth-card { position:relative; margin: auto; max-width: 356px; padding: 26px 20px 18px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 22px 60px rgba(36,28,22,.12), 0 2px 10px rgba(36,28,22,.05); overflow:hidden; text-align:center; }
   .auth-card::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; background: linear-gradient(90deg, var(--coffee), var(--accent) 55%, transparent); }
-  .auth-mark { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; display:flex; align-items:center; justify-content:center; background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent); }
-  .auth-mark .ico-svg { width: 26px; height: 26px; vertical-align: middle; }
-  .auth-brand { font-size: 18px; letter-spacing: .2em; }
-  .auth-sub { margin: 8px 0 20px; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
-  .auth-btn { height: 48px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-shadow:none; }
-  .auth-btn.subtle { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 8px 20px rgba(36,28,22,.16); }
-  .auth-btn.ghost { background: var(--accent-soft); color: var(--accent); border-color: rgba(139,90,43,.42); }
-  .auth-btn .ico-svg { width: 17px; height: 17px; vertical-align: middle; }
-  .auth-or { display:flex; align-items:center; gap:10px; margin: 14px 2px 12px; font-size: 10.5px; letter-spacing:.18em; color: var(--muted); }
-  .auth-or::before, .auth-or::after { content:""; flex:1; height:1px; background: var(--line); }
-  .auth-mail { gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); text-align:left; }
-  .auth-mail input { height: 44px; padding: 0 13px; border-radius: 11px; background: var(--surface); font-size: 13.5px; }
-  .auth-mail .auth-hint { margin: 0 2px 2px; font-size: 10.5px; line-height: 1.45; color: #b7791f; font-weight: 700; word-break: keep-all; }
+  .auth-mark { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 14px; display:flex; align-items:center; justify-content:center; background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent); }
+  .auth-mark .ico-svg { width: 24px; height: 24px; vertical-align: middle; }
+  .auth-brand { font-size: 17px; letter-spacing: .2em; }
+  .auth-sub { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
   .auth-sub, .auth-privacy { word-break: keep-all; }
-  .auth-links { display:flex; align-items:center; justify-content:center; gap:8px; margin-top: 4px; }
-  .auth-links button { padding: 7px 4px; border:0; background:none; font-family:inherit; font-size: 11.5px; color: var(--muted); cursor:pointer; text-decoration: underline; text-underline-offset: 3px; }
-  .auth-links button#authReqOpen { color: var(--ink); font-weight: 800; }
-  .auth-links .auth-links-dot { color: var(--muted); opacity:.45; font-size: 10px; }
-  .auth-msg { min-height: 16px; margin: 10px 2px 0; font-size: 12px; font-weight: 700; color: var(--accent); }
-  .auth-privacy { margin: 14px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); opacity:.86; }
+  /* v1.9.38: 상단 핵심 안내 — 골드/앰버 포인트 박스 */
+  .auth-keybox { display:flex; align-items:flex-start; gap:7px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(167,90,29,.38); background: var(--accent-soft); color: var(--ink); font-size: 13.5px; font-weight: 900; line-height: 1.5; letter-spacing: -.2px; text-align: left; word-break: keep-all; }
+  .auth-keybox .ico-svg { width: 16px; height: 16px; margin-top: 2px; color: var(--accent); }
+  .auth-hero-rule { width: 34px; height: 3px; border-radius: 3px; background: var(--accent); margin: 12px auto 0; opacity: .9; }
+  .auth-panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 12px; text-align: left; }
+  .auth-panel-k { display:flex; align-items:center; justify-content:space-between; gap:8px; margin: 0 2px 8px; line-height: 1.2; }
+  .auth-k-gmail { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: -.1px; }
+  .auth-btn { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 14.5px; font-weight: 800; font-family: inherit; letter-spacing: -.01em; display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor: pointer; box-shadow: none; transition: transform .12s ease, border-color .15s ease, background .15s ease; }
+  .auth-btn:active { transform: scale(.985); }
+  .auth-btn .ico-svg { width: 17px; height: 17px; vertical-align: middle; }
+  .auth-btn.ghost { background: var(--accent-soft); color: var(--accent); border-color: rgba(167,90,29,.42); }
+  .auth-btn.subtle { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 8px 20px rgba(36,28,22,.16); }
+  /* v1.9.38: 1번 영역 — Google 계정 주 버튼(고대비 · 크게) */
+  .auth-panel-main { margin-top: 12px; padding: 12px 12px 11px; }
+  #authGate .auth-btn.primary.auth-btn-google { min-height: 56px; padding: 14px 16px; border-radius: 15px; border-color: #211B17; background: #211B17; color: #FBF9F4; font-size: 16px; font-weight: 800; letter-spacing: -.02em; box-shadow: 0 8px 20px -12px rgba(36,28,22,.45), inset 0 1px 0 rgba(255,255,255,.06); }
+  #authGate .auth-btn.primary.auth-btn-google .ico-svg { width: 19px; height: 19px; }
+  /* v1.9.38: 2번 영역 — 기본 접힘 토글 */
+  .auth-more-toggle { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height: 48px; margin-top: 10px; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -.15px; line-height: 1.35; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, border-color .15s ease, background .15s ease; }
+  .auth-more-toggle:active { transform: scale(.99); }
+  .auth-more-ttl { display:flex; align-items:center; gap:7px; min-width:0; }
+  .auth-more-ttl .ico-svg { width: 16px; height: 16px; color: var(--muted); }
+  .auth-more-chev { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; transition: transform .18s ease; }
+  .auth-more-toggle[aria-expanded="true"] { border-color: rgba(167,90,29,.5); }
+  .auth-more-toggle[aria-expanded="true"] .auth-more-chev { transform: rotate(180deg); color: var(--accent); }
+  .auth-more-panel { margin-top: 8px; padding: 11px 12px 10px; }
+  .auth-more-panel[hidden] { display: none; }
+  .auth-warnbox { display:flex; align-items:flex-start; gap:7px; margin: 0 0 9px; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(180,83,9,.42); background: rgba(245,158,11,.14); color: #8A4B0C; font-size: 12px; font-weight: 800; line-height: 1.5; letter-spacing: -.1px; text-align: left; word-break: keep-all; }
+  .auth-warnbox .ico-svg { width: 16px; height: 16px; margin-top: 2px; color: #B45309; }
+  .auth-fields { display:flex; flex-direction: column; gap: 8px; }
+  .auth-fields input { width: 100%; height: 44px; padding: 0 13px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13.5px; font-family: inherit; transition: border-color .15s ease, box-shadow .15s ease; }
+  .auth-fields input::placeholder { color: var(--muted); opacity: 1; font-size: 12.5px; letter-spacing: -.25px; }
+  .auth-fields input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .auth-more-panel .auth-btn { margin-top: 10px; min-height: 50px; font-size: 15px; font-weight: 800; }
+  .auth-links { display:flex; align-items:center; justify-content:center; gap:8px; margin-top: 8px; }
+  .auth-links button { padding: 6px 4px; border:0; background:none; font-family:inherit; font-size: 12px; font-weight: 700; color: var(--muted); cursor:pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+  .auth-msg { min-height: 0; margin: 10px 2px 0; font-size: 12px; font-weight: 700; color: var(--accent); line-height: 1.5; }
+  .auth-msg:empty { display: none; }
+  .auth-privacy { margin: 12px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); opacity:.86; }
+  /* v1.9.38: 지인 초대 전 명단 등록 요청 — 기본 화면 맨 아래 담백한 텍스트 링크 */
+  .auth-req-link { display:block; margin: 8px auto 0; padding: 7px 6px; border: 0; background: transparent; font-family: inherit; font-size: 11.5px; line-height: 1.45; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all; }
+  .auth-req-link u { color: var(--ink); font-weight: 700; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .auth-warn-title { display:flex; align-items:center; gap:6px; font-weight:800; color:#b45309; margin-bottom:4px; }
   .auth-warn-title .ico-svg { width:15px; height:15px; }
+  @media (prefers-color-scheme: dark) {
+    .auth-keybox { border-color: rgba(227,168,96,.42); }
+    .auth-btn.ghost { border-color: rgba(227,168,96,.45); }
+    .auth-more-toggle[aria-expanded="true"] { border-color: rgba(227,168,96,.5); }
+    #authGate .auth-btn.primary.auth-btn-google { background: #F4EFE5; color: #15110C; border-color: transparent; box-shadow: 0 12px 26px -16px rgba(0,0,0,.95), inset 0 -1px 0 rgba(0,0,0,.10); }
+    .auth-warnbox { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.13); color: #FBBF24; }
+    .auth-warnbox .ico-svg { color: #FBBF24; }
+  }
 
   /* card rhythm & badge tone */
   .rcp { border-radius: 16px; padding: 17px 16px 15px; }
@@ -3488,22 +3524,37 @@
       </div>
       <div class="auth-mark" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2.5M10 2v2.5M14 2v2.5"/></svg></div>
       <div class="auth-brand">BREWING GUIDE</div>
-      <p class="auth-sub">초대받은 분만 열 수 있는 브루잉 노트<br>구글 계정이나 이메일로 로그인해 주십시오.</p>
-      <button class="auth-btn subtle" id="authSignIn" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2M12 3.2a14.5 14.5 0 0 1 0 17.6M12 3.2a14.5 14.5 0 0 0 0 17.6"/></svg><span>Google 계정으로 시작하기</span></button>
-      <div class="auth-or"><span>또는</span></div>
-      <div class="auth-mail">
-        <input id="authEmailInput" type="email" inputmode="email" placeholder="이메일 주소 (네이버 등)" autocomplete="email">
-        <input id="authPassInput" type="password" placeholder="앱 전용 비밀번호 (6자 이상)" autocomplete="current-password">
-        <p class="auth-hint">※ 메일 비번이 아닌, 이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</p>
+      <p class="auth-sub">초대받은 분만 열 수 있는 브루잉 노트</p>
+      <div class="auth-keybox" role="note">
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+        <span>미리 등록하신 이메일로<br>로그인해 주십시오.</span>
+      </div>
+      <div class="auth-hero-rule" aria-hidden="true"></div>
+      <div class="auth-panel auth-panel-main">
+        <div class="auth-panel-k"><span class="auth-k-gmail">Gmail(구글) 계정</span></div>
+        <button class="auth-btn primary auth-btn-google" id="authSignIn" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2M12 3.2a14.5 14.5 0 0 1 0 17.6M12 3.2a14.5 14.5 0 0 0 0 17.6"/></svg><span>Google 계정으로 시작하기</span></button>
+      </div>
+      <button class="auth-more-toggle" id="authMoreToggle" type="button" aria-expanded="false" aria-controls="authMorePanel">
+        <span class="auth-more-ttl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg><span>네이버·다음 등 다른 메일</span></span>
+        <svg class="ico-svg auth-more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="auth-panel auth-more-panel" id="authMorePanel" hidden>
+        <div class="auth-warnbox" role="note">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 8v4.6"/><path d="M12 16.2h.01"/></svg>
+          <span>메일 비밀번호가 아닌,<br>이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</span>
+        </div>
+        <div class="auth-fields">
+          <input id="authEmailInput" type="email" inputmode="email" placeholder="등록하신 이메일 (네이버·다음 등)" autocomplete="email">
+          <input id="authPassInput" type="password" placeholder="이 앱 전용 비밀번호 (6자 이상)" autocomplete="current-password">
+        </div>
         <button class="auth-btn ghost" id="authEmailSend" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>이메일로 시작 / 로그인</span></button>
         <div class="auth-links">
           <button type="button" id="authPassReset">비밀번호를 잊으셨습니까?</button>
-          <span class="auth-links-dot">·</span>
-          <button type="button" id="authReqOpen">명단 등록 요청하기</button>
         </div>
       </div>
       <p class="auth-msg" id="authMsg"></p>
       <p class="auth-privacy">입력하신 이메일은 허용 확인과 무단 배포 방지 용도로만 쓰이며, 다른 용도로는 절대 사용하지 않습니다.</p>
+      <button type="button" id="authReqOpen" class="auth-req-link"><span>아직 초대 전이신가요?</span> <u>명단 등록 요청하기</u></button>
     </div>
   </div>
   <script>
@@ -3548,6 +3599,17 @@
           }
         } catch (e) {}
       };
+      /* v1.9.38: 로그인 화면 '네이버·다음 등 다른 메일' 접힘/펼침 토글 */
+      var authMoreToggle = document.getElementById("authMoreToggle");
+      var authMorePanel = document.getElementById("authMorePanel");
+      if (authMoreToggle && authMorePanel) {
+        authMoreToggle.addEventListener("click", function(){
+          var open = authMorePanel.hasAttribute("hidden");
+          if (open) authMorePanel.removeAttribute("hidden"); else authMorePanel.setAttribute("hidden", "");
+          authMoreToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open) { try { authMorePanel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
+        });
+      }
       try {
         if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
       } catch (e) {}
@@ -4162,7 +4224,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.37",
+            ver: "1.9.38",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5204,7 +5266,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.37</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.38</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
