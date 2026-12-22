@@ -3511,6 +3511,189 @@
   .tea-share-guest .tsg-save { flex: 1 1 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 0; background: linear-gradient(135deg, #52b788, #3b9c71); color: #09120d; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tea-share-guest .tsg-save:active { transform: scale(.99); }
 
+  /* ===== v1.9.39 · 헤더 제목 퀵 모드 전환 (커피 브루잉 ↔ 차 우림) ===== */
+  .title-wrap h1.title-mode-h1 {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    display: inline-flex;
+    align-items: stretch;
+  }
+  .title-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 4px 0 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .title-mode-btn .title-chev {
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+    color: var(--accent);
+    opacity: .78;
+    transition: transform .18s ease, opacity .16s ease;
+  }
+  .title-mode-btn[aria-expanded="true"] .title-chev { opacity: 1; }
+  .title-mode-btn[aria-expanded="true"] .title-chev { transform: rotate(180deg); }
+  @media (hover: hover) { .title-mode-btn:hover .title-chev { opacity: 1; } }
+  .title-mode-btn:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+  .share-guest-mode .title-mode-btn { cursor: default; pointer-events: none; }
+  .share-guest-mode .title-mode-btn .title-chev { display: none; }
+
+  #quickModeSheet {
+    --qms-bg: #fffdf9;
+    --qms-line: rgba(36, 28, 22, 0.14);
+    --qms-ink: #241c16;
+    --qms-muted: #786a5e;
+    --qms-item-bg: rgba(36, 28, 22, 0.03);
+    --qms-item-line: rgba(36, 28, 22, 0.12);
+    --qms-coffee: #8b5a2b;
+    --qms-coffee-soft: rgba(139, 90, 43, 0.10);
+    --qms-coffee-line: rgba(139, 90, 43, 0.58);
+    --qms-tea: #33734f;
+    --qms-tea-soft: rgba(63, 125, 87, 0.10);
+    --qms-tea-line: rgba(51, 115, 79, 0.58);
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    background: rgba(36, 28, 22, 0.34);
+  }
+  #quickModeSheet.open { display: block; animation: brewFadeIn .18s ease both; }
+  @media (prefers-color-scheme: dark) {
+    #quickModeSheet {
+      --qms-bg: #1b1612;
+      --qms-line: rgba(224, 169, 79, 0.24);
+      --qms-ink: #f3ece4;
+      --qms-muted: #a8998c;
+      --qms-item-bg: rgba(255, 255, 255, 0.03);
+      --qms-item-line: rgba(243, 236, 228, 0.12);
+      --qms-coffee: #e0a94f;
+      --qms-coffee-soft: rgba(224, 169, 79, 0.13);
+      --qms-coffee-line: rgba(224, 169, 79, 0.64);
+      --qms-tea: #7fd4a4;
+      --qms-tea-soft: rgba(110, 231, 183, 0.12);
+      --qms-tea-line: rgba(127, 212, 164, 0.62);
+      background: rgba(0, 0, 0, 0.56);
+    }
+  }
+  .qms-panel {
+    position: absolute;
+    width: min(300px, calc(100vw - 32px));
+    background: var(--qms-bg);
+    border: 1px solid var(--qms-line);
+    border-radius: 16px;
+    padding: 12px;
+    color: var(--qms-ink);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
+    animation: brewModalPop .2s cubic-bezier(.22,.8,.3,1) both;
+  }
+  .qms-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 9px;
+  }
+  .qms-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--qms-ink);
+    line-height: 1.3;
+  }
+  .qms-title .ico-svg { width: 14px; height: 14px; color: var(--qms-muted); }
+  .qms-sub {
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--qms-muted);
+    line-height: 1.4;
+  }
+  .qms-close {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--qms-line);
+    background: transparent;
+    color: var(--qms-muted);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (hover: hover) { .qms-close:hover { border-color: var(--qms-line); color: var(--qms-ink); } }
+  .qms-list { display: flex; flex-direction: column; gap: 7px; }
+  .qms-item {
+    --qms-acc: var(--qms-coffee);
+    --qms-acc-soft: var(--qms-coffee-soft);
+    --qms-acc-line: var(--qms-coffee-line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--qms-item-line);
+    background: var(--qms-item-bg);
+    color: var(--qms-ink);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .qms-item[data-appmode="tea"] {
+    --qms-acc: var(--qms-tea);
+    --qms-acc-soft: var(--qms-tea-soft);
+    --qms-acc-line: var(--qms-tea-line);
+  }
+  .qms-item .qms-ico {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--qms-item-line);
+    background: transparent;
+    color: var(--qms-muted);
+  }
+  .qms-item .qms-ico .ico-svg { width: 19px; height: 19px; }
+  .qms-item .qms-tt { flex: 1 1 auto; min-width: 0; }
+  .qms-item .qms-tt b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; }
+  .qms-item .qms-tt span { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; color: var(--qms-muted); line-height: 1.4; }
+  .qms-item .qms-check { flex: 0 0 auto; width: 18px; height: 18px; color: var(--qms-acc); opacity: 0; }
+  .qms-item[aria-checked="true"] {
+    border-color: var(--qms-acc-line);
+    background: var(--qms-acc-soft);
+    box-shadow: inset 0 0 0 0.5px var(--qms-acc-line);
+  }
+  .qms-item[aria-checked="true"] .qms-ico { color: var(--qms-acc); border-color: var(--qms-acc-line); }
+  .qms-item[aria-checked="true"] .qms-tt b { color: var(--qms-acc); }
+  .qms-item[aria-checked="true"] .qms-tt span { color: var(--qms-ink); opacity: .72; }
+  .qms-item[aria-checked="true"] .qms-check { opacity: 1; }
+  @media (hover: hover) { .qms-item[aria-checked="false"]:hover { border-color: var(--qms-acc-line); } }
+  .qms-item:focus-visible { outline: 1.5px solid var(--qms-acc); outline-offset: 2px; }
+  .qms-close:focus-visible { outline: 1.5px solid var(--qms-muted); outline-offset: 2px; }
+
 </style>
 </head>
 <body>
@@ -4224,7 +4407,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.38",
+            ver: "1.9.39",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -4911,7 +5094,7 @@
   </script>
   <header>
     <div class="title-wrap">
-      <h1>BREWING GUIDE</h1>
+      <h1 class="title-mode-h1"><button class="title-mode-btn" id="modeTitleBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quickModeSheet" aria-label="모드 전환 — 커피 브루잉 · 차 우림" title="눌러서 모드 변경"><span id="modeTitleText">BREWING GUIDE</span><svg class="title-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></h1>
       <p class="maker"><span class="mk-label">BREWED BY</span><span class="mk-name">HYEONSEOK LEE</span><span class="maker-sig" aria-hidden="true"></span></p>
     </div>
     <div class="hdr-actions">
@@ -4920,6 +5103,31 @@
       <button class="hdr-gear-btn" id="openSettingsBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56h.04a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></button>
     </div>
   </header>
+
+  <!-- v1.9.39 · 헤더 제목 퀵 모드 전환 시트 -->
+  <div id="quickModeSheet" aria-hidden="true">
+    <div class="qms-panel" role="dialog" aria-modal="true" aria-label="모드 전환">
+      <div class="qms-head">
+        <div class="qms-head-txt">
+          <div class="qms-title"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h9M18.5 6H20M4 12h3.5M13.5 12H20M4 18h11.5M21 18h-1"/><circle cx="15.7" cy="6" r="2.2"/><circle cx="10.7" cy="12" r="2.2"/><circle cx="17.7" cy="18" r="2.2"/></svg><span>모드 전환</span></div>
+          <div class="qms-sub">전환할 모드를 고르십시오.</div>
+        </div>
+        <button type="button" class="qms-close" id="quickModeClose">닫기</button>
+      </div>
+      <div class="qms-list" id="quickModeList" role="menu" aria-label="모드 선택">
+        <button type="button" class="qms-item" role="menuitemradio" data-appmode="coffee" aria-checked="true">
+          <span class="qms-ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2.5M10 2v2.5M14 2v2.5"/></svg></span>
+          <span class="qms-tt"><b>커피 브루잉</b><span>드리퍼 · 레시피 · 추출 타이머</span></span>
+          <svg class="qms-check ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button type="button" class="qms-item" role="menuitemradio" data-appmode="tea" aria-checked="false">
+          <span class="qms-ico"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19c0-8 5.3-13.5 14.5-14.5C20.5 13.7 15 19 7 19"/><path d="M5 19c2.2-4.2 5.2-7.2 9.5-9.5"/></svg></span>
+          <span class="qms-tt"><b>차 우림</b><span>차 종류별 우림 세팅 · 내 찻장</span></span>
+          <svg class="qms-check ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <nav class="app-tabs" id="appTabs" aria-label="화면 전환">
     <button class="app-tab on" data-tab="brew" type="button" data-ico="timer">브루잉</button>
@@ -5266,7 +5474,7 @@
           <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.38</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.39</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -11225,7 +11433,11 @@
     document.documentElement.classList.toggle("tea-theme", isTea);
     const h1 = document.querySelector(".title-wrap h1");
     const mkl = document.querySelector(".maker .mk-label");
-    if (h1) h1.textContent = isTea ? "TEA BREWING" : "BREWING GUIDE";
+    if (h1) {
+      const titleTxt = document.getElementById("modeTitleText");
+      if (titleTxt) titleTxt.textContent = isTea ? "TEA BREWING" : "BREWING GUIDE";
+      else h1.textContent = isTea ? "TEA BREWING" : "BREWING GUIDE";
+    }
     if (mkl) mkl.textContent = isTea ? "GONGFU BREWED" : "BREWED BY";
     document.querySelectorAll(".app-mode-chips [data-appmode]").forEach(b => {
       b.classList.toggle("on", b.getAttribute("data-appmode") === appMode);
@@ -13316,6 +13528,119 @@
     setTimeout(function(){ brewCloudOfflineFallback(false); }, 2500);
     setTimeout(function(){ brewCloudOfflineFallback(true); }, 6000);
   })();
+</script>
+<script>
+/* v1.9.39 · 헤더 제목 퀵 모드 전환 (커피 브루잉 ↔ 차 우림) */
+(function initQuickModeSwitch(){
+  var titleBtn = document.getElementById("modeTitleBtn");
+  var sheet = document.getElementById("quickModeSheet");
+  if (!titleBtn || !sheet) return;
+  var panel = sheet.querySelector(".qms-panel");
+  var closeBtn = document.getElementById("quickModeClose");
+  var list = document.getElementById("quickModeList");
+  var items = Array.prototype.slice.call(sheet.querySelectorAll(".qms-item"));
+
+  function isShareGuest() {
+    try { return !!(window.__brewTeaShareMode || window.__brewTeaSharePreview); } catch (e) { return false; }
+  }
+  function modeNow() {
+    return document.body.classList.contains("tea-theme") ? "tea" : "coffee";
+  }
+  function isOpen() { return sheet.classList.contains("open"); }
+  function syncItems() {
+    var m = modeNow();
+    items.forEach(function(b){
+      b.setAttribute("aria-checked", b.getAttribute("data-appmode") === m ? "true" : "false");
+    });
+  }
+  function applyShareGuard() {
+    var guest = isShareGuest();
+    document.body.classList.toggle("share-guest-mode", guest);
+    if (guest) {
+      titleBtn.setAttribute("aria-disabled", "true");
+      titleBtn.setAttribute("tabindex", "-1");
+      if (isOpen()) closeSheet(true);
+    } else {
+      titleBtn.removeAttribute("aria-disabled");
+      titleBtn.removeAttribute("tabindex");
+    }
+  }
+  function positionPanel() {
+    var header = document.querySelector("header");
+    var hr = (header || titleBtn).getBoundingClientRect();
+    var tr = titleBtn.getBoundingClientRect();
+    var vw = window.innerWidth || 390;
+    var pw = Math.min(300, vw - 32);
+    var left = Math.round(tr.left);
+    if (left + pw > vw - 16) left = vw - 16 - pw;
+    if (left < 16) left = 16;
+    panel.style.width = pw + "px";
+    panel.style.left = left + "px";
+    panel.style.top = Math.round(hr.bottom + 8) + "px";
+  }
+  function openSheet() {
+    if (isShareGuest()) return;
+    syncItems();
+    positionPanel();
+    sheet.classList.add("open");
+    sheet.setAttribute("aria-hidden", "false");
+    titleBtn.setAttribute("aria-expanded", "true");
+    var cur = items.filter(function(b){ return b.getAttribute("aria-checked") === "true"; })[0] || items[0];
+    if (cur) { try { cur.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeSheet(skipFocus) {
+    if (!isOpen()) return;
+    sheet.classList.remove("open");
+    sheet.setAttribute("aria-hidden", "true");
+    titleBtn.setAttribute("aria-expanded", "false");
+    if (!skipFocus) { try { titleBtn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function toggleSheet() {
+    if (isOpen()) closeSheet(); else openSheet();
+  }
+  function choose(mode) {
+    if (mode !== "coffee" && mode !== "tea") return;
+    var changed = (mode !== modeNow());
+    closeSheet(true);
+    if (changed && typeof window.__brewSetAppMode === "function") window.__brewSetAppMode(mode);
+    try { titleBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  titleBtn.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    applyShareGuard();
+    if (isShareGuest()) return;
+    toggleSheet();
+  });
+  sheet.addEventListener("click", function(e){ if (e.target === sheet) closeSheet(); });
+  if (closeBtn) closeBtn.addEventListener("click", function(){ closeSheet(); });
+  items.forEach(function(b){
+    b.addEventListener("click", function(){ choose(b.getAttribute("data-appmode")); });
+  });
+  if (list) {
+    list.addEventListener("keydown", function(e){
+      if (!isOpen()) return;
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) i = 0;
+      var n = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      e.preventDefault();
+      try { items[n].focus({ preventScroll: true }); } catch (err) {}
+    });
+  }
+  document.addEventListener("keydown", function(e){
+    if ((e.key === "Escape" || e.key === "Esc") && isOpen()) {
+      e.preventDefault();
+      closeSheet();
+    }
+  });
+  window.addEventListener("scroll", function(){ if (isOpen()) closeSheet(true); }, true);
+  window.addEventListener("resize", function(){ if (isOpen()) positionPanel(); });
+
+  applyShareGuard();
+  window.__brewQuickMode = { open: openSheet, close: function(){ closeSheet(true); }, isOpen: isOpen, refreshGuard: applyShareGuard };
+})();
 </script>
 </body>
 </html>
