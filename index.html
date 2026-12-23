@@ -3830,6 +3830,11 @@
     .a2hs-card { animation: none; }
     .app-tab-slider, .qms-slider { transition: none; }
   }
+  /* v1.9.42: 보정 적용 시 기본 온도 병기 */
+  .rcp .sub .temp-base { margin-left: 3px; font-size: 9.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); opacity: .82; }
+  /* v1.9.42: 보정 내역이 길어진 그라인더 칩은 좁은 화면에서 줄바꿈 허용 */
+  .grind-chips .gchip.has-tag { max-width: 100%; white-space: normal; flex-wrap: wrap; }
+  .grind-chips .gchip.has-tag .gtag { min-width: 0; overflow-wrap: anywhere; }
 
 </style>
 </head>
@@ -9261,7 +9266,9 @@
     let tempVal = tempDeltaAll ? shiftTemp(tempValBase, tempDeltaAll) : tempValBase;
     if (shareCardOverride && shareCardOverride.temp) tempVal = shareCardOverride.temp;
     const cardTime = (shareCardOverride && shareCardOverride.time) || sizePlan.time || rec.time;
-    sub.innerHTML = tempVal + " · " + cardTime + "<br>" +
+    sub.innerHTML = tempVal
+      + ((tempDeltaAll !== 0 && !(shareCardOverride && shareCardOverride.temp)) ? ' <span class="temp-base">(기본 ' + String(tempValBase) + ')</span>' : "")
+      + " · " + cardTime + "<br>" +
       (brewMode === "hot"
         ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
         : dose + "g → 추출수 " + t.water + "g + 얼음 " + t.ice + "g");
@@ -9303,13 +9310,18 @@
     const tasteClick = tasteNow ? (tasteNow.clickDelta || 0) : 0;
     const totalClickDelta = tune.clickDelta + tasteClick;
     const extraShift = (isTeaLike() ? 2 : 0) + doseShift + totalClickDelta + splitClick;
-    const tagParts = [];
-    if (isTeaLike()) tagParts.push("티라이크");
-    if (doseShift > 0) tagParts.push("대용량");
-    if (splitClick > 0) tagParts.push("분할 침출 +" + splitClick);
-    if (tune.clickDelta > 0) tagParts.push("내추럴 +1");
-    if (tasteClick !== 0) tagParts.push("입맛 보정 " + (tasteClick > 0 ? "+" : "") + tasteClick);
-    const chipTag = tagParts.length ? (" (" + tagParts.join("·") + " 적용됨)") : "";
+    /* v1.9.42: 그라인더 칩 보정 내역 — 총합과 항목별 증감을 함께 표기 */
+    const shiftFactors = [];
+    if (isTeaLike()) shiftFactors.push({ label: "티라이크", delta: 2 });
+    if (doseShift > 0) shiftFactors.push({ label: "대용량", delta: doseShift });
+    if (splitClick > 0) shiftFactors.push({ label: "분할 침출", delta: splitClick });
+    if (tune.clickDelta !== 0) shiftFactors.push({ label: "내추럴", delta: tune.clickDelta });
+    if (tasteClick !== 0) shiftFactors.push({ label: "입맛 보정", delta: tasteClick });
+    const signedDelta = (n) => (n > 0 ? "+" : "") + n;
+    const shiftTotal = shiftFactors.reduce((sum, f) => sum + f.delta, 0);
+    const factorTxt = shiftFactors.map(f => f.label + " " + signedDelta(f.delta)).join(" · ");
+    const chipTag = !shiftFactors.length ? ""
+      : (shiftFactors.length === 1 ? " (" + factorTxt + " 반영)" : " (총 " + signedDelta(shiftTotal) + " 반영 · " + factorTxt + ")");
     const grindPairs = [];
     picked.map(gr => {
       let v;
@@ -9328,7 +9340,15 @@
       const val = document.createElement("b");
       const cleanVal = unit ? String(v || "").replace(/클릭+$/, "") : String(v == null ? "" : v);
       val.textContent = cleanVal;
-      c.append(n, val, document.createTextNode(unit + chipTag));
+      if (chipTag) {
+        c.classList.add("has-tag");
+        const tag = document.createElement("span");
+        tag.className = "gtag";
+        tag.textContent = unit + chipTag;
+        c.append(n, val, tag);
+      } else {
+        c.append(n, val, document.createTextNode(unit));
+      }
       chips.appendChild(c);
       grindPairs.push({ id: gid, name: gname, unit: unit, val: cleanVal });
     });
@@ -9347,13 +9367,14 @@
       chips.appendChild(tea);
     }
     if (tune.active) {
+      /* v1.9.42: 적용 중인 보정 규칙임을 명확히 — ✓ 라인 아이콘 + '보정 적용 중' */
       const tc = document.createElement("span");
-      tc.className = "gchip tea";
+      tc.className = "gchip tea tune-on";
       const tb2 = document.createElement("b");
       const deltaTxt = [];
       if (tune.tempDelta !== 0) deltaTxt.push((tune.tempDelta > 0 ? "+" : "") + tune.tempDelta + "°C");
-      if (tune.clickDelta !== 0) deltaTxt.push("+" + tune.clickDelta + "클릭");
-      tb2.innerHTML = icoText(tune.tags.join(" · ") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : ""));
+      if (tune.clickDelta !== 0) deltaTxt.push((tune.clickDelta > 0 ? "+" : "") + tune.clickDelta + "클릭");
+      tb2.innerHTML = svgIcon("check") + " " + icoText(tune.tags.join(" · ") + " 보정 적용 중") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : "");
       tc.appendChild(tb2);
       chips.appendChild(tc);
     }
