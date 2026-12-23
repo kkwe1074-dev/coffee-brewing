@@ -3741,6 +3741,96 @@
     .a2hs-btn.primary{color:#1a1410;box-shadow:0 14px 26px -16px rgba(0,0,0,.9)}
   }
 
+  /* ===== v1.9.42 · 차분한 마이크로 모션 3종 + 인앱 탈출 배너 + 로그인 안내 ===== */
+  /* 1) 탭 슬라이딩 하이라이트 (커피 브루잉 ↔ 차 우림) */
+  .app-tabs { position: relative; }
+  .app-tabs .app-tab { position: relative; z-index: 1; }
+  .app-tabs .app-tab.on { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+  .app-tab-slider {
+    position: absolute; left: 0; top: 0; z-index: 0; box-sizing: border-box;
+    border-radius: 11px;
+    background: var(--accent-soft, rgba(196,109,59,.14));
+    border: 1px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0,0,0,.10);
+    pointer-events: none; opacity: 0;
+    transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1), width .36s cubic-bezier(0.22, 1, 0.36, 1), height .36s cubic-bezier(0.22, 1, 0.36, 1), opacity .2s ease;
+  }
+  body.tea-theme .app-tab-slider { background: rgba(74,222,128,.12); border-color: rgba(74,222,128,.45); }
+
+  /* 2) 주요 버튼 프레스 피드백 (scale 0.97 → 1) */
+  .tm-btn, .start-brew-btn, .qms-item, .title-mode-btn, .a2hs-btn, .app-tab {
+    transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .auth-btn { transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), border-color .15s ease, background .15s ease; }
+  .tm-btn:active, .start-brew-btn:active, .qms-item:active, .title-mode-btn:active, .auth-btn:active, .a2hs-btn:active, .app-tab:active { transform: scale(0.97); }
+
+  /* 3) 시트·모달 iOS 스프링 감속 + 배경 페이드 */
+  .ref-sheet-bg.open { animation: brewFadeIn .3s ease both; }
+  .ref-sheet-bg.open .ref-sheet { animation: brewSheetUp .44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .brew-session.open { animation: brewFadeIn .3s ease both; }
+  .brew-session.open .bs-wrap { animation: brewSheetUp .46s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #brewConfirmModal, #brewLogEditModal, #teaLogEditModal, #teaLogSaveModal, #tuneHelpModal, #brewReqModal, #brewInqModal, #brewDenyModal { animation: brewFadeIn .28s ease both; }
+  #brewConfirmModal > div, #brewLogEditModal > div, #teaLogEditModal > div, #teaLogSaveModal > div, #tuneHelpModal > div, #brewReqModal > div, #brewInqModal > div, #brewDenyModal > div { animation: brewModalPop .42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #quickModeSheet.open { animation: brewFadeIn .28s ease both; }
+  #quickModeSheet .qms-panel { animation: brewModalPop .42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #a2hsOverlay.on { animation: brewFadeIn .28s ease both; }
+  .a2hs-card { animation: a2hsIn .42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* 4) 퀵 모드 시트 슬라이딩 하이라이트 */
+  #quickModeList { position: relative; }
+  .qms-item { position: relative; z-index: 1; }
+  .qms-item[aria-checked="true"] { background: transparent; border-color: transparent; box-shadow: none; }
+  .qms-slider {
+    position: absolute; left: 0; top: 0; z-index: 0; box-sizing: border-box;
+    border-radius: 12px; pointer-events: none; opacity: 0;
+    --qms-acc-soft: var(--qms-coffee-soft); --qms-acc-line: var(--qms-coffee-line);
+    background: var(--qms-acc-soft); border: 1px solid var(--qms-acc-line);
+    box-shadow: inset 0 0 0 0.5px var(--qms-acc-line);
+    transition: transform .34s cubic-bezier(0.22, 1, 0.36, 1), height .34s cubic-bezier(0.22, 1, 0.36, 1), opacity .18s ease;
+  }
+  .qms-slider.tea { --qms-acc-soft: var(--qms-tea-soft); --qms-acc-line: var(--qms-tea-line); }
+
+  /* 5) 인앱 브라우저(카톡·인스타·네이버·페이스북·라인·밴드) 탈출 안내 배너 */
+  .inb-banner { position: relative; margin: 0 0 12px; padding: 11px 12px; border-radius: 14px; border: 1px solid rgba(167,90,29,.38); background: linear-gradient(180deg, rgba(167,90,29,.10), rgba(167,90,29,.04)); color: var(--ink); font-size: 12px; line-height: 1.5; text-align: left; }
+  .inb-banner.hide { display: none !important; }
+  .inb-top { display: flex; align-items: flex-start; gap: 9px; }
+  .inb-ico { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
+  .inb-body { flex: 1 1 auto; min-width: 0; }
+  .inb-tt { font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; word-break: keep-all; }
+  .inb-sub { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--muted); word-break: keep-all; }
+  .inb-x { flex: 0 0 auto; width: 30px; height: 30px; margin: -5px -7px 0 0; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; line-height: 1; cursor: pointer; }
+  .inb-act { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 9px; min-height: 44px; padding: 10px 14px; border-radius: 11px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; cursor: pointer; }
+  .inb-act.hide { display: none !important; }
+  .inb-steps { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.06); font-size: 11.5px; font-weight: 600; color: var(--ink); line-height: 1.55; word-break: keep-all; }
+  .inb-steps.hide { display: none !important; }
+  .inb-steps b { font-weight: 800; color: var(--accent); }
+  .auth-card > .inb-banner { margin-bottom: 14px; }
+  @media (prefers-color-scheme: dark) {
+    .inb-banner { border-color: rgba(227,168,96,.42); background: linear-gradient(180deg, rgba(227,168,96,.12), rgba(227,168,96,.04)); }
+    .inb-act { color: #1a1410; }
+    .inb-steps { background: rgba(255,255,255,.05); }
+  }
+  body.tea-theme .inb-banner { border-color: rgba(134,189,150,.42); background: linear-gradient(180deg, rgba(134,189,150,.12), rgba(134,189,150,.04)); }
+  body.tea-theme .inb-act { color: #09120d; }
+
+  /* 6) 로그인 비구글 메일 안내 · 앱 전용 비밀번호 라벨 · 로그인 계정 표기 */
+  .auth-email-hint { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 10px 11px; border-radius: 11px; border: 1px solid rgba(167,90,29,.42); background: rgba(167,90,29,.09); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.55; text-align: left; word-break: keep-all; }
+  .auth-email-hint[hidden] { display: none !important; }
+  .auth-email-hint .ico-svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; color: var(--accent); }
+  .auth-email-hint b { font-weight: 800; color: var(--accent); }
+  #authGate.email-hint-on #authSignIn { opacity: .72; }
+  #authGate.email-hint-on #authEmailSend { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(167,90,29,.16); }
+  @media (prefers-color-scheme: dark) {
+    .auth-email-hint { border-color: rgba(227,168,96,.5); background: rgba(227,168,96,.12); }
+  }
+  .acct-row .acct-info { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
+  .acct-row .acct-label { flex: 0 0 auto; font-weight: 700; color: var(--muted); letter-spacing: -.01em; }
+  .acct-row .acct-dot { flex: 0 0 auto; color: var(--muted); opacity: .7; }
+  @media (prefers-reduced-motion: reduce) {
+    .a2hs-card { animation: none; }
+    .app-tab-slider, .qms-slider { transition: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -3763,6 +3853,11 @@
       <div class="auth-panel auth-panel-main">
         <div class="auth-panel-k"><span class="auth-k-gmail">Gmail(구글) 계정</span></div>
         <button class="auth-btn primary auth-btn-google" id="authSignIn" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2M12 3.2a14.5 14.5 0 0 1 0 17.6M12 3.2a14.5 14.5 0 0 0 0 17.6"/></svg><span>Google 계정으로 시작하기</span></button>
+        <!-- v1.9.42: 네이버·다음 등 비구글 메일 안내 -->
+        <div class="auth-email-hint" id="authEmailHint" role="status" aria-live="polite" hidden>
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+          <span id="authEmailHintText">네이버 메일 주소입니다. Google 버튼 대신 아래 <b>이메일로 시작 / 로그인</b>으로 로그인해 주십시오.</span>
+        </div>
       </div>
       <button class="auth-more-toggle" id="authMoreToggle" type="button" aria-expanded="false" aria-controls="authMorePanel">
         <span class="auth-more-ttl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg><span>네이버·다음 등 다른 메일</span></span>
@@ -3771,11 +3866,11 @@
       <div class="auth-panel auth-more-panel" id="authMorePanel" hidden>
         <div class="auth-warnbox" role="note">
           <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 8v4.6"/><path d="M12 16.2h.01"/></svg>
-          <span>메일 비밀번호가 아닌,<br>이 앱에서 쓸 새 비밀번호(6자 이상)입니다.</span>
+          <span>이 앱에서 새로 만들 비밀번호<br>(6자 이상 · 실제 메일 비번 아님)</span>
         </div>
         <div class="auth-fields">
           <input id="authEmailInput" type="email" inputmode="email" placeholder="등록하신 이메일 (네이버·다음 등)" autocomplete="email">
-          <input id="authPassInput" type="password" placeholder="이 앱 전용 비밀번호 (6자 이상)" autocomplete="current-password">
+          <input id="authPassInput" type="password" placeholder="앱 전용 비밀번호 6자 이상" autocomplete="current-password">
         </div>
         <button class="auth-btn ghost" id="authEmailSend" type="button"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>이메일로 시작 / 로그인</span></button>
         <div class="auth-links">
@@ -3864,8 +3959,56 @@
           if (open) authMorePanel.removeAttribute("hidden"); else authMorePanel.setAttribute("hidden", "");
           authMoreToggle.setAttribute("aria-expanded", open ? "true" : "false");
           if (open) { try { authMorePanel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
+          try { updateAuthEmailHint(false); } catch (e) {}
         });
       }
+      /* v1.9.42: 네이버·다음 등 비구글 메일 스마트 안내 — Google 버튼 대신 이메일 로그인으로 유도 + 접혀 있으면 자동 펼침 */
+      var authEmailInput = document.getElementById("authEmailInput");
+      var authEmailHint = document.getElementById("authEmailHint");
+      var authEmailHintText = document.getElementById("authEmailHintText");
+      var authGateHintEl = document.getElementById("authGate");
+      var NON_GOOGLE_DOMAIN_LABEL = { "naver.com": "네이버", "hanmail.net": "한메일", "daum.net": "다음", "icloud.com": "iCloud", "kakao.com": "카카오", "nate.com": "네이트" };
+      function brewNonGoogleLabel(email){
+        var v = String(email || "").trim().toLowerCase();
+        var at = v.lastIndexOf("@");
+        if (at < 0) return "";
+        return NON_GOOGLE_DOMAIN_LABEL[v.slice(at + 1)] || "";
+      }
+      function expandAuthEmailPanel(){
+        if (authMorePanel && authMoreToggle && authMorePanel.hasAttribute("hidden")) {
+          authMorePanel.removeAttribute("hidden");
+          authMoreToggle.setAttribute("aria-expanded", "true");
+          try { authMorePanel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+        }
+      }
+      function updateAuthEmailHint(allowExpand){
+        if (!authEmailInput || !authEmailHint) return "";
+        var label = brewNonGoogleLabel(authEmailInput.value);
+        if (label) {
+          if (authEmailHintText) authEmailHintText.innerHTML = label + " 메일 주소입니다. Google 버튼 대신 아래 <b>이메일로 시작 / 로그인</b>으로 로그인해 주십시오.";
+          authEmailHint.removeAttribute("hidden");
+          if (authGateHintEl) authGateHintEl.classList.add("email-hint-on");
+          if (allowExpand) expandAuthEmailPanel();
+        } else {
+          authEmailHint.setAttribute("hidden", "");
+          if (authGateHintEl) authGateHintEl.classList.remove("email-hint-on");
+        }
+        return label;
+      }
+      if (authEmailInput) {
+        authEmailInput.addEventListener("input", function(){ updateAuthEmailHint(true); });
+        authEmailInput.addEventListener("change", function(){ updateAuthEmailHint(true); });
+        try {
+          var lastEm = String(localStorage.getItem("brew:lastEmail") || "").trim().toLowerCase();
+          if (lastEm && brewNonGoogleLabel(lastEm) && !authEmailInput.value) {
+            authEmailInput.value = lastEm;
+            updateAuthEmailHint(true);
+          } else {
+            updateAuthEmailHint(false);
+          }
+        } catch (e) {}
+      }
+      window.__brewAuthEmailHint = { update: updateAuthEmailHint, label: brewNonGoogleLabel };
       try {
         if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
       } catch (e) {}
@@ -4117,6 +4260,7 @@
     const unlock = (u) => {
       if (gate) gate.classList.remove("on");
       if (acctEmail) acctEmail.textContent = u.email || "";
+      try { if (u.email) localStorage.setItem("brew:lastEmail", String(u.email).toLowerCase()); } catch (e) {}
       window.__brewAuthedEmail = String(u.email || "").toLowerCase();
       setMsg("");
       if (window.__brewTeaSharePendingSave) {
@@ -4579,7 +4723,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.41",
+            ver: "1.9.42",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5100,6 +5244,7 @@
       const email = String((authEmailInput && authEmailInput.value) || "").trim().toLowerCase();
       const pass = String((authPassInput && authPassInput.value) || "");
       if (!email || email.indexOf("@") < 0) { setMsg("이메일 주소를 정확히 적어 주십시오."); return; }
+      try { localStorage.setItem("brew:lastEmail", email); } catch (e) {}
       if (pass.length < 6) { setMsg("비밀번호를 6자 이상 입력해 주십시오."); return; }
       setMsg("로그인 확인 중…");
       try {
@@ -5264,6 +5409,19 @@
     };
     bootBrewCloud();
   </script>
+  <!-- v1.9.42 · 인앱 브라우저(카톡·인스타·네이버·페이스북·라인·밴드) 탈출 안내 배너 — 일반 브라우저에서는 항상 숨김 -->
+  <div class="inb-banner hide" id="inappBanner" role="note" aria-label="브라우저로 열기 안내">
+    <div class="inb-top">
+      <svg class="inb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.5"/></svg>
+      <div class="inb-body">
+        <div class="inb-tt" id="inbTitle">기본 브라우저로 열어 주십시오</div>
+        <div class="inb-sub" id="inbSub">기록이 안전하게 저장되도록 기본 브라우저로 열어 주십시오.</div>
+      </div>
+      <button class="inb-x" id="inbDismiss" type="button" aria-label="안내 닫기">✕</button>
+    </div>
+    <a class="inb-act hide" id="inbAction" href="#" rel="noopener">브라우저로 열기</a>
+    <div class="inb-steps hide" id="inbSteps"></div>
+  </div>
   <header>
     <div class="title-wrap">
       <h1 class="title-mode-h1"><button class="title-mode-btn" id="modeTitleBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quickModeSheet" aria-label="모드 전환 — 커피 브루잉 · 차 우림" title="눌러서 모드 변경"><span id="modeTitleText">BREWING GUIDE</span><svg class="title-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button></h1>
@@ -5643,10 +5801,10 @@
           <p class="grinder-note" style="margin-bottom:0">내 원두 · 추출·우림 일지 · 차 찻장 · 입맛 학습 · 드리퍼 사이즈 등 설정이 계정별로 클라우드에 자동 저장됩니다.</p>
         </div>
         <div class="acct-row" id="acctRow">
-          <span class="acct-email" id="acctEmail">로그인 확인 중…</span>
+          <span class="acct-info"><span class="acct-label">로그인 계정</span><span class="acct-dot" aria-hidden="true">·</span><span class="acct-email" id="acctEmail">확인 중…</span></span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.41</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.42</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -11732,6 +11890,12 @@
         else window.__brewWakeLock.resumeIfActive();
       }
     } catch (e) {}
+    /* v1.9.42: 모드 전환 직후 탭 슬라이더 위치 동기화 */
+    try {
+      var syncTabSliders = function(){ if (window.__brewTabSlider) window.__brewTabSlider.sync(); };
+      if (window.requestAnimationFrame) requestAnimationFrame(syncTabSliders); else setTimeout(syncTabSliders, 40);
+      setTimeout(syncTabSliders, 140);
+    } catch (e) {}
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".app-mode-chips [data-appmode]");
@@ -13807,6 +13971,29 @@
   var closeBtn = document.getElementById("quickModeClose");
   var list = document.getElementById("quickModeList");
   var items = Array.prototype.slice.call(sheet.querySelectorAll(".qms-item"));
+  /* v1.9.42: 퀵 모드 시트 슬라이딩 하이라이트 */
+  var slider = null;
+  var sliderPos = null;
+  function positionSlider(mode, animate) {
+    if (!slider || !list) return;
+    var target = null;
+    items.forEach(function(b){ if (b.getAttribute("data-appmode") === mode) target = b; });
+    if (!target) { slider.style.opacity = "0"; return; }
+    slider.classList.toggle("tea", mode === "tea");
+    var x = target.offsetLeft, y = target.offsetTop, w = target.offsetWidth, h = target.offsetHeight;
+    if (!animate) slider.style.transition = "none";
+    slider.style.width = w + "px";
+    slider.style.height = h + "px";
+    slider.style.transform = "translate(" + x + "px," + y + "px)";
+    slider.style.opacity = "1";
+    if (!animate) { void slider.offsetWidth; slider.style.transition = ""; }
+  }
+  if (list) {
+    slider = document.createElement("span");
+    slider.className = "qms-slider";
+    slider.setAttribute("aria-hidden", "true");
+    list.appendChild(slider);
+  }
 
   function isShareGuest() {
     try { return !!(window.__brewTeaShareMode || window.__brewTeaSharePreview); } catch (e) { return false; }
@@ -13853,6 +14040,14 @@
     sheet.classList.add("open");
     sheet.setAttribute("aria-hidden", "false");
     titleBtn.setAttribute("aria-expanded", "true");
+    var curMode = modeNow();
+    if (sliderPos && sliderPos !== curMode) {
+      positionSlider(sliderPos, false);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ positionSlider(curMode, true); }); });
+    } else {
+      positionSlider(curMode, false);
+    }
+    sliderPos = curMode;
     var cur = items.filter(function(b){ return b.getAttribute("aria-checked") === "true"; })[0] || items[0];
     if (cur) { try { cur.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -13904,10 +14099,144 @@
     }
   });
   window.addEventListener("scroll", function(){ if (isOpen()) closeSheet(true); }, true);
-  window.addEventListener("resize", function(){ if (isOpen()) positionPanel(); });
+  window.addEventListener("resize", function(){ if (isOpen()) { positionPanel(); positionSlider(modeNow(), false); } });
 
   applyShareGuard();
   window.__brewQuickMode = { open: openSheet, close: function(){ closeSheet(true); }, isOpen: isOpen, refreshGuard: applyShareGuard };
+})();
+</script>
+<script>
+/* v1.9.42 · 차분한 탭 슬라이딩 하이라이트 (커피 브루잉 ↔ 차 우림) */
+(function initBrewTabSliders(){
+  var navs = [document.getElementById("appTabs"), document.getElementById("teaTabs")];
+  var insts = [];
+  function make(nav){
+    var ind = document.createElement("span");
+    ind.className = "app-tab-slider";
+    ind.setAttribute("aria-hidden", "true");
+    nav.appendChild(ind);
+    var st = { lastKey: null, shown: false };
+    function keyOf(on){ return on ? (on.getAttribute("data-tab") || on.getAttribute("data-teatab") || "") : ""; }
+    function sync(){
+      var on = nav.querySelector(".app-tab.on");
+      var hidden = nav.classList.contains("hide") || nav.offsetParent === null;
+      if (!on || hidden || !on.offsetWidth) { ind.style.opacity = "0"; st.shown = false; st.lastKey = null; return; }
+      var k = keyOf(on);
+      var x = on.offsetLeft, y = on.offsetTop, w = on.offsetWidth, h = on.offsetHeight;
+      var animate = st.shown && st.lastKey !== null && st.lastKey !== k;
+      if (!animate) ind.style.transition = "none";
+      ind.style.width = w + "px";
+      ind.style.height = h + "px";
+      ind.style.transform = "translate(" + x + "px," + y + "px)";
+      ind.style.opacity = "1";
+      if (!animate) { void ind.offsetWidth; ind.style.transition = ""; }
+      st.shown = true; st.lastKey = k;
+    }
+    try {
+      new MutationObserver(sync).observe(nav, { attributes: true, attributeFilter: ["class"], subtree: true, childList: false });
+    } catch (e) {}
+    insts.push({ nav: nav, sync: sync });
+    sync();
+  }
+  for (var i = 0; i < navs.length; i++) if (navs[i]) make(navs[i]);
+  function syncAll(){ insts.forEach(function(o){ o.sync(); }); }
+  window.addEventListener("resize", syncAll);
+  window.addEventListener("orientationchange", function(){ setTimeout(syncAll, 250); });
+  window.addEventListener("load", syncAll);
+  setTimeout(syncAll, 120);
+  window.__brewTabSlider = { sync: syncAll };
+})();
+</script>
+<script>
+/* v1.9.42 · 인앱 브라우저(카톡·인스타·네이버·페이스북·라인·밴드) 탈출 안내 배너
+   - 일반 Safari/Chrome/홈 화면 앱(standalone)에서는 100% 숨김
+   - 카톡: kakaotalk://web/openExternal?url=... / 안드로이드: intent:// Chrome / iOS: Safari 안내 + ✕ */
+(function initInappEscapeBanner(){
+  var banner = document.getElementById("inappBanner");
+  if (!banner) return;
+  var DISMISS_KEY = "brew_inapp_banner_dismissed";
+  var ua = String((window.navigator && navigator.userAgent) || "");
+  function isStandalone(){
+    try {
+      if (window.navigator.standalone === true) return true;
+      if (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function detectVendor(){
+    if (isStandalone()) return "";
+    if (/KAKAOTALK/i.test(ua)) return "kakaotalk";
+    if (/Instagram/i.test(ua)) return "instagram";
+    if (/NAVER\(inapp|NAVER\s*\(inapp|NaverApp/i.test(ua)) return "naver";
+    if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return "facebook";
+    if (/Line\//i.test(ua)) return "line";
+    if (/BAND\//i.test(ua)) return "band";
+    return "";
+  }
+  window.__brewInappVendor = detectVendor() || null;
+  if (!window.__brewInappVendor) { banner.classList.add("hide"); return; }
+  try { if (sessionStorage.getItem(DISMISS_KEY) === "1") { banner.classList.add("hide"); return; } } catch (e) {}
+
+  var vendor = window.__brewInappVendor;
+  var VENDOR_NAME = { kakaotalk: "카카오톡", instagram: "인스타그램", naver: "네이버", facebook: "페이스북", line: "라인", band: "밴드" };
+  var vname = VENDOR_NAME[vendor] || "앱";
+  var isAndroid = /Android/i.test(ua);
+  var loc = window.location;
+  var curUrl = loc.href;
+  var titleEl = document.getElementById("inbTitle");
+  var subEl = document.getElementById("inbSub");
+  var actionEl = document.getElementById("inbAction");
+  var stepsEl = document.getElementById("inbSteps");
+  if (titleEl) titleEl.textContent = vname + " 안에서 열려 있습니다";
+
+  if (vendor === "kakaotalk") {
+    if (subEl) subEl.textContent = "기록이 안전하게 저장되도록 기본 브라우저로 열어 주십시오.";
+    if (actionEl) {
+      actionEl.textContent = "기본 브라우저로 열기";
+      actionEl.setAttribute("href", "kakaotalk://web/openExternal?url=" + encodeURIComponent(curUrl));
+      actionEl.classList.remove("hide");
+    }
+  } else if (isAndroid) {
+    if (subEl) subEl.textContent = "기록이 안전하게 저장되도록 Chrome으로 열어 주십시오.";
+    if (actionEl) {
+      var scheme = String(loc.protocol || "https:").replace(":", "");
+      var intentUrl = "intent://" + loc.host + loc.pathname + loc.search + "#Intent;scheme=" + scheme + ";package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(curUrl) + ";end";
+      actionEl.textContent = "Chrome으로 열기";
+      actionEl.setAttribute("href", intentUrl);
+      actionEl.classList.remove("hide");
+    }
+  } else {
+    if (subEl) subEl.textContent = "기록이 안전하게 저장되도록 Safari로 열어 주십시오.";
+    if (stepsEl) {
+      stepsEl.innerHTML = "오른쪽 위 또는 아래의 <b>⋯</b> 메뉴를 눌러 <b>Safari로 열기</b>(또는 <b>브라우저에서 열기</b>)를 선택해 주십시오.";
+      stepsEl.classList.remove("hide");
+    }
+  }
+
+  var xBtn = document.getElementById("inbDismiss");
+  if (xBtn) xBtn.addEventListener("click", function(){
+    try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch (e) {}
+    banner.classList.add("hide");
+  });
+
+  function mountBanner(){
+    var gate = document.getElementById("authGate");
+    var card = gate && gate.querySelector(".auth-card");
+    var header = document.querySelector("header");
+    if (gate && gate.classList.contains("on") && card) {
+      if (banner.parentNode !== card || card.firstChild !== banner) card.insertBefore(banner, card.firstChild);
+    } else if (header && header.parentNode && banner.nextElementSibling !== header) {
+      header.parentNode.insertBefore(banner, header);
+    }
+  }
+  banner.classList.remove("hide");
+  mountBanner();
+  var gateEl = document.getElementById("authGate");
+  if (gateEl && window.MutationObserver) {
+    try { new MutationObserver(mountBanner).observe(gateEl, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+  }
+  window.addEventListener("load", mountBanner);
+  window.__brewInappBanner = { vendor: vendor, mount: mountBanner };
 })();
 </script>
 </body>
