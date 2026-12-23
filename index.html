@@ -3832,9 +3832,42 @@
   }
   /* v1.9.42: 보정 적용 시 기본 온도 병기 */
   .rcp .sub .temp-base { margin-left: 3px; font-size: 9.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); opacity: .82; }
-  /* v1.9.42: 보정 내역이 길어진 그라인더 칩은 좁은 화면에서 줄바꿈 허용 */
-  .grind-chips .gchip.has-tag { max-width: 100%; white-space: normal; flex-wrap: wrap; }
-  .grind-chips .gchip.has-tag .gtag { min-width: 0; overflow-wrap: anywhere; }
+  /* ===== v1.9.43 · 그라인더 칩 두 줄 정리 · 텍스트 줄바꿈/숫자 정렬 · 찻장·원두 즐겨찾기 ===== */
+  /* 그라인더 칩: 값·단위는 첫 줄에 나란히(줄바꿈 금지), 보정 내역은 둘째 줄에 작은 뮤트 글씨로 */
+  .grind-chips .gchip.has-tag {
+    max-width: 100%; white-space: normal; flex-direction: column; align-items: flex-start;
+    gap: 2px; border-radius: 12px; padding: 6px 10px 5px;
+  }
+  .grind-chips .gchip.has-tag .grow { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; max-width: 100%; }
+  .grind-chips .gchip.has-tag .gtag {
+    display: block; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+    font-family: 'Pretendard', sans-serif; font-size: 10px; font-weight: 600; line-height: 1.35;
+    letter-spacing: -.01em; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  /* 전역: 한글은 어절 단위로 줄바꿈(keep-all)하고 숫자는 자리를 고정(tabular-nums) */
+  body { word-break: keep-all; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+  /* 찻장 카드 즐겨찾기 별 토글 · 찻장/원두 '즐겨찾기만' 필터 필 */
+  .tea-cellar-card .log-top { align-items: center; gap: 6px; }
+  .tea-cellar-top-right { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .tea-fav-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; min-width: 44px; margin: -12px -6px -12px 0;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2);
+    color: var(--muted); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .tea-fav-btn .ico-svg { width: 19px; height: 19px; vertical-align: middle; }
+  .tea-fav-btn:active { transform: scale(0.94); }
+  .tea-fav-btn.on { border-color: #d97706; background: rgba(217, 119, 6, 0.14); color: #d97706; }
+  .tea-fav-only { display: inline-flex; align-items: center; gap: 3px; }
+  .tea-fav-only .ico-svg { width: 12px; height: 12px; vertical-align: 0; }
+  .bf-fav-btn { display: inline-flex; align-items: center; gap: 3px; }
+  .bf-fav-btn > .ico-svg:first-child { width: 12px; height: 12px; margin-right: 0; vertical-align: 0; }
+  .bf-fav-btn.on .ico-svg, .tea-fav-only.active .ico-svg { fill: currentColor; }
+  #beanFilters .btn-add-bean { margin-left: auto; }
+  @media (prefers-color-scheme: dark) {
+    .tea-fav-btn.on { border-color: rgba(251, 191, 36, .6); background: rgba(251, 191, 36, .14); color: #fbbf24; }
+  }
 
 </style>
 </head>
@@ -4728,7 +4761,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.42",
+            ver: "1.9.43",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5809,7 +5842,7 @@
           <span class="acct-info"><span class="acct-label">로그인 계정</span><span class="acct-dot" aria-hidden="true">·</span><span class="acct-email" id="acctEmail">확인 중…</span></span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.42</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.43</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -6027,12 +6060,11 @@
   </div>
 
   <section class="hide" id="beanSection" aria-label="원두 관리">
-    <div class="bean-bar">
-      <div class="bean-filters" id="beanFilters">
-        <button class="bf-btn on" data-filter="all" type="button">전체 <span id="bfAll"></span></button>
-        <button class="bf-btn" data-filter="stock" type="button">현재 있는 원두 <span id="bfStock"></span></button>
-        <button class="bf-btn" data-filter="done" type="button">다 먹은 원두 <span id="bfDone"></span></button>
-      </div>
+    <div class="bean-bar bean-filters" id="beanFilters">
+      <button class="bf-btn on" data-filter="all" type="button">전체 <span id="bfAll"></span></button>
+      <button class="bf-btn" data-filter="stock" type="button">현재 있는 원두 <span id="bfStock"></span></button>
+      <button class="bf-btn" data-filter="done" type="button">다 먹은 원두 <span id="bfDone"></span></button>
+      <button class="bf-btn bf-fav-btn" data-filter="fav" type="button" data-ico="star">즐겨찾기만 <span id="bfFav"></span></button>
       <button class="btn-add-bean" id="toggleBeanFormBtn" type="button">+ 새 원두</button>
     </div>
 
@@ -9320,8 +9352,9 @@
     const signedDelta = (n) => (n > 0 ? "+" : "") + n;
     const shiftTotal = shiftFactors.reduce((sum, f) => sum + f.delta, 0);
     const factorTxt = shiftFactors.map(f => f.label + " " + signedDelta(f.delta)).join(" · ");
+    /* v1.9.43: 보정 내역은 괄호 없이 칩 둘째 줄로 — '총 +2 반영 · 대용량 +1 · 내추럴 +1' / 단일 인자는 '내추럴 +1 반영' */
     const chipTag = !shiftFactors.length ? ""
-      : (shiftFactors.length === 1 ? " (" + factorTxt + " 반영)" : " (총 " + signedDelta(shiftTotal) + " 반영 · " + factorTxt + ")");
+      : (shiftFactors.length === 1 ? (factorTxt + " 반영") : ("총 " + signedDelta(shiftTotal) + " 반영 · " + factorTxt));
     const grindPairs = [];
     picked.map(gr => {
       let v;
@@ -9342,17 +9375,30 @@
       val.textContent = cleanVal;
       if (chipTag) {
         c.classList.add("has-tag");
+        /* v1.9.43: 첫 줄 — 그라인더 이름 + 값 + 단위(줄바꿈 없음) / 둘째 줄 — 보정 내역 */
+        const row = document.createElement("span");
+        row.className = "grow";
+        if (unit) {
+          const un = document.createElement("span");
+          un.className = "gunit";
+          un.textContent = unit;
+          row.append(n, val, un);
+        } else {
+          row.append(n, val);
+        }
         const tag = document.createElement("span");
         tag.className = "gtag";
-        tag.textContent = unit + chipTag;
-        c.append(n, val, tag);
+        tag.textContent = chipTag;
+        c.append(row, tag);
       } else {
         c.append(n, val, document.createTextNode(unit));
       }
       chips.appendChild(c);
       grindPairs.push({ id: gid, name: gname, unit: unit, val: cleanVal });
     });
-    if (doseShift > 0) {
+    /* v1.9.43: 보정 내역 둘째 줄에 이미 '대용량 +1'이 있으면 중복 알림 필은 띄우지 않는다.
+       (내역에 없는 경우에만 경고 필 유지) */
+    if (doseShift > 0 && !shiftFactors.some(f => f.label === "대용량")) {
       const al = document.createElement("span");
       al.className = "grind-alert";
       al.textContent = (dose >= 30 ? "30g+" : "20g+") + " · +" + doseShift + "클릭(눈금) 적용됨";
@@ -10022,7 +10068,7 @@
     return (t === "beans" || t === "log") ? t : "brew";
   })();
   let beanFilter = sessionStorage.getItem("brew:bean_filter") || "all";
-  if (["all", "stock", "done"].indexOf(beanFilter) < 0) beanFilter = "all";
+  if (["all", "stock", "done", "fav"].indexOf(beanFilter) < 0) beanFilter = "all";
   let armedDelId = null;
 
   const beanSection = document.getElementById("beanSection");
@@ -10977,25 +11023,24 @@
     }
     const topRight = document.createElement("div");
     topRight.className = "bean-top-right";
-    if (!isDone) {
-      const favBtn = document.createElement("button");
-      favBtn.type = "button";
-      favBtn.className = "bean-fav-btn" + (b.fav ? " on" : "");
-      favBtn.title = b.fav ? "빠른 선택에서 빼기" : "자주 먹는 원두 즐겨찾기";
-      favBtn.setAttribute("aria-label", "즐겨찾기");
-      favBtn.innerHTML = svgIcon("star", b.fav ? "ico-fill" : "");
-      favBtn.setAttribute("aria-pressed", b.fav ? "true" : "false");
-      favBtn.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const next = !b.fav;
-        b.fav = next;
-        saveBeanPatch(b.id, b, { fav: next });
-        renderBeans();
-        renderBeanPickBar();
-      });
-      topRight.appendChild(favBtn);
-    }
+    /* v1.9.43: 다 먹은 원두를 포함해 모든 원두 카드에 즐겨찾기 별 토글 */
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.className = "bean-fav-btn" + (b.fav ? " on" : "");
+    favBtn.title = b.fav ? "즐겨찾기 해제" : "즐겨찾기 (상단 고정 · 빠른 선택)";
+    favBtn.setAttribute("aria-label", b.fav ? (b.title || b.en || "원두") + " 즐겨찾기 해제" : (b.title || b.en || "원두") + " 즐겨찾기");
+    favBtn.innerHTML = svgIcon("star", b.fav ? "ico-fill" : "");
+    favBtn.setAttribute("aria-pressed", b.fav ? "true" : "false");
+    favBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const next = !b.fav;
+      b.fav = next;
+      saveBeanPatch(b.id, b, { fav: next });
+      renderBeans();
+      renderBeanPickBar();
+    });
+    topRight.appendChild(favBtn);
     const badge = document.createElement("span");
     badge.className = "bean-badge";
     badge.textContent = isDone ? "다 먹음" : "보유 중";
@@ -11382,13 +11427,17 @@
   function renderBeans() {
     if (typeof renderDegas === "function") renderDegas();
     const all = loadBeans();
-    const stock = all.filter(b => b.status !== "done");
-    const done = all.filter(b => b.status === "done");
+    /* v1.9.43: 즐겨찾기한 원두를 각 목록 맨 위로 고정(나머지는 기존 순서 유지) */
+    const favFirst = (a, b) => (b && b.fav ? 1 : 0) - (a && a.fav ? 1 : 0);
+    const stock = all.filter(b => b.status !== "done").sort(favFirst);
+    const done = all.filter(b => b.status === "done").sort(favFirst);
 
     document.getElementById("beanTotalCnt").textContent = String(stock.length);
     document.getElementById("bfAll").textContent = all.length;
     document.getElementById("bfStock").textContent = stock.length;
     document.getElementById("bfDone").textContent = done.length;
+    const bfFavEl = document.getElementById("bfFav");
+    if (bfFavEl) bfFavEl.textContent = all.filter(b => b.fav).length;
 
     document.querySelectorAll("#beanFilters .bf-btn").forEach(btn => {
       btn.classList.toggle("on", btn.dataset.filter === beanFilter);
@@ -11417,6 +11466,22 @@
       beanLists.appendChild(gr);
     }
 
+    if (beanFilter === "fav") {
+      const fs = stock.filter(b => b.fav);
+      const fd = done.filter(b => b.fav);
+      if (!fs.length && !fd.length) {
+        const gr = document.createElement("div");
+        gr.className = "bean-grid";
+        const em = document.createElement("div");
+        em.innerHTML = emptyStateHtml("star", "즐겨찾기한 원두가 없습니다", "원두 카드의 별을 눌러 자주 마시는 원두를 위에 고정해 보십시오.");
+        gr.appendChild(em.firstElementChild);
+        beanLists.appendChild(gr);
+      } else {
+        if (fs.length) renderGroup("즐겨찾기 · 현재 있는 원두", fs, "bean", "보유 중인 원두가 없습니다", "오른쪽 위 '+ 새 원두'로 지금 마시는 원두를 등록해 보십시오.");
+        if (fd.length) renderGroup("즐겨찾기 · 다 먹은 원두", fd, "bean", "아직 다 먹은 원두가 없습니다", "다 비우면 카드의 '다 먹음'을 눌러 여기로 옮겨 보십시오.");
+      }
+      return;
+    }
     if (beanFilter === "all" || beanFilter === "stock") {
       renderGroup("현재 있는 원두", stock, "bean", "보유 중인 원두가 없습니다", "오른쪽 위 '+ 새 원두'로 지금 마시는 원두를 등록해 보십시오.");
     }
@@ -12739,7 +12804,29 @@
     const when = document.createElement("span");
     when.className = "log-when";
     when.textContent = T.name + (isSel ? " · 선택됨" : "");
-    top.appendChild(nm); top.appendChild(when);
+    /* v1.9.43: 찻장 즐겨찾기 별 토글 — 누르면 fav를 켜고 끄며 상단에 고정 */
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.className = "tea-fav-btn" + (c.fav ? " on" : "");
+    favBtn.title = c.fav ? "즐겨찾기 해제" : "즐겨찾기 (상단 고정)";
+    favBtn.setAttribute("aria-label", c.fav ? c.name + " 즐겨찾기 해제" : c.name + " 즐겨찾기");
+    favBtn.setAttribute("aria-pressed", c.fav ? "true" : "false");
+    favBtn.innerHTML = svgIcon("star", c.fav ? "ico-fill" : "");
+    favBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const list = loadTeaCellar();
+      const hit = list.find(x => String(x.id) === String(c.id));
+      if (!hit) return;
+      hit.fav = !hit.fav;
+      hit.updatedAt = Date.now();
+      saveTeaCellar(list);
+      renderTeaCellar();
+    });
+    const topRight = document.createElement("div");
+    topRight.className = "tea-cellar-top-right";
+    topRight.append(when, favBtn);
+    top.appendChild(nm); top.appendChild(topRight);
     art.appendChild(top);
     const badges = document.createElement("div");
     badges.className = "tea-cellar-badges";
@@ -12815,6 +12902,7 @@
 
   let teaCellarQuery = "";
   let teaCellarCat = "all";
+  let teaCellarFavOnly = false;
   const TEA_CELLAR_CATS = [
     { id: "all", label: "전체" },
     { id: "sheng", label: "생차" },
@@ -12864,6 +12952,16 @@
       fc.classList.toggle("hide", !list.length);
       if (list.length) {
         fc.innerHTML = "";
+        /* v1.9.43: '즐겨찾기만' 토글 필 — 켜면 찜한 차만 보여 준다 */
+        const favCount = list.filter(c => c.fav).length;
+        const favPill = document.createElement("button");
+        favPill.type = "button";
+        favPill.className = "ratio-pill tea-fav-only" + (teaCellarFavOnly ? " active" : "");
+        favPill.style.cssText = "padding:5px 10px;font-size:11.5px;min-height:30px";
+        favPill.innerHTML = svgIcon("star") + "<span>즐겨찾기만" + (favCount ? " " + favCount : "") + "</span>";
+        favPill.setAttribute("aria-pressed", teaCellarFavOnly ? "true" : "false");
+        favPill.onclick = () => { teaCellarFavOnly = !teaCellarFavOnly; renderTeaCellar(); };
+        fc.appendChild(favPill);
         TEA_CELLAR_CATS.forEach(cat => {
           const n = cat.id === "all" ? list.length : list.filter(c => teaCellarCatOf(c) === cat.id).length;
           if (cat.id !== "all" && n === 0) return;
@@ -12887,18 +12985,25 @@
     }
     const q = teaCellarQuery;
     const filtered = list.filter(c => {
+      if (teaCellarFavOnly && !c.fav) return false;
       if (teaCellarCat !== "all" && teaCellarCatOf(c) !== teaCellarCat) return false;
       if (!q) return true;
       const T = TEA_TYPES.find(t => t.id === c.type);
       const hay = [c.name, T ? T.name : "", c.vintage, c.note].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
-    if ((q || teaCellarCat !== "all") && !filtered.length) {
-      host.innerHTML = emptyStateHtml("search", "조건에 맞는 차가 없습니다", "다른 종류나 검색어를 선택해 보십시오.", true);
+    if ((q || teaCellarCat !== "all" || teaCellarFavOnly) && !filtered.length) {
+      if (teaCellarFavOnly && !q && teaCellarCat === "all") {
+        host.innerHTML = emptyStateHtml("star", "즐겨찾기한 차가 없습니다", "차 카드의 별을 눌러 자주 마시는 차를 위에 고정해 보십시오.", true);
+      } else {
+        host.innerHTML = emptyStateHtml("search", "조건에 맞는 차가 없습니다", "다른 종류나 검색어를 선택해 보십시오.", true);
+      }
       return;
     }
-    const active = filtered.filter(c => teaCellarStatus(c) !== "finished");
-    const finished = filtered.filter(c => teaCellarStatus(c) === "finished");
+    /* v1.9.43: 즐겨찾기한 차를 각 목록 맨 위로 고정(나머지는 기존 순서 유지) */
+    const favFirst = (a, b) => (b && b.fav ? 1 : 0) - (a && a.fav ? 1 : 0);
+    const active = filtered.filter(c => teaCellarStatus(c) !== "finished").sort(favFirst);
+    const finished = filtered.filter(c => teaCellarStatus(c) === "finished").sort(favFirst);
     const secA = document.createElement("div");
     secA.className = "tea-cellar-sec";
     secA.innerHTML = "<span>" + svgIcon("leaf") + " 마시는 중</span><span class=\"tcs-cnt\">" + active.length + "종</span>";
