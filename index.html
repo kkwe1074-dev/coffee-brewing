@@ -1562,17 +1562,19 @@
 
   /* ⏱️ 하단 고정 브루잉 타이머 바 */
   .timer-dock {
+    /* v1.9.45: iOS Safari·WKWebView에서 fixed 바가 스크롤 중 풀리던 문제 근본 수정 —
+       body 직계 자식 · position: fixed · transform/filter/will-change 없음 */
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 40;
-    transform: translate3d(0, 0, 0);
-    -webkit-transform: translate3d(0, 0, 0);
+    transform: none;
+    -webkit-transform: none;
     background: var(--surface);
     border-top: 1px solid var(--line);
     box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
-    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 10px max(16px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
     display: flex;
     justify-content: center;
   }
@@ -3869,9 +3871,97 @@
     .tea-fav-btn.on { border-color: rgba(251, 191, 36, .6); background: rgba(251, 191, 36, .14); color: #fbbf24; }
   }
 
+  /* ===== v1.9.45 · 레시피 카드 상단 3줄 압축 · 그라인더 숫자 2칸 · 메타 1줄 ===== */
+  /* 카드 헤더: 왼쪽 드리퍼명(또는 레시피 제목) · 오른쪽 1줄 특성 태그 */
+  .rcp-top { align-items: flex-start; gap: 10px; }
+  .rcp-top h3 { flex: 1 1 auto; min-width: 0; font-size: 19px; line-height: 1.25; letter-spacing: -.01em; }
+  .rcp-top .rcp-badge {
+    flex: 0 0 auto; align-self: center;
+    border-radius: 999px; padding: 3px 9px;
+    font-family: 'Pretendard', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: -.005em; line-height: 1.4; white-space: nowrap;
+    color: var(--muted); background: transparent; border: 1px solid var(--line);
+  }
+  /* 부제 1줄: 90°C · 약 3분 · 21g → 336g (1:16) */
+  .rcp .sub {
+    margin-top: 5px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 12px; font-weight: 600; line-height: 1.5;
+    letter-spacing: -.005em; color: var(--muted);
+    font-variant-numeric: tabular-nums; word-break: keep-all;
+  }
+  /* 테이스팅 노트: 테두리 칩 대신 점 구분 한 줄 텍스트 */
+  .rcp-cupnotes {
+    display: block; margin: 6px 0 0;
+    font-size: 11.5px; font-weight: 600; line-height: 1.5;
+    letter-spacing: -.005em; color: var(--coffee);
+    word-break: keep-all; overflow-wrap: break-word;
+  }
+  /* 그라인더 카드: 라벨 + 큰 숫자만 (2칸 그리드) */
+  .grind-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    align-items: stretch;
+    margin-top: 10px;
+  }
+  .grind-chips .gchip.gcard {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+    gap: 3px; min-width: 0; max-width: none; white-space: normal;
+    padding: 9px 12px 8px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .grind-chips .gchip.gcard .gname {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 10.5px; font-weight: 700; letter-spacing: -.005em; line-height: 1.3;
+    color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .grind-chips .gchip.gcard .grow {
+    display: inline-flex; align-items: baseline; gap: 3px;
+    font-family: 'JetBrains Mono', monospace; line-height: 1.05;
+  }
+  .grind-chips .gchip.gcard .grow b {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 23px; font-weight: 800; letter-spacing: -.02em;
+    color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .grind-chips .gchip.gcard .gunit { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+  /* 보정 · 드리퍼 · 물: 헤어라인 1줄 메타 */
+  .rcp-meta {
+    display: block;
+    margin-top: 9px; padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 10.5px; font-weight: 600; line-height: 1.65;
+    letter-spacing: -.005em; color: var(--muted);
+    word-break: keep-all; font-variant-numeric: tabular-nums;
+  }
+  .rcp-meta .rm-cor { color: var(--tea); font-weight: 700; }
+  .rcp-meta .rm-item { color: var(--muted); }
+  .rcp-meta .rm-water {
+    display: inline-flex; align-items: center; gap: 3px; vertical-align: -2px;
+    position: relative;
+    border: none; background: transparent; padding: 0;
+    font: inherit; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .rcp-meta .rm-water::after { content: ""; position: absolute; inset: -12px -6px; }
+  .rcp-meta .rm-water .ico-svg { width: 12px; height: 12px; flex: 0 0 auto; }
+
+  /* v1.9.45: 하단 고정 바가 본문 맨 아래를 가리지 않도록 — 바 실측 높이 + 20px */
+  body { padding-bottom: calc(var(--timer-dock-h, 78px) + 20px); }
+
 </style>
 </head>
 <body>
+  <!-- v1.9.45: 추출 시작하기 고정 바 — body 직계 자식으로 분리 (iOS 고정 풀림 방지) -->
+  <div class="timer-dock" id="timerDock" aria-label="추출 시작">
+    <div class="timer-inner">
+      <button class="start-brew-btn" id="openBrewSessionBtn" type="button" style="margin:0;" data-ico="cup">추출 시작하기</button>
+    </div>
+  </div>
+
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div id="brewKakaoWarn" style="display:none;margin-bottom:14px;padding:12px 13px;border-radius:12px;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.6);text-align:left;font-size:12px;line-height:1.55;color:var(--ink)">
@@ -4761,7 +4851,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.44",
+            ver: "1.9.45",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5842,7 +5932,7 @@
           <span class="acct-info"><span class="acct-label">로그인 계정</span><span class="acct-dot" aria-hidden="true">·</span><span class="acct-email" id="acctEmail">확인 중…</span></span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.44</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.45</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -6348,13 +6438,6 @@
       <div id="bsRecipeSlot"></div>
     </div>
   </div>
-
-  <div class="timer-dock" id="timerDock" aria-label="추출 시작">
-    <div class="timer-inner">
-      <button class="start-brew-btn" id="openBrewSessionBtn" type="button" style="margin:0;" data-ico="cup">추출 시작하기</button>
-    </div>
-  </div>
-
 
   <footer class="brew-credit" id="brewCredit" aria-label="제작자 정보">
     <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
@@ -9314,24 +9397,15 @@
 
     const top = document.createElement("div");
     top.className = "rcp-top";
-    const left = document.createElement("div");
-
-    if (selectedBean) {
-      const bBadge = document.createElement("div");
-      bBadge.className = "rcp-bean-badge";
-      bBadge.innerHTML = icoText("✨ " + selectedBean.title.replace(/^\d+\.\s*/, "") + " 맞춤 최종 레시피");
-      left.appendChild(bBadge);
-    } else {
-      const rp = ROAST_PROFILES[currentRoast];
-      const rBadge = document.createElement("div");
-      rBadge.className = "rcp-bean-badge";
-      rBadge.textContent = rp.name + " · 맞춤 레시피";
-      left.appendChild(rBadge);
-    }
-
+    /* v1.9.45: 카드 안 중복 갈색 배지(원두명 맞춤 최종 레시피) 제거 — 바로 위 그룹 제목과 겹침.
+       헤더 왼쪽은 드리퍼명(또는 내 레시피·챔피언 제목), 오른쪽은 1줄 특성 태그만 둔다. */
     const h = document.createElement("h3");
     const DRIP_NAMES = { switch: "하리오 스위치", v60: "하리오 V60", tri: "트리콜레이트", kalita: "칼리타 웨이브", origami: "오리가미", chemex: "케멕스", aeropress: "에어로프레스", clever: "클레버", kono: "코노" };
-    h.textContent = rec.title || ((DRIP_NAMES[rec.dripper] || rec.name) + " 맞춤 레시피");
+    h.textContent = (rec.champ && rec.title)
+      ? rec.title
+      : (rec.custom
+        ? (rec.title || rec.name || DRIP_NAMES[rec.dripper] || "브루잉")
+        : (DRIP_NAMES[rec.dripper] || rec.name || "브루잉"));
 
     const sub = document.createElement("div");
     sub.className = "sub";
@@ -9348,31 +9422,26 @@
     let tempVal = tempDeltaAll ? shiftTemp(tempValBase, tempDeltaAll) : tempValBase;
     if (shareCardOverride && shareCardOverride.temp) tempVal = shareCardOverride.temp;
     const cardTime = (shareCardOverride && shareCardOverride.time) || sizePlan.time || rec.time;
-    sub.innerHTML = tempVal
-      + ((tempDeltaAll !== 0 && !(shareCardOverride && shareCardOverride.temp)) ? ' <span class="temp-base">(기본 ' + String(tempValBase) + ')</span>' : "")
-      + " · " + cardTime + "<br>" +
+    /* v1.9.45: 부제는 한 줄로 압축 — '90°C · 약 3분 · 21g → 336g (1:16)'.
+       '(기본 92°C)' 부연은 아래 보정 메타 줄로 내린다. */
+    sub.innerHTML = tempVal + " · " + cardTime + " · " +
       (brewMode === "hot"
-        ? dose + "g → 총 물양 " + t.total + "g (1:" + currentRatio + ")"
+        ? dose + "g → " + t.total + "g (1:" + currentRatio + ")"
         : dose + "g → 추출수 " + t.water + "g + 얼음 " + t.ice + "g");
-    left.append(h, sub);
 
+    /* v1.9.45: 테이스팅 노트는 테두리 칩 5개 대신 점 구분 한 줄 텍스트 */
+    let cn = null;
     if (selectedBean && selectedBean.taste) {
-      const cn = document.createElement("div");
+      cn = document.createElement("div");
       cn.className = "rcp-cupnotes";
       const notes = selectedBean.taste.split(/[,·\s]+/).filter(Boolean).slice(0, 5);
-      notes.forEach(nt => {
-        const span = document.createElement("span");
-        span.className = "cn-tag";
-        span.textContent = nt;
-        cn.appendChild(span);
-      });
-      left.appendChild(cn);
+      cn.textContent = notes.join(" · ");
     }
 
     const badge = document.createElement("span");
     badge.className = "rcp-badge";
     badge.innerHTML = icoText(rec.badge || (rec.custom ? "내 레시피" : (selectedBean ? "원두 맞춤" : rp.name)));
-    top.append(left, badge);
+    top.append(h, badge);
     if (sizePlan.warn) {
       const wb = document.createElement("div");
       wb.className = "rcp-warn-badge";
@@ -9392,19 +9461,8 @@
     const tasteClick = tasteNow ? (tasteNow.clickDelta || 0) : 0;
     const totalClickDelta = tune.clickDelta + tasteClick;
     const extraShift = (isTeaLike() ? 2 : 0) + doseShift + totalClickDelta + splitClick;
-    /* v1.9.42: 그라인더 칩 보정 내역 — 총합과 항목별 증감을 함께 표기 */
-    const shiftFactors = [];
-    if (isTeaLike()) shiftFactors.push({ label: "티라이크", delta: 2 });
-    if (doseShift > 0) shiftFactors.push({ label: "대용량", delta: doseShift });
-    if (splitClick > 0) shiftFactors.push({ label: "분할 침출", delta: splitClick });
-    if (tune.clickDelta !== 0) shiftFactors.push({ label: "내추럴", delta: tune.clickDelta });
-    if (tasteClick !== 0) shiftFactors.push({ label: "입맛 보정", delta: tasteClick });
+    /* v1.9.45: 보정 내역·드리퍼·물을 그라인더 카드 안이 아니라 아래 헤어라인 메타 1줄로 통합한다. */
     const signedDelta = (n) => (n > 0 ? "+" : "") + n;
-    const shiftTotal = shiftFactors.reduce((sum, f) => sum + f.delta, 0);
-    const factorTxt = shiftFactors.map(f => f.label + " " + signedDelta(f.delta)).join(" · ");
-    /* v1.9.43: 보정 내역은 괄호 없이 칩 둘째 줄로 — '총 +2 반영 · 대용량 +1 · 내추럴 +1' / 단일 인자는 '내추럴 +1 반영' */
-    const chipTag = !shiftFactors.length ? ""
-      : (shiftFactors.length === 1 ? (factorTxt + " 반영") : ("총 " + signedDelta(shiftTotal) + " 반영 · " + factorTxt));
     const grindPairs = [];
     picked.map(gr => {
       let v;
@@ -9415,98 +9473,79 @@
       if (gr.id === "ode") v = odeSnap(v);
       return [gr.name, gr.unit, v, gr.id];
     }).forEach(([gname, unit, v, gid]) => {
+      /* v1.9.45: 그라인더 카드 = 라벨 + 큰 숫자만 (중복 보정 설명 줄 제거) */
       const c = document.createElement("span");
-      c.className = "gchip";
+      c.className = "gchip gcard";
       c.dataset.grinder = gid;
       const n = document.createElement("span");
       n.className = "gname";
       n.textContent = gname;
+      const row = document.createElement("span");
+      row.className = "grow";
       const val = document.createElement("b");
       const cleanVal = unit ? String(v || "").replace(/클릭+$/, "") : String(v == null ? "" : v);
       val.textContent = cleanVal;
-      if (chipTag) {
-        c.classList.add("has-tag");
-        /* v1.9.43: 첫 줄 — 그라인더 이름 + 값 + 단위(줄바꿈 없음) / 둘째 줄 — 보정 내역 */
-        const row = document.createElement("span");
-        row.className = "grow";
-        if (unit) {
-          const un = document.createElement("span");
-          un.className = "gunit";
-          un.textContent = unit;
-          row.append(n, val, un);
-        } else {
-          row.append(n, val);
-        }
-        const tag = document.createElement("span");
-        tag.className = "gtag";
-        tag.textContent = chipTag;
-        c.append(row, tag);
-      } else {
-        c.append(n, val, document.createTextNode(unit));
+      row.appendChild(val);
+      if (unit) {
+        const un = document.createElement("span");
+        un.className = "gunit";
+        un.textContent = unit;
+        row.appendChild(un);
       }
+      c.append(n, row);
       chips.appendChild(c);
       grindPairs.push({ id: gid, name: gname, unit: unit, val: cleanVal });
     });
-    /* v1.9.43: 보정 내역 둘째 줄에 이미 '대용량 +1'이 있으면 중복 알림 필은 띄우지 않는다.
-       (내역에 없는 경우에만 경고 필 유지) */
-    if (doseShift > 0 && !shiftFactors.some(f => f.label === "대용량")) {
-      const al = document.createElement("span");
-      al.className = "grind-alert";
-      al.textContent = (dose >= 30 ? "30g+" : "20g+") + " · +" + doseShift + "클릭(눈금) 적용됨";
-      chips.appendChild(al);
-    }
-    if (isTeaLike()) {
-      const tea = document.createElement("span");
-      tea.className = "gchip tea";
-      const tb = document.createElement("b");
-      tb.innerHTML = icoText("🍵 티라이크 · +2클릭(눈금) 자동 반영됨");
-      tea.appendChild(tb);
-      chips.appendChild(tea);
-    }
+
+    /* v1.9.45: 보정·드리퍼·물 메타 1줄 — 예: '내추럴 -2°C · +1클릭 / 대용량 +1 · 02 표준 · 삼다수·백산수' */
+    const meta = document.createElement("div");
+    meta.className = "rcp-meta";
+    const addMetaSep = (txt) => meta.appendChild(document.createTextNode(txt));
+    const addMetaSpan = (cls, txt) => {
+      const s = document.createElement("span");
+      s.className = cls;
+      s.textContent = txt;
+      meta.appendChild(s);
+      return s;
+    };
+    const stripTagEmoji = (s) => String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim();
+    const corItems = [];
     if (tune.active) {
-      /* v1.9.42: 적용 중인 보정 규칙임을 명확히 — ✓ 라인 아이콘 + '보정 적용 중' */
-      const tc = document.createElement("span");
-      tc.className = "gchip tea tune-on";
-      const tb2 = document.createElement("b");
-      const deltaTxt = [];
-      if (tune.tempDelta !== 0) deltaTxt.push((tune.tempDelta > 0 ? "+" : "") + tune.tempDelta + "°C");
-      if (tune.clickDelta !== 0) deltaTxt.push((tune.clickDelta > 0 ? "+" : "") + tune.clickDelta + "클릭");
-      tb2.innerHTML = svgIcon("check") + " " + icoText(tune.tags.join(" · ") + " 보정 적용 중") + (deltaTxt.length ? " (" + deltaTxt.join(" · ") + ")" : "");
-      tc.appendChild(tb2);
-      chips.appendChild(tc);
+      const tTag = tune.tags.map(stripTagEmoji).filter(Boolean).join(" · ");
+      const tDelta = [];
+      if (tune.tempDelta !== 0) tDelta.push(signedDelta(tune.tempDelta) + "°C");
+      if (tune.clickDelta !== 0) tDelta.push(signedDelta(tune.clickDelta) + "클릭");
+      const c1 = [tTag, tDelta.join(" · ")].filter(Boolean).join(" ");
+      if (c1) corItems.push(c1);
     }
     if (tasteNow) {
-      const tc2 = document.createElement("span");
-      tc2.className = "gchip tea taste-on";
-      const tb3 = document.createElement("b");
-      tb3.innerHTML = icoText("입맛 보정 적용 (" + (tasteNow.summary || "") + ")");
-      tc2.appendChild(tb3);
-      chips.appendChild(tc2);
+      const pDelta = [];
+      if (tasteNow.tempDelta) pDelta.push(signedDelta(tasteNow.tempDelta) + "°C");
+      if (tasteNow.clickDelta) pDelta.push(signedDelta(tasteNow.clickDelta) + "클릭");
+      if (pDelta.length) corItems.push("입맛 " + pDelta.join(" · "));
     }
-    const sizeChip = document.createElement("span");
-    sizeChip.className = "gchip size";
-    const scName = document.createElement("span");
-    scName.className = "gname";
-    scName.textContent = "드리퍼";
-    const scVal = document.createElement("b");
-    scVal.textContent = dripperSize + " " + sizeInfo.label;
-    sizeChip.append(scName, scVal);
-    chips.appendChild(sizeChip);
+    if (tempDeltaAll !== 0 && !(shareCardOverride && shareCardOverride.temp)) corItems.push("기본 " + String(tempValBase));
+    const corText = corItems.join(" · ");
+    const hasGrindAdj = isTeaLike() || doseShift > 0 || splitClick > 0;
+    if (corText) addMetaSpan("rm-cor", corText);
+    if (corText) addMetaSep(hasGrindAdj ? " / " : " · ");
+    if (isTeaLike()) { addMetaSpan("rm-item", "티라이크 +2"); addMetaSep(" · "); }
+    if (doseShift > 0) { addMetaSpan("rm-item", "대용량 +" + doseShift); addMetaSep(" · "); }
+    if (splitClick > 0) { addMetaSpan("rm-item", "분할 +" + splitClick); addMetaSep(" · "); }
+    addMetaSpan("rm-item", dripperSize + " " + sizeInfo.label);
+    addMetaSep(" · ");
     const recWater = selectedBean
       ? (/카리미쿠이|케냐/.test(selectedBean.title) ? "백산수 · 평창수" : "삼다수 · 백산수")
       : (currentRoast === "dark" ? "평창수 · 아이시스8.0" : (currentRoast === "light" ? "삼다수 · 백산수" : "백산수 · 평창수"));
     const wc = document.createElement("button");
     wc.type = "button";
-    wc.className = "gchip water";
-    const wn = document.createElement("span");
-    wn.innerHTML = icoText("💧 추천 물");
-    const wb = document.createElement("b");
-    wb.textContent = recWater;
-    wc.append(wn, wb);
+    wc.className = "rm-water";
+    wc.setAttribute("aria-label", "추천 물 " + recWater + " — 물 추천 안내 열기");
+    wc.innerHTML = svgIcon("droplet") + "<span>" + brewEsc(recWater.replace(/\s*·\s*/g, "·")) + "</span>";
     wc.addEventListener("click", () => {
       if (typeof openRefSheet === "function") openRefSheet("gear");
     });
-    chips.appendChild(wc);
+    meta.appendChild(wc);
 
     const tl = document.createElement("div");
     tl.className = "tl";
@@ -9617,7 +9656,9 @@
       const tbEl = buildCoffeeTasteBanner(tasteBanner);
       if (tbEl) card.appendChild(tbEl);
     }
-    card.append(top, chips);
+    card.append(top, sub);
+    if (cn) card.append(cn);
+    card.append(chips, meta);
     if (sizePlan.split) {
       const sb = document.createElement("div");
       sb.className = "split-banner";
@@ -10140,6 +10181,22 @@
 
   /* ── ⏱️ 브루잉 타이머 ── */
   const timerDock = document.getElementById("timerDock");
+  /* v1.9.45: 하단 고정 바 실측 높이를 CSS 변수로 올려 본문 하단 여백(바 높이 + 20px)을 보장 */
+  function syncTimerDockHeight() {
+    const d = document.getElementById("timerDock");
+    if (!d) return;
+    const h = Math.round(d.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty("--timer-dock-h", h + "px");
+  }
+  window.__brewSyncTimerDockHeight = syncTimerDockHeight;
+  window.addEventListener("resize", syncTimerDockHeight);
+  window.addEventListener("orientationchange", () => setTimeout(syncTimerDockHeight, 120));
+  window.addEventListener("load", syncTimerDockHeight);
+  setTimeout(syncTimerDockHeight, 0);
+  setTimeout(syncTimerDockHeight, 500);
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(syncTimerDockHeight).observe(timerDock); } catch (e) {}
+  }
   const timerClock = document.getElementById("timerClock");
   const timerSub = document.getElementById("timerSub");
   const timerToggleBtn = document.getElementById("timerToggleBtn");
