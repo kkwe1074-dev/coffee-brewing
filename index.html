@@ -3513,6 +3513,57 @@
   .tea-share-guest .tsg-save { flex: 1 1 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; border: 0; background: linear-gradient(135deg, #52b788, #3b9c71); color: #09120d; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tea-share-guest .tsg-save:active { transform: scale(.99); }
 
+  /* ===== v1.9.46 · 오늘 뭐 마실까 추천 · 오늘 몇 포째 · 피크 포 메모 · 잔량 3단 · 정렬 ===== */
+  .tea-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tea-sec-title { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+  .tea-sec-title .ico-svg { width: 13px; height: 13px; color: var(--accent); }
+  .tea-sec-hint { font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .tea-mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tea-mood-btn { min-height: 42px; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2, rgba(255,255,255,.03)); color: var(--ink); font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.3; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tea-mood-btn.on { border-color: rgba(110,231,183,.65); background: rgba(110,231,183,.14); color: #a9dcb7; font-weight: 800; }
+  .tea-mood-btn:active { transform: scale(.985); }
+  .tea-mood-recs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .tea-mood-recs.hide { display: none; }
+  .tea-rec-item { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 46px; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(134,189,150,.34); background: rgba(134,189,150,.07); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tea-rec-item .tri-name { flex: 0 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tea-rec-item .tri-reason { flex: 1 1 auto; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .tea-rec-item .tri-chev { flex: 0 0 auto; width: 13px; height: 13px; color: var(--accent); transform: rotate(-90deg); display: inline-flex; }
+  .tea-rec-item:active { transform: scale(.99); }
+  .tea-count-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .tea-count-btn { min-height: 48px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2, rgba(255,255,255,.03)); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .tea-count-btn.pri { border-color: rgba(110,231,183,.6); background: rgba(110,231,183,.14); color: #6ee7b7; }
+  .tea-count-btn:active { transform: scale(.97); }
+  .tea-count-mid { text-align: center; min-width: 92px; }
+  .tea-count-val { display: inline-flex; align-items: baseline; justify-content: center; gap: 3px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tea-count-val b { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 800; line-height: 1.05; color: #a9dcb7; }
+  .tea-count-val span { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .tea-count-sub { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.4; word-break: keep-all; }
+  .tea-link-btn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 4px; min-height: 32px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; -webkit-tap-highlight-color: transparent; }
+  .tea-peak-wrap { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+  .tea-peak-lbl { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: var(--muted); margin-bottom: 5px; letter-spacing: .02em; }
+  .tea-peak-lbl .tea-peak-hint { font-size: 9.5px; font-weight: 600; opacity: .8; }
+  .tea-peak-inline { display: flex; align-items: center; gap: 8px; }
+  .tea-peak-inline input { flex: 1 1 auto; min-width: 0; background: var(--surface); }
+  .tea-peak-saved { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #6ee7b7; opacity: 0; transition: opacity .2s; }
+  .tea-peak-saved.show { opacity: 1; }
+  .tea-stock-row { display: flex; align-items: center; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
+  .tea-stock-row .tsr-lbl { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+  .tea-stock-seg { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; min-width: 0; }
+  .tea-stock-btn { min-height: 34px; padding: 0 4px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .tea-stock-btn.on.full { border-color: rgba(110,231,183,.6); background: rgba(110,231,183,.14); color: #6ee7b7; font-weight: 800; }
+  .tea-stock-btn.on.half { border-color: rgba(252,211,77,.55); background: rgba(252,211,77,.12); color: #fcd34d; font-weight: 800; }
+  .tea-stock-btn.on.low { border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.12); color: #fca5a5; font-weight: 800; }
+  .tea-stock-btn:active { transform: scale(.97); }
+  .tea-badge.brewlast { font-variant-numeric: tabular-nums; }
+  .tea-badge.brewlast.none { opacity: .72; }
+  .tea-badge.stock-low { color: #fca5a5; border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.10); }
+  .tea-badge.stock-half { color: #fcd34d; border-color: rgba(252,211,77,.4); background: rgba(252,211,77,.08); }
+  .tea-badge.stock-full { color: #6ee7b7; border-color: rgba(110,231,183,.4); background: rgba(110,231,183,.08); }
+  .tea-sort-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .tea-sort-row.hide { display: none; }
+  .tea-sort-row .tss-lbl { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .02em; margin-right: 2px; }
+  .tea-cellar-peak { margin-top: 6px; font-size: 11px; line-height: 1.45; color: #a9dcb7; word-break: keep-all; }
+
   /* ===== v1.9.39 · 헤더 제목 퀵 모드 전환 (커피 브루잉 ↔ 차 우림) ===== */
   .title-wrap h1.title-mode-h1 {
     order: 1;
@@ -4047,7 +4098,50 @@
       } catch (e) {}
       var saved = "";
       try { saved = String(localStorage.getItem("brew:allow") || "").toLowerCase(); } catch (e) {}
-      try { if (new URLSearchParams(location.search).get("tea")) window.__brewTeaShareMode = true; } catch (e) {}
+      try {
+        var __teaQp = new URLSearchParams(location.search).get("tea");
+        if (__teaQp) window.__brewTeaShareMode = true;
+        window.__brewTeaShareKey = __teaQp || "";
+      } catch (e) {}
+      /* v1.9.46: ?tea= 공유 링크 무한 새로고침 근본 차단
+         - ?tea= 로 진입한 경우(비로그인 게스트·로그인 사용자 모두) 자동 리로드/치환을 하지 않는다.
+         - sessionStorage 1회 플래그로 같은 세션에서 같은 자동 새로고침이 두 번 돌지 않게 막는다(백스톱).
+         - 수동 새로고침(location.replace)에서도 ?tea= 파라미터를 유지한다. */
+      window.__brewTeaShareActive = function() {
+        try {
+          if (window.__brewTeaShareMode) return true;
+          return !!new URLSearchParams(location.search).get("tea");
+        } catch (e) { return !!window.__brewTeaShareMode; }
+      };
+      window.__brewAutoReload = function(reason) {
+        try {
+          var rs = String(reason || "auto");
+          if (window.__brewTeaShareActive()) {
+            /* 공유 링크로 들어온 화면은 자동으로 새로고침하지 않고, 화면만 다시 그린다. */
+            try { sessionStorage.setItem("brew:tea_share_autoreload_once", rs); } catch (e) {}
+            try { if (window.__brewShareResync) window.__brewShareResync(rs); } catch (e) {}
+            return false;
+          }
+          var flag = "brew:autoreload:" + rs;
+          try {
+            if (sessionStorage.getItem(flag) === "1") return false;
+            sessionStorage.setItem(flag, "1");
+          } catch (e) {}
+          location.reload();
+          return true;
+        } catch (e) { return false; }
+      };
+      window.__brewBustUrl = function(paramName) {
+        try {
+          var name = paramName || "r";
+          var qs = new URLSearchParams(location.search || "");
+          qs.set(name, String(Date.now()));
+          var q = qs.toString();
+          return location.pathname + (q ? ("?" + q) : "") + (location.hash || "");
+        } catch (e) {
+          return location.pathname + "?" + (paramName || "r") + "=" + Date.now() + (location.hash || "");
+        }
+      };
       if (saved || window.__brewTeaShareMode) {
         var g = document.getElementById("authGate");
         if (g) g.classList.remove("on");
@@ -4851,7 +4945,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.45",
+            ver: "1.9.46",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5156,6 +5250,8 @@
         if (rData) {
           const res = mergeBrewCloudData(rData, remote.updatedAt || 0, remote.tombstones || null);
           changed = applyBrewMergeChanges(res);
+          /* v1.9.46: 병합 결과를 로컬 최신 상태로 표시 — 저장이 실패해도 다음 병합이 원격으로 되돌아가 무한 새로고침이 되지 않게 한다. */
+          if (changed) { try { _brewOrigSet(BREW_SYNC_LOCAL_AT, String(Date.now())); } catch (e) {} }
           const localSnapshot = collectBrewData();
           const localKeys = Object.keys(localSnapshot);
           const remoteKeys = Object.keys(rData).filter(brewSyncEligibleKey);
@@ -5179,6 +5275,8 @@
         }
         if (changed) {
           try { sessionStorage.setItem("brew:cloud_restored", "1"); } catch (e) {}
+          /* v1.9.46: ?tea= 공유 링크에서는 자동 새로고침하지 않는다 (무한 새로고침 방지 · ?tea= 유지) */
+          if (window.__brewAutoReload) { window.__brewAutoReload("cloud-restore"); return; }
           location.reload();
           return;
         }
@@ -5247,8 +5345,12 @@
           _brewOwnerSeedDirty = false;
           const syncP = syncBrewCloudOnUnlock().catch(() => {});
           if (ownerSeeded) {
-            /* 소유자 시드로 찻장·원두가 새로 들어왔으면 클라우드 동기화 뒤 화면을 다시 그립니다. */
-            syncP.then(() => { try { location.reload(); } catch (e) {} });
+            /* 소유자 시드로 찻장·원두가 새로 들어왔으면 클라우드 동기화 뒤 화면을 다시 그립니다.
+               v1.9.46: ?tea= 공유 링크에서는 자동 새로고침하지 않는다. */
+            syncP.then(() => {
+              if (window.__brewAutoReload) { window.__brewAutoReload("owner-seed"); return; }
+              try { location.reload(); } catch (e) {}
+            });
           }
         } else {
           const deniedEmail = String(user.email || "").toLowerCase();
@@ -5284,7 +5386,9 @@
           unlock({ email: saved });
           if (_brewOwnerSeedDirty) {
             _brewOwnerSeedDirty = false;
-            try { location.reload(); } catch (e) {}
+            /* v1.9.46: ?tea= 공유 링크에서는 자동 새로고침하지 않는다. */
+            if (window.__brewAutoReload) { window.__brewAutoReload("owner-seed-saved"); }
+            else { try { location.reload(); } catch (e) {} }
           }
           return;
         }
@@ -5932,7 +6036,7 @@
           <span class="acct-info"><span class="acct-label">로그인 계정</span><span class="acct-dot" aria-hidden="true">·</span><span class="acct-email" id="acctEmail">확인 중…</span></span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.45</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.46</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -6266,6 +6370,14 @@
       <div id="teaPresetCard" class="tea-preset-slot hide"></div>
       <div id="teaTasteBanner" class="tea-taste-slot"></div>
       <div id="teaQuickBar" class="hide" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch"></div>
+      <section class="console tea-mood-console" id="teaMoodCard" aria-label="오늘 뭐 마실까 추천">
+        <div class="tea-sec-head">
+          <span class="tea-sec-title" data-ico="sparkles">오늘 뭐 마실까?</span>
+          <span class="tea-sec-hint">상황별 3종 추천</span>
+        </div>
+        <div id="teaMoodBtns" class="tea-mood-grid" role="group" aria-label="상황 선택"></div>
+        <div id="teaMoodRecs" class="tea-mood-recs hide" aria-live="polite"></div>
+      </section>
       <section class="console" style="margin-bottom:12px">
         <div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:7px">1 · 차 종류</div>
         <div id="teaTypeGrid"></div>
@@ -6311,6 +6423,28 @@
           <p id="teaTypeTip" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06)"></p>
           <div class="tea-rcp-foot">
             <button type="button" id="teaShareBtn" class="share-btn" aria-label="레시피 공유">레시피 공유</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="console" id="teaCounterCard" aria-label="오늘 몇 포째">
+        <div class="tea-sec-head">
+          <span class="tea-sec-title" data-ico="teacup">오늘 몇 포째?</span>
+          <button type="button" id="teaPourResetBtn" class="tea-link-btn">초기화</button>
+        </div>
+        <div class="tea-count-row">
+          <button type="button" id="teaPourMinus" class="tea-count-btn" aria-label="한 포 줄이기">−1포</button>
+          <div class="tea-count-mid">
+            <div class="tea-count-val"><b id="teaPourCount">0</b><span>포째</span></div>
+            <div class="tea-count-sub" id="teaPourSub">오늘은 아직 없음</div>
+          </div>
+          <button type="button" id="teaPourPlus" class="tea-count-btn pri" aria-label="한 포 늘리기">+1포</button>
+        </div>
+        <div class="tea-peak-wrap">
+          <label for="teaPeakMemo" class="tea-peak-lbl">피크 포 메모 <span class="tea-peak-hint">이 차의 단맛 피크</span></label>
+          <div class="tea-peak-inline">
+            <input id="teaPeakMemo" class="tea-form-input" type="text" maxlength="60" autocomplete="off" placeholder="예: 3~4포가 단맛 피크">
+            <span id="teaPeakSaved" class="tea-peak-saved" aria-live="polite">저장됨</span>
           </div>
         </div>
       </section>
@@ -6363,6 +6497,7 @@
         <button type="button" id="teaCellarSearchClear" class="hide" aria-label="검색어 지우기" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px">✕</button>
       </div>
       <div id="teaCellarFilterChips" class="hide" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" role="group" aria-label="차 종류 필터"></div>
+      <div id="teaCellarSortRow" class="tea-sort-row hide" role="group" aria-label="찻장 정렬"></div>
       <div id="teaCellarList"></div>
     </section>
 
@@ -11606,7 +11741,7 @@
   const openSettingsBtn = document.getElementById("openSettingsBtn");
   const refreshAppBtn = document.getElementById("refreshAppBtn");
   if (refreshAppBtn) refreshAppBtn.addEventListener("click", () => {
-    try { location.replace(location.pathname + "?r=" + Date.now() + (location.hash || "")); }
+    try { location.replace(window.__brewBustUrl ? window.__brewBustUrl("r") : (location.pathname + "?r=" + Date.now() + (location.hash || ""))); }
     catch(e) { location.reload(); }
   });
   const refPanels = {
@@ -11908,7 +12043,7 @@
             b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom, 0px));z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:#1f1c18;border:1px solid rgba(200,135,75,.55);color:#f5f0e8;font-size:12.5px;box-shadow:0 10px 28px rgba(0,0,0,.45)";
             b.innerHTML = '<div style="min-width:0;line-height:1.45"><div style="font-weight:800">새 버전(v' + m[1] + ')이 업데이트되었습니다.</div><div style="font-size:11px;color:#b8afa4;margin-top:2px">새로고침만 누르면 바로 적용됩니다. (아이콘·화면이 안 바뀔 때만 홈 화면에 다시 추가)</div></div><button type="button" style="flex-shrink:0;border:0;background:#c8874b;color:#111;font-weight:800;font-size:12px;padding:8px 12px;border-radius:8px;cursor:pointer">새로고침</button>';
             b.querySelector("button").onclick = () => {
-              location.replace(location.pathname + "?v=" + Date.now());
+              location.replace(window.__brewBustUrl ? window.__brewBustUrl("v") : (location.pathname + "?v=" + Date.now()));
             };
             document.body.appendChild(b);
           }
@@ -12020,6 +12155,56 @@
     "tn-wuyi-dahongpao": { badgeLabel: "무이암차 대홍포 맞춤 세팅", temp: "99°C", ratio: 16, rinse: "1회 · 5초", pours: [6, 6, 7, 9, 12, 16, 22, 30, 42, 55], tip: "대홍포는 99°C에서 6초 고온 빠른 출수로 구운 향과 균형 잡힌 암운, 부드러운 단맛을 담습니다. 뚜껑을 덮어 뜸을 들이지 마십시오.", vessel: "yixing", vesselLabel: "자사호" },
     "tn-yunling-baya": { badgeLabel: "운령팔아 맞춤 세팅", temp: "98°C", ratio: 17, rinse: "1회 · 5초", pours: [5, 6, 7, 9, 12, 16, 22, 32, 45, 60], tip: "농향형 운령팔아는 98°C에서 6초로 빠르게 출수해야 구운 향과 깊은 난향, 단맛이 균형 있게 이어집니다.", vessel: "yixing", vesselLabel: "자사호" },
   };
+  /* ── v1.9.46: 기본 내장 찻장 46종 초짧은 공유 키(?tea=mi-2019 · ?tea=t17) 메타 ── */
+  const TEA_SEED_META = [
+    { id: "tn-puer-chagao", short: "chagao", name: "보이차고 (普洱茶膏)", type: "shou", vintage: "" },
+    { id: "tn-blanbunny-coffee-puerh", short: "coffee-puerh", name: "블랜버니 순향 커피 보이 (Coffee Puerh)", type: "shou", vintage: "" },
+    { id: "tn-fm-royal", short: "royal", name: "포트넘 앤 메이슨 로얄 블렌드", type: "euro_black", vintage: "" },
+    { id: "tn-fm-afternoon", short: "afternoon", name: "포트넘 앤 메이슨 애프터눈 블렌드", type: "euro_black", vintage: "" },
+    { id: "tn-gaomaerxi-heicha", short: "gaomaerxi", name: "고마이계 안화흑차 (高馬二溪)", type: "shou", vintage: "" },
+    { id: "tn-22-keemun-hong", short: "keemun-2022", name: "2022 명전특급 기문홍차", type: "black", vintage: "2022" },
+    { id: "tn-wuyi-dahongpao", short: "dahongpao", name: "무이암차 대홍포 (大红袍)", type: "oolong_rock", vintage: "2025" },
+    { id: "tn-wuyistar-rougui", short: "rougui", name: "무이성 무이육계 (武夷肉桂)", type: "oolong_rock", vintage: "" },
+    { id: "tn-taiwan-dingji-hongcha", short: "dingji", name: "대만 정극홍차 (頂極紅茶)", type: "black", vintage: "" },
+    { id: "tn-laocong-shuixian", short: "shuixian", name: "무이암차 노총수선", type: "oolong_rock", vintage: "" },
+    { id: "tn-yunling-baya", short: "baya", name: "운령팔아 (농향형)", type: "oolong_rock", vintage: "" },
+    { id: "tn-taetea-100g", short: "taetea-2011", name: "2011 대익 갑급타차 (102배차)", type: "sheng_aged", vintage: "2011" },
+    { id: "tn-musim-23-jinggu-hong", short: "jinggu-2023", name: "2023 경곡고수홍", type: "black", vintage: "2023" },
+    { id: "tn-seolguk", short: "seolguk", name: "설국 (雪菊)", type: "white", vintage: "" },
+    { id: "tn-musim-20-yasaeng-hong", short: "yasaeng-2020", name: "2020 야생고수홍", type: "black", vintage: "2020" },
+    { id: "tn-yulin-mudan", short: "mudan-2021", name: "우림고수차 고수모란백차", type: "white", vintage: "2021" },
+    { id: "tn-ow-19-mi", short: "mi-2019", name: "2019 미(美)", type: "sheng_gushu", vintage: "2019" },
+    { id: "tn-ow-22-seokgabaekcha", short: "seokgabaek-2022", name: "2022 석가백차 (공미)", type: "white", vintage: "2022" },
+    { id: "tn-ow-22-seokgajungsun", short: "seokgajungsun-2022", name: "2022 석가정선", type: "sheng_gushu", vintage: "2022" },
+    { id: "tn-ow-23-seokwa", short: "seokwa-2023", name: "2023 석와고수", type: "sheng_gushu", vintage: "2023" },
+    { id: "tn-ow-22-hongha", short: "hongha-2022", name: "2022 홍하삼림고수", type: "sheng_gushu", vintage: "2022" },
+    { id: "tn-def-tea-16-musim", short: "musimjin-2016", name: "2016 무심진장", type: "sheng_aged", vintage: "2016" },
+    { id: "tn-def-tea-17-sipgi", short: "sipgi-2017", name: "2017 무심십기", type: "sheng_gushu", vintage: "2017" },
+    { id: "tn-def-tea-18-miljang", short: "miljang-2018", name: "2018 밀장", type: "shou", vintage: "2018" },
+    { id: "tn-def-tea-21-daehochae", short: "daehochae-2021", name: "2021 대호채", type: "shou", vintage: "2021" },
+    { id: "tn-def-tea-22-deokgoeng", short: "deokgoeng-2022", name: "2022 덕굉 단주", type: "sheng_gushu", vintage: "2022" },
+    { id: "tn-def-tea-21-deokgoeng", short: "deokgoeng-2021", name: "2021 덕굉", type: "sheng_gushu", vintage: "2021" },
+    { id: "tn-def-tea-19-baekcha", short: "baekcha-2019", name: "2019 야생백차", type: "white", vintage: "2019" },
+    { id: "tn-def-tea-22-wolgwang", short: "wolgwang-2022", name: "2022 야생월광백 (100g 틴 2캔)", type: "white", vintage: "2022" },
+    { id: "tn-def-tea-23-baekho", short: "baekho-2023", name: "2023 백호은침", type: "silver_needle", vintage: "2023" },
+    { id: "tn-def-tea-04-7542", short: "7542-2004", name: "2004 7542", type: "sheng_aged", vintage: "2004" },
+    { id: "tn-def-tea-06-noboi", short: "noboi-2006", name: "2006 노보이", type: "sheng_aged", vintage: "2006" },
+    { id: "tn-def-tea-11-jinmiho", short: "jinmiho-2011", name: "2011 진미호 소경곡 고죽산", type: "sheng_aged", vintage: "2011" },
+    { id: "tn-def-tea-15-daeseolsan", short: "daeseolsan-2015", name: "2015 대설산 야생", type: "sheng_aged", vintage: "2015" },
+    { id: "tn-def-tea-15-yimu", short: "yimu-2015", name: "2015 이무", type: "sheng_aged", vintage: "2015" },
+    { id: "tn-def-tea-16-janghyang", short: "janghyang-2016", name: "2016 장향", type: "shou", vintage: "2016" },
+    { id: "tn-def-tea-17-gosuhwangpyun", short: "hwangpyun-2017", name: "2017 고수 황편", type: "sheng_gushu", vintage: "2017" },
+    { id: "tn-def-tea-18-gwaunhwahyang", short: "gwaunhwa-2018", name: "2018 과운화향", type: "sheng_gushu", vintage: "2018" },
+    { id: "tn-def-tea-18-bangdong-gosu", short: "bangdong-2018", name: "2018 방동 고수", type: "sheng_gushu", vintage: "2018" },
+    { id: "tn-def-tea-19-bongik", short: "bongik-2019", name: "2019 봉익 숙병", type: "shou", vintage: "2019" },
+    { id: "tn-def-tea-19-22-baekcha", short: "jeongseon-2019", name: "19미 22정선 백차", type: "white", vintage: "2019" },
+    { id: "tn-def-tea-20-changnyeong", short: "changnyeong-2020", name: "2020 창녕 야생", type: "sheng_gushu", vintage: "2020" },
+    { id: "tn-def-tea-22-bangdong", short: "bangdong-2022", name: "2022 방동 대설산", type: "sheng_gushu", vintage: "2022" },
+    { id: "tn-def-tea-22-baekaeng", short: "baekaeng-2022", name: "2022 백앵 단주", type: "sheng_gushu", vintage: "2022" },
+    { id: "tn-def-tea-10-hongha", short: "hongha-2010", name: "2010 홍하 야생", type: "sheng_aged", vintage: "2010" },
+    { id: "tn-def-tea-20-wolgwang", short: "wolgwang-2020", name: "2020 월광백 야생", type: "white", vintage: "2020" },
+  ];
+
   const VESSELS = [
     { id:"gaiwan", name:"개완", note:"향(香氣)을 선명하게 느끼기 좋습니다. 손잡이 테두리를 피해 출수하십시오." },
     { id:"yixing", name:"자사호", note:"보온력이 좋아 노차·숙차·암차의 탕감을 둥글고 묵직하게 모아 줍니다." },
@@ -12061,6 +12246,11 @@
   let teaRemSec = 10;
   let teaTimerId = null;
   let teaRunning = false;
+  /* v1.9.46: 찻장 고도화 상태 — 직접 프리셋(찻장 미등록 기본 차) · 정렬 · 잔량 필터 · 상황 추천 */
+  let teaDirectPresetId = "";
+  let teaCellarSort = "default";
+  let teaCellarLowOnly = false;
+  let teaMoodSel = "";
 
   const modeBar = document.getElementById("appModeBar");
   const coffeeTabs = document.getElementById("appTabs");
@@ -12168,6 +12358,392 @@
   }
   function teaCellarStatus(c) { return (c && c.status === "finished") ? "finished" : "drinking"; }
   function teaFmtRating(v) { const n = Number(v); return Number.isFinite(n) ? String(Math.round(n * 10) / 10) : ""; }
+  /* ── v1.9.46 · 찻장 5종 고도화: 초짧은 공유 · 잔량 3단 · 마지막 우림/정렬 · 연도 표시 · 포 카운터/피크 메모 · 상황 추천 ── */
+  const TEA_SHARE_BASE = "https://kkwe1074-dev.github.io/coffee-brewing/";
+  const TEA_STOCK_OPTS = [{ id: "full", label: "넉넉" }, { id: "half", label: "절반" }, { id: "low", label: "거의 없음" }];
+  const TEA_CELLAR_SORTS = [{ id: "default", label: "기본" }, { id: "oldest", label: "오래 안 마신 순" }, { id: "name", label: "이름순" }];
+  const TEA_MOODS = [
+    { id: "after", label: "식후 느끼함 정리", picks: [
+      ["tn-def-tea-18-miljang", "구수하고 깔끔한 숙차"],
+      ["tn-def-tea-21-daehochae", "꽃향·맑은 단맛 숙차"],
+      ["tn-wuyi-dahongpao", "구운 향·암운 우롱"],
+      ["tn-def-tea-19-bongik", "부드러운 숙병"],
+      ["tn-def-tea-16-janghyang", "목질 향·구수한 단맛"],
+      ["tn-def-tea-04-7542", "22년차 노차·긴 회감"]
+    ] },
+    { id: "night", label: "저녁(저카페인)", picks: [
+      ["tn-def-tea-06-noboi", "20년 노차·부드러운 회감"],
+      ["tn-ow-22-seokgabaekcha", "마른 과일·꿀 향 백차"],
+      ["tn-def-tea-20-wolgwang", "6년 묵은 월광백"],
+      ["tn-def-tea-18-miljang", "발효 깊은 숙차"],
+      ["tn-def-tea-19-baekcha", "은은한 야생백차"],
+      ["tn-def-tea-15-daeseolsan", "꿀향·둥근 감칠맛"]
+    ] },
+    { id: "sweet", label: "따뜻하고 달달하게", picks: [
+      ["tn-ow-19-mi", "부드러운 단맛·안정된 숙성"],
+      ["tn-def-tea-23-baekho", "멜론·꿀 향 백호은침"],
+      ["tn-def-tea-22-deokgoeng", "감잎·꿀 향 신차 단주"],
+      ["tn-musim-20-yasaeng-hong", "금홍색 탕·진한 과일향"],
+      ["tn-ow-22-hongha", "청량한 화향·부드러운 단맛"],
+      ["tn-def-tea-22-wolgwang", "열대과일·스파이스"]
+    ] },
+    { id: "strong", label: "진하게 한 잔", picks: [
+      ["tn-def-tea-04-7542", "100°C·약향·대추"],
+      ["tn-laocong-shuixian", "이끼·목질향 총운"],
+      ["tn-wuyistar-rougui", "계피 향·패기 있는 암운"],
+      ["tn-def-tea-17-gosuhwangpyun", "두꺼운 노엽·대추 단맛"],
+      ["tn-taetea-100g", "맹해 목향·긴 회감"],
+      ["tn-def-tea-06-noboi", "20년 노차·짙은 호박빛"]
+    ] }
+  ];
+
+  function teaShortKeyOfId(id) {
+    const k = String(id == null ? "" : id);
+    const hit = TEA_SEED_META.filter(x => String(x.id) === k)[0];
+    return hit ? hit.short : "";
+  }
+  /* ?tea=mi-2019 · ?tea=t17 (기본 찻장 46종) → 공유용 스냅샷 */
+  function teaResolveShortPayload(raw) {
+    const k = String(raw == null ? "" : raw).trim().toLowerCase();
+    if (!k) return null;
+    let meta = null;
+    if (/^t\d{1,2}$/.test(k)) {
+      const n = parseInt(k.slice(1), 10);
+      if (n >= 1 && n <= TEA_SEED_META.length) meta = TEA_SEED_META[n - 1];
+    }
+    if (!meta) meta = TEA_SEED_META.filter(x => x.short === k)[0] || null;
+    if (!meta) return null;
+    const p = TEA_CELLAR_PRESETS[meta.id] || null;
+    if (!p) return null;
+    const T = TEA_TYPES.filter(t => t.id === meta.type)[0] || TEA_TYPES[0];
+    let localC = null;
+    try { localC = loadTeaCellar().filter(x => String(x.id) === meta.id)[0] || null; } catch (e) { localC = null; }
+    return {
+      v: 1, mode: "tea", name: meta.name, type: T.id, typeName: T.name,
+      temp: p.temp || T.temp, ratio: Number(p.ratio) || 20, rinse: p.rinse || T.rinse || "생략",
+      pours: Array.isArray(p.pours) ? p.pours.map(Number) : T.infusions.slice(),
+      tip: p.tip || T.tip, note: p.note || (localC && localC.note) || "",
+      badgeLabel: p.badgeLabel || (meta.name + " 맞춤 세팅"),
+      vessel: p.vessel || T.recVessel, ml: Number(p.ml) || 0,
+      vesselLabel: p.vesselLabel || "", western: !!p.western,
+      shortKey: meta.short, cellarId: meta.id
+    };
+  }
+  /* 커스텀 차(사용자가 직접 추가) 초압축 파라미터: ?tea=c.<배열 JSON base64url> */
+  function teaCompactArrayOf(p) {
+    const arr = [
+      String(p.name || ""), String(p.type || ""), String(p.temp || ""), Number(p.ratio) || 20,
+      String(p.rinse || ""), Array.isArray(p.pours) ? p.pours.map(Number) : [],
+      String(p.tip || ""), String(p.note || ""), String(p.vessel || ""), Number(p.ml) || 0,
+      String(p.vesselLabel || ""), p.western ? 1 : 0, String(p.badgeLabel || ""), String(p.typeName || "")
+    ];
+    while (arr.length > 2 && (arr[arr.length - 1] === "" || arr[arr.length - 1] === 0)) arr.pop();
+    return arr;
+  }
+  function teaCompactEncode(p) {
+    try { return "c." + window.brewShareEncode(teaCompactArrayOf(p || {})); }
+    catch (e) { return "c." + window.brewShareEncode(p || {}); }
+  }
+  function teaCompactDecode(s) {
+    if (!s || s.indexOf("c.") !== 0) return null;
+    let arr = null;
+    try { arr = window.brewShareDecode(s.slice(2)); } catch (e) { return null; }
+    if (!Array.isArray(arr)) return null;
+    const T = TEA_TYPES.filter(t => t.id === String(arr[1] || ""))[0] || TEA_TYPES[0];
+    const nm = String(arr[0] || T.name);
+    return {
+      v: 1, mode: "tea", name: nm, type: T.id, typeName: String(arr[13] || T.name),
+      temp: String(arr[2] || T.temp), ratio: Number(arr[3]) || 20, rinse: String(arr[4] || T.rinse || "생략"),
+      pours: (Array.isArray(arr[5]) && arr[5].length) ? arr[5].map(Number) : T.infusions.slice(),
+      tip: String(arr[6] || T.tip), note: String(arr[7] || ""),
+      vessel: String(arr[8] || T.recVessel), ml: Number(arr[9]) || 0,
+      vesselLabel: String(arr[10] || ""), western: !!arr[11],
+      badgeLabel: String(arr[12] || (nm + " 맞춤 세팅"))
+    };
+  }
+  window.__brewTeaShareResolve = function(raw) {
+    const s0 = String(raw == null ? "" : raw);
+    if (s0.indexOf("c.") === 0) return teaCompactDecode(s0);
+    return teaResolveShortPayload(s0);
+  };
+  function teaShortKeyOfPayload(p, cellarId) {
+    if (cellarId) { const k0 = teaShortKeyOfId(cellarId); if (k0) return k0; }
+    if (!p) return "";
+    if (p.cellarId) { const k1 = teaShortKeyOfId(p.cellarId); if (k1) return k1; }
+    if (p.shortKey) return String(p.shortKey);
+    const nm = String(p.name || "").trim();
+    const tp = String(p.type || "");
+    const hit = TEA_SEED_META.filter(x => x.name === nm && (!tp || x.type === tp))[0];
+    if (hit && TEA_CELLAR_PRESETS[hit.id]) return hit.short;
+    return "";
+  }
+  function teaShareUrlOf(payload, cellarId) {
+    const key = teaShortKeyOfPayload(payload, cellarId);
+    if (key) return TEA_SHARE_BASE + "?tea=" + key;
+    return TEA_SHARE_BASE + "?tea=" + teaCompactEncode(payload || {});
+  }
+
+  function teaDayKey(d) {
+    const dt = d || new Date();
+    return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+  }
+  function teaDaysAgoTxt(ts) {
+    if (!ts) return "기록 없음";
+    const d0 = new Date(Number(ts));
+    if (!isFinite(d0.getTime())) return "기록 없음";
+    const now = new Date();
+    const a = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate());
+    const b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((b - a) / 86400000);
+    if (days <= 0) return "오늘";
+    if (days === 1) return "어제";
+    if (days < 30) return days + "일 전";
+    if (days < 365) return Math.floor(days / 30) + "개월 전";
+    return Math.floor(days / 365) + "년 전";
+  }
+  function teaVintageTxt(v) {
+    const str = String(v == null ? "" : v).trim();
+    if (!str) return "";
+    const m = str.match(/(19|20)\d{2}/);
+    if (!m) return "빈티지 " + str;
+    const yr = parseInt(m[0], 10);
+    const age = new Date().getFullYear() - yr;
+    if (age >= 0 && age <= 100) return yr + "년 · " + (age === 0 ? "당년차" : age + "년차");
+    return "빈티지 " + str;
+  }
+  function teaLastBrewedOf(c) {
+    if (!c) return 0;
+    let t = Number(c.lastBrewedAt) || 0;
+    if (!t) {
+      try { const m = JSON.parse(localStorage.getItem("tea:lastBrew") || "{}") || {}; t = Number(m["c:" + String(c.id)]) || 0; } catch (e) { t = 0; }
+    }
+    return t || 0;
+  }
+  function teaFavFirst(a, b) { return (b && b.fav ? 1 : 0) - (a && a.fav ? 1 : 0); }
+  function teaSortList(arr) {
+    const a = (arr || []).slice();
+    if (teaCellarSort === "oldest") {
+      a.sort((x, y) => {
+        const dx = teaLastBrewedOf(x), dy = teaLastBrewedOf(y);
+        if (dx !== dy) return dx - dy; /* 기록 없음(0)이 가장 위 → 오래 안 마신 차부터 */
+        return teaFavFirst(x, y);
+      });
+    } else if (teaCellarSort === "name") {
+      a.sort((x, y) => String((x && x.name) || "").localeCompare(String((y && y.name) || ""), "ko"));
+    } else {
+      a.sort(teaFavFirst);
+    }
+    return a;
+  }
+  function teaSetStock(id, stock) {
+    const list = loadTeaCellar();
+    const hit = list.find(x => String(x.id) === String(id));
+    if (!hit) return;
+    if (hit.stock === stock) delete hit.stock; else hit.stock = stock;
+    hit.updatedAt = Date.now();
+    saveTeaCellar(list);
+    renderTeaCellar();
+    renderTeaBrew();
+  }
+  function teaStockRowEl(c) {
+    const row = document.createElement("div");
+    row.className = "tea-stock-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "잔량");
+    const lbl = document.createElement("span");
+    lbl.className = "tsr-lbl";
+    lbl.textContent = "잔량";
+    row.appendChild(lbl);
+    const seg = document.createElement("div");
+    seg.className = "tea-stock-seg";
+    TEA_STOCK_OPTS.forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tea-stock-btn" + (c.stock === o.id ? " on " + o.id : "");
+      b.textContent = o.label;
+      b.setAttribute("aria-pressed", c.stock === o.id ? "true" : "false");
+      b.onclick = (ev) => { if (ev) { ev.preventDefault(); ev.stopPropagation(); } teaSetStock(c.id, o.id); };
+      seg.appendChild(b);
+    });
+    row.appendChild(seg);
+    return row;
+  }
+
+  /* ── 오늘 몇 포째? 탭 카운터 + 피크 포 메모 (타이머 아님 · 가벼운 수동 카운터) ── */
+  function teaCounterKey() {
+    const c = teaCellarFindSelected();
+    if (c) return "c:" + String(c.id);
+    const prev = window.__brewTeaSharePreview;
+    if (prev && prev.mode === "tea") return "p:" + String(prev.shortKey || prev.cellarId || prev.name || prev.type || "tea");
+    const T = curTeaObj();
+    return "t:" + T.id + ":" + String(teaActiveTeaName || T.name || "");
+  }
+  function loadTeaPourMap() { try { const v = JSON.parse(localStorage.getItem("tea:pours") || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function saveTeaPourMap(v) { try { localStorage.setItem("tea:pours", JSON.stringify(v)); } catch (e) {} }
+  function teaTodayPours() {
+    const m = loadTeaPourMap();
+    const n = Number(m[teaDayKey() + "|" + teaCounterKey()]) || 0;
+    return n > 0 ? Math.round(n) : 0;
+  }
+  function setTeaTodayPours(n) {
+    const m = loadTeaPourMap();
+    const k = teaDayKey() + "|" + teaCounterKey();
+    const v = Math.max(0, Math.min(99, Math.round(Number(n) || 0)));
+    if (v > 0) m[k] = v; else delete m[k];
+    const cutoff = Date.now() - 14 * 86400000;
+    Object.keys(m).forEach(kk => {
+      const dstr = String(kk).split("|")[0];
+      const dt = new Date(dstr + "T00:00:00");
+      if (!isFinite(dt.getTime()) || dt.getTime() < cutoff) delete m[kk];
+    });
+    saveTeaPourMap(m);
+    return v;
+  }
+  function loadTeaPeakMap() { try { const v = JSON.parse(localStorage.getItem("tea:peak") || "{}"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function teaPeakNote() {
+    const m = loadTeaPeakMap();
+    return String(m[teaCounterKey()] || "");
+  }
+  function setTeaPeakNote(txt) {
+    const m = loadTeaPeakMap();
+    const k = teaCounterKey();
+    const v = String(txt || "").trim().slice(0, 80);
+    if (v) m[k] = v; else delete m[k];
+    try { localStorage.setItem("tea:peak", JSON.stringify(m)); } catch (e) {}
+    return v;
+  }
+  function teaMarkBrewed() {
+    const now = Date.now();
+    const c = teaCellarFindSelected();
+    if (c) {
+      const list = loadTeaCellar();
+      const hit = list.find(x => String(x.id) === String(c.id));
+      if (hit) { hit.lastBrewedAt = now; hit.updatedAt = now; saveTeaCellar(list); }
+      return;
+    }
+    try {
+      const m = JSON.parse(localStorage.getItem("tea:lastBrew") || "{}") || {};
+      m[teaCounterKey()] = now;
+      localStorage.setItem("tea:lastBrew", JSON.stringify(m));
+    } catch (e) {}
+  }
+  function renderTeaCounter() {
+    const cntEl = document.getElementById("teaPourCount");
+    if (!cntEl) return;
+    const n = teaTodayPours();
+    cntEl.textContent = String(n);
+    const sub = document.getElementById("teaPourSub");
+    if (sub) {
+      const c = teaCellarFindSelected();
+      let last = c ? teaLastBrewedOf(c) : 0;
+      if (!last) { try { const m = JSON.parse(localStorage.getItem("tea:lastBrew") || "{}") || {}; last = Number(m[teaCounterKey()]) || 0; } catch (e) { last = 0; } }
+      const agoTxt = last ? ("마지막 우림 " + teaDaysAgoTxt(last)) : "우림 기록 없음";
+      sub.textContent = (n > 0 ? ("오늘 " + n + "포") : "오늘은 아직 없음") + " · " + agoTxt;
+    }
+    const inp = document.getElementById("teaPeakMemo");
+    if (inp && document.activeElement !== inp) inp.value = teaPeakNote();
+  }
+
+  /* ── 오늘 뭐 마실까? 상황별 3종 추천 (46종 찻장) ── */
+  function teaMoodDayIndex() {
+    const now = new Date();
+    return Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+  }
+  function teaRecsForMood(m) {
+    const mood = TEA_MOODS.filter(x => x.id === m)[0];
+    if (!mood) return [];
+    const cellar = loadTeaCellar();
+    const byId = {}; cellar.forEach(c => { if (c && c.id != null) byId[String(c.id)] = c; });
+    const pool = mood.picks.filter(pk => { const c = byId[pk[0]]; return !(c && teaCellarStatus(c) === "finished"); });
+    const src = pool.length >= 3 ? pool : mood.picks;
+    const len = src.length, take = Math.min(3, len);
+    const start = teaMoodDayIndex() % len;
+    const out = [], used = {};
+    for (let i = 0; i < len && out.length < take; i++) {
+      const idx = (start + i) % len;
+      const id = src[idx][0];
+      if (used[id]) continue;
+      used[id] = 1;
+      out.push({ id: id, reason: src[idx][1] });
+    }
+    return out;
+  }
+  function renderTeaMood() {
+    const card = document.getElementById("teaMoodCard");
+    if (card) card.classList.toggle("hide", !!window.__brewTeaSharePreview);
+    const host = document.getElementById("teaMoodBtns");
+    if (!host) return;
+    host.innerHTML = "";
+    TEA_MOODS.forEach(m => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tea-mood-btn" + (teaMoodSel === m.id ? " on" : "");
+      b.textContent = m.label;
+      b.setAttribute("aria-pressed", teaMoodSel === m.id ? "true" : "false");
+      b.onclick = () => { teaMoodSel = (teaMoodSel === m.id) ? "" : m.id; renderTeaMood(); };
+      host.appendChild(b);
+    });
+    const recHost = document.getElementById("teaMoodRecs");
+    if (!recHost) return;
+    recHost.innerHTML = "";
+    if (!teaMoodSel) { recHost.classList.add("hide"); return; }
+    recHost.classList.remove("hide");
+    teaRecsForMood(teaMoodSel).forEach(r => {
+      const meta = TEA_SEED_META.filter(x => x.id === r.id)[0];
+      if (!meta) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tea-rec-item";
+      b.dataset.recId = r.id;
+      const nm = document.createElement("span");
+      nm.className = "tri-name";
+      nm.textContent = meta.name;
+      const rs = document.createElement("span");
+      rs.className = "tri-reason";
+      rs.textContent = r.reason;
+      const ch = document.createElement("span");
+      ch.className = "tri-chev";
+      ch.innerHTML = svgIcon("chevron");
+      b.append(nm, rs, ch);
+      b.onclick = () => teaPickRecommendation(r.id);
+      recHost.appendChild(b);
+    });
+  }
+  function teaPickRecommendation(id) {
+    const meta = TEA_SEED_META.filter(x => String(x.id) === String(id))[0];
+    if (!meta) return;
+    const c = loadTeaCellar().filter(x => String(x.id) === String(id))[0] || null;
+    if (c) {
+      teaTypeId = (TEA_TYPES.some(t => t.id === c.type) ? c.type : meta.type);
+      teaActiveCellarId = c.id;
+      teaActiveTeaName = c.name;
+      teaDirectPresetId = "";
+      teaApplyPresetToState(c);
+    } else {
+      teaTypeId = meta.type;
+      teaActiveCellarId = "";
+      teaActiveTeaName = meta.name;
+      teaDirectPresetId = id;
+      teaApplyPresetToState({ id: id, name: meta.name, type: meta.type });
+    }
+    try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
+    teaRevealSelectedType();
+    teaInfIdx = 0; teaCheckedPours = []; teaRinseDone = false;
+    resetTeaStepSec();
+    teaQtResetForTea();
+    switchTeaTab("brew");
+    renderTeaAll();
+    try { const sb = document.getElementById("teaSelBadge"); if (sb && sb.scrollIntoView) sb.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    if (window.brewToast) window.brewToast(meta.name + " 우림 화면으로 이동했습니다.");
+  }
+  window.__brewShareResync = function(reason) {
+    try {
+      if (!window.__brewTeaSharePreview) return;
+      applyAppMode();
+      renderTeaAll();
+    } catch (e) {}
+  };
+
   function teaCellarFindSelected() {
     const list = loadTeaCellar();
     if (teaActiveCellarId !== "" && teaActiveCellarId != null) {
@@ -12398,7 +12974,8 @@
       });
     }
     const c = teaCellarFindSelected();
-    const p = c ? (TEA_CELLAR_PRESETS[String(c.id)] || (c.preset && typeof c.preset === "object" ? c.preset : null)) : null;
+    const direct = (!c && teaDirectPresetId) ? (TEA_CELLAR_PRESETS[String(teaDirectPresetId)] || null) : null;
+    const p = c ? (TEA_CELLAR_PRESETS[String(c.id)] || (c.preset && typeof c.preset === "object" ? c.preset : null)) : direct;
     if (!p) return base;
     return Object.assign({}, base, {
       temp: p.temp || base.temp,
@@ -12407,7 +12984,7 @@
       tip: p.tip || base.tip,
       western: (p.western != null) ? !!p.western : !!base.western,
       recVessel: p.vessel || base.recVessel,
-      preset: p, presetName: c.name
+      preset: p, presetName: c ? c.name : (teaActiveTeaName || base.name)
     });
   }
   function curVesselObj() { return VESSELS.find(v => v.id === teaVesselId) || VESSELS[0]; }
@@ -12624,11 +13201,12 @@
       b.style.cssText = "padding:5px 10px;font-size:11px;flex-shrink:0";
       b.innerHTML = svgIcon("urn") + "<span>" + brewEsc(c.name) + "</span>";
       b.onclick = () => {
-        if (on) { teaActiveCellarId = ""; teaActiveTeaName = ""; }
+        if (on) { teaActiveCellarId = ""; teaActiveTeaName = ""; teaDirectPresetId = ""; }
         else {
           window.__brewTeaSharePreview = null;
           teaActiveCellarId = c.id;
           teaActiveTeaName = c.name;
+          teaDirectPresetId = "";
           teaTypeId = c.type || teaTypeId;
           try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
           teaRevealSelectedType();
@@ -12683,7 +13261,7 @@
       if (c.vintage) {
         const vb = document.createElement("span");
         vb.className = "tea-badge vintage";
-        vb.innerHTML = svgIcon("leaf") + "<span>빈티지 " + brewEsc(c.vintage) + "</span>";
+        vb.innerHTML = svgIcon("leaf") + "<span>" + brewEsc(teaVintageTxt(c.vintage)) + "</span>";
         badges.appendChild(vb);
       }
       if (c.rating != null && c.rating !== "" && Number.isFinite(Number(c.rating))) {
@@ -12692,6 +13270,20 @@
         rb.innerHTML = svgIcon("star") + "<span>평점 " + brewEsc(teaFmtRating(c.rating)) + " / 10</span>";
         badges.appendChild(rb);
       }
+      if (c.stock && TEA_STOCK_OPTS.some(o => o.id === c.stock)) {
+        const so = TEA_STOCK_OPTS.filter(o => o.id === c.stock)[0];
+        const sb2 = document.createElement("span");
+        sb2.className = "tea-badge stock-" + c.stock;
+        sb2.textContent = so.label;
+        badges.appendChild(sb2);
+      }
+      {
+        const lb = teaLastBrewedOf(c);
+        const lbEl = document.createElement("span");
+        lbEl.className = "tea-badge brewlast" + (lb ? "" : " none");
+        lbEl.innerHTML = svgIcon("teacup") + "<span>" + (lb ? ("우림 " + brewEsc(teaDaysAgoTxt(lb))) : "기록 없음") + "</span>";
+        badges.appendChild(lbEl);
+      }
       body.appendChild(badges);
       if (c.note) {
         const nt = document.createElement("div");
@@ -12699,6 +13291,7 @@
         nt.textContent = c.note;
         body.appendChild(nt);
       }
+      body.appendChild(teaStockRowEl(c));
     }
     const clr = document.createElement("button");
     clr.type = "button";
@@ -12708,6 +13301,7 @@
     clr.onclick = () => {
       teaActiveCellarId = "";
       teaActiveTeaName = "";
+      teaDirectPresetId = "";
       teaInfIdx = 0;
       teaCheckedPours = [];
       teaRinseDone = false;
@@ -12765,6 +13359,7 @@
           teaTypeId = t.id;
           teaActiveCellarId = "";
           teaActiveTeaName = "";
+          teaDirectPresetId = "";
           teaInfIdx = 0;
           teaCheckedPours = [];
           teaRinseDone = false;
@@ -12905,14 +13500,17 @@
     const tv = document.getElementById("teaTimerVal");
     if (tv && !teaRunning) tv.textContent = fmtTeaSec(teaRemSec);
     renderTeaQuickTimer();
+    renderTeaCounter();
+    renderTeaMood();
     const tShare = document.getElementById("teaShareBtn");
     if (tShare && !tShare.dataset.bound) {
       tShare.dataset.bound = "1";
       tShare.innerHTML = svgIcon("share") + "<span>레시피 공유</span>";
       tShare.addEventListener("click", () => {
-        const snap = buildTeaShareSnapshot();
-        const url = "https://kkwe1074-dev.github.io/coffee-brewing/?share=" + brewShareEncode(snap);
-        brewShareUrl(url, "차 우림 레시피 · " + curTeaDisplayName(), window.__brewShareSummaryHtml ? window.__brewShareSummaryHtml(snap) : "");
+        /* v1.9.46: Base64 JSON 대신 초짧은 링크(?tea=mi-2019)로 공유한다 */
+        const c = teaCellarFindSelected();
+        if (c) { teaShareCellar(c); return; }
+        teaSharePageOpen(buildTeaSharePayload());
       });
     }
   }
@@ -12920,8 +13518,14 @@
   function teaCellarBadgesHtml(c) {
     const st = teaCellarStatus(c);
     let h = '<span class="tea-badge ' + st + '">' + (st === "finished" ? "다 마신 차" : "마시는 중") + '</span>';
-    if (c.vintage) h += '<span class="tea-badge vintage">' + svgIcon("leaf") + '<span>빈티지 ' + brewEsc(c.vintage) + '</span></span>';
+    if (c.vintage) h += '<span class="tea-badge vintage">' + svgIcon("leaf") + '<span>' + brewEsc(teaVintageTxt(c.vintage)) + '</span></span>';
     if (c.rating != null && c.rating !== "" && Number.isFinite(Number(c.rating))) h += '<span class="tea-badge rating">' + svgIcon("star") + '<span>평점 ' + brewEsc(teaFmtRating(c.rating)) + ' / 10</span></span>';
+    if (c.stock && TEA_STOCK_OPTS.some(o => o.id === c.stock)) {
+      const so = TEA_STOCK_OPTS.filter(o => o.id === c.stock)[0];
+      h += '<span class="tea-badge stock-' + c.stock + '">' + brewEsc(so.label) + '</span>';
+    }
+    const lb = teaLastBrewedOf(c);
+    h += '<span class="tea-badge brewlast' + (lb ? '' : ' none') + '">' + svgIcon("teacup") + '<span>' + (lb ? ("우림 " + brewEsc(teaDaysAgoTxt(lb))) : "기록 없음") + '</span></span>';
     return h;
   }
 
@@ -12974,6 +13578,17 @@
       memo.textContent = c.note;
       art.appendChild(memo);
     }
+    /* v1.9.46: 이 차의 피크 포 메모(있으면) + 잔량 3단 원터치 토글 */
+    try {
+      const pk = loadTeaPeakMap()["c:" + String(c.id)];
+      if (pk) {
+        const pn = document.createElement("div");
+        pn.className = "tea-cellar-peak";
+        pn.textContent = "피크 포 메모 · " + pk;
+        art.appendChild(pn);
+      }
+    } catch (e) {}
+    art.appendChild(teaStockRowEl(c));
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:6px;margin-top:8px;flex-wrap:wrap";
     const useBtn = document.createElement("button");
@@ -12986,6 +13601,7 @@
       teaTypeId = T.id;
       teaActiveCellarId = c.id;
       teaActiveTeaName = c.name;
+      teaDirectPresetId = "";
       try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
       teaRevealSelectedType();
       teaApplyPresetToState(c);
@@ -13012,6 +13628,7 @@
       if (String(teaActiveCellarId) === String(c.id) || (!teaActiveCellarId && teaActiveTeaName === c.name)) {
         teaActiveCellarId = "";
         teaActiveTeaName = "";
+        teaDirectPresetId = "";
         teaInfIdx = 0;
         teaCheckedPours = [];
         teaRinseDone = false;
@@ -13098,6 +13715,17 @@
         favPill.setAttribute("aria-pressed", teaCellarFavOnly ? "true" : "false");
         favPill.onclick = () => { teaCellarFavOnly = !teaCellarFavOnly; renderTeaCellar(); };
         fc.appendChild(favPill);
+        /* v1.9.46: '거의 없음' 잔량 필터 — 잔량 3단에서 '거의 없음'을 고른 차만 모아 본다 */
+        const lowCount = list.filter(c => c.stock === "low").length;
+        const lowPill = document.createElement("button");
+        lowPill.type = "button";
+        lowPill.id = "teaLowOnlyPill";
+        lowPill.className = "ratio-pill tea-low-only" + (teaCellarLowOnly ? " active" : "");
+        lowPill.style.cssText = "padding:5px 10px;font-size:11.5px;min-height:30px";
+        lowPill.textContent = "거의 없음" + (lowCount ? " " + lowCount : "");
+        lowPill.setAttribute("aria-pressed", teaCellarLowOnly ? "true" : "false");
+        lowPill.onclick = () => { teaCellarLowOnly = !teaCellarLowOnly; renderTeaCellar(); };
+        fc.appendChild(lowPill);
         TEA_CELLAR_CATS.forEach(cat => {
           const n = cat.id === "all" ? list.length : list.filter(c => teaCellarCatOf(c) === cat.id).length;
           if (cat.id !== "all" && n === 0) return;
@@ -13112,6 +13740,28 @@
         });
       }
     }
+    const sr = document.getElementById("teaCellarSortRow");
+    if (sr) {
+      sr.classList.toggle("hide", !list.length);
+      if (list.length) {
+        sr.innerHTML = "";
+        const slbl = document.createElement("span");
+        slbl.className = "tss-lbl";
+        slbl.textContent = "정렬";
+        sr.appendChild(slbl);
+        TEA_CELLAR_SORTS.forEach(so => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ratio-pill" + (teaCellarSort === so.id ? " active" : "");
+          b.style.cssText = "padding:5px 10px;font-size:11.5px;min-height:30px";
+          b.dataset.teaSort = so.id;
+          b.textContent = so.label;
+          b.setAttribute("aria-pressed", teaCellarSort === so.id ? "true" : "false");
+          b.onclick = () => { teaCellarSort = so.id; renderTeaCellar(); };
+          sr.appendChild(b);
+        });
+      }
+    }
     const host = document.getElementById("teaCellarList");
     if (!host) return;
     host.innerHTML = "";
@@ -13122,24 +13772,27 @@
     const q = teaCellarQuery;
     const filtered = list.filter(c => {
       if (teaCellarFavOnly && !c.fav) return false;
+      if (teaCellarLowOnly && c.stock !== "low") return false;
       if (teaCellarCat !== "all" && teaCellarCatOf(c) !== teaCellarCat) return false;
       if (!q) return true;
       const T = TEA_TYPES.find(t => t.id === c.type);
       const hay = [c.name, T ? T.name : "", c.vintage, c.note].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
-    if ((q || teaCellarCat !== "all" || teaCellarFavOnly) && !filtered.length) {
-      if (teaCellarFavOnly && !q && teaCellarCat === "all") {
+    if ((q || teaCellarCat !== "all" || teaCellarFavOnly || teaCellarLowOnly) && !filtered.length) {
+      if (teaCellarLowOnly && !q && teaCellarCat === "all" && !teaCellarFavOnly) {
+        host.innerHTML = emptyStateHtml("urn", "잔량이 거의 없는 차가 없습니다", "차 카드의 잔량 3단에서 '거의 없음'을 눌러 표시해 두십시오.", true);
+      } else if (teaCellarFavOnly && !q && teaCellarCat === "all" && !teaCellarLowOnly) {
         host.innerHTML = emptyStateHtml("star", "즐겨찾기한 차가 없습니다", "차 카드의 별을 눌러 자주 마시는 차를 위에 고정해 보십시오.", true);
       } else {
         host.innerHTML = emptyStateHtml("search", "조건에 맞는 차가 없습니다", "다른 종류나 검색어를 선택해 보십시오.", true);
       }
       return;
     }
-    /* v1.9.43: 즐겨찾기한 차를 각 목록 맨 위로 고정(나머지는 기존 순서 유지) */
-    const favFirst = (a, b) => (b && b.fav ? 1 : 0) - (a && a.fav ? 1 : 0);
-    const active = filtered.filter(c => teaCellarStatus(c) !== "finished").sort(favFirst);
-    const finished = filtered.filter(c => teaCellarStatus(c) === "finished").sort(favFirst);
+    /* v1.9.43: 즐겨찾기한 차를 각 목록 맨 위로 고정(나머지는 기존 순서 유지)
+       v1.9.46: 정렬 옵션 — 기본 / 오래 안 마신 순 / 이름순 */
+    const active = teaSortList(filtered.filter(c => teaCellarStatus(c) !== "finished"));
+    const finished = teaSortList(filtered.filter(c => teaCellarStatus(c) === "finished"));
     const secA = document.createElement("div");
     secA.className = "tea-cellar-sec";
     secA.innerHTML = "<span>" + svgIcon("leaf") + " 마시는 중</span><span class=\"tcs-cnt\">" + active.length + "종</span>";
@@ -13248,6 +13901,7 @@
         if (Number(L.ratio)) teaRatio = Number(L.ratio);
         teaActiveCellarId = "";
         teaActiveTeaName = L.title || "";
+        teaDirectPresetId = "";
         teaRevealSelectedType();
         teaInfIdx = 0;
         teaCheckedPours = [];
@@ -13307,6 +13961,8 @@
     const tt = b.getAttribute("data-teatab");
     switchTeaTab(tt);
     if (tt === "brew") renderTeaBrew();
+    else if (tt === "cellar") renderTeaCellar();
+    else if (tt === "log") renderTeaLogs();
   });
   const teaTypeToggleEl = document.getElementById("teaTypeToggle");
   if (teaTypeToggleEl) teaTypeToggleEl.onclick = () => { teaTypeExpanded = !teaTypeExpanded; renderTeaBrew(); };
@@ -13583,6 +14239,19 @@
         memo: combinedMemo,
         updatedAt: Date.now()
       };
+      /* v1.9.46: 우림 기록 저장 시 이 차의 마지막 우림 시각을 자동 갱신 */
+      try {
+        const nowTs = Date.now();
+        const cl = loadTeaCellar();
+        let hitC = teaActiveCellarId ? cl.find(x => String(x.id) === String(teaActiveCellarId)) : null;
+        if (!hitC) hitC = cl.find(x => x.name === title);
+        if (hitC) { hitC.lastBrewedAt = nowTs; hitC.updatedAt = nowTs; saveTeaCellar(cl); }
+        else {
+          const lm = JSON.parse(localStorage.getItem("tea:lastBrew") || "{}") || {};
+          lm["t:" + T.id + ":" + title] = nowTs;
+          localStorage.setItem("tea:lastBrew", JSON.stringify(lm));
+        }
+      } catch (e) {}
       logs.unshift(newLog);
       saveTeaLogs(logs.slice(0, 50));
       recordTeaTaste(newLog);
@@ -13865,7 +14534,24 @@
       tip: base.tip || T.tip, note: base.note || c.note || "",
       badgeLabel: base.badgeLabel || (c.name + " 맞춤 세팅"),
       vessel: base.vessel || T.recVessel, ml: Number(base.ml) || 0, vesselLabel: base.vesselLabel || "",
-      western: !!base.western
+      western: !!base.western,
+      cellarId: String(c.id), shortKey: teaShortKeyOfId(c.id)
+    };
+  }
+  /* v1.9.46: 찻장에 없는 차(종류 선택만 한 상태)를 그대로 공유할 때의 페이로드 */
+  function buildTeaSharePayload() {
+    const T = curTeaObj();
+    const V = curVesselObj();
+    const c = teaCellarFindSelected();
+    const prev = window.__brewTeaSharePreview;
+    return {
+      v: 1, mode: "tea", name: curTeaDisplayName(), type: T.id, typeName: T.name,
+      temp: teaTempNow(T), ratio: teaRatio, rinse: T.rinse || "생략",
+      pours: teaInfusionsNow(T).map(Number), tip: T.tip, note: "",
+      badgeLabel: curTeaDisplayName() + " 우림 세팅",
+      vessel: teaVesselId, ml: teaMl, vesselLabel: V.name, western: !!T.western,
+      shortKey: (prev && prev.shortKey) ? prev.shortKey : "",
+      cellarId: c ? String(c.id) : ((prev && prev.cellarId) ? String(prev.cellarId) : "")
     };
   }
   function teaSharePayload(prevPayload) {
@@ -13879,35 +14565,52 @@
       tip: prevPayload.tip || T.tip, note: prevPayload.note || "",
       badgeLabel: prevPayload.badgeLabel || (nm + " 맞춤 세팅"),
       vessel: prevPayload.vessel || T.recVessel, ml: Number(prevPayload.ml) || 0, vesselLabel: prevPayload.vesselLabel || "",
-      western: !!prevPayload.western
+      western: !!prevPayload.western,
+      shortKey: prevPayload.shortKey || "", cellarId: prevPayload.cellarId || ""
     };
-    teaSharePageOpen(payload);
+    teaSharePageOpen(payload, payload.cellarId);
   }
+  /* v1.9.46: 공유 문구도 짧고 깔끔하게 — 이름 · 종류/비율 · 온도/세차 · 포수 · 팁 · 링크 */
   function teaShareTextOf(p, url) {
     const lines = [];
-    lines.push("[" + (p.name || "차") + "] 우림 가이드");
-    if (p.typeName) lines.push("종류: " + p.typeName);
-    lines.push("추천 온도: " + (p.temp || ""));
+    const nm = p.name || "차";
+    lines.push("[" + nm + "] 우림 가이드");
     const r = Number(p.ratio) || 20;
     const vLabel = p.vesselLabel || (p.western ? "티포트" : "개완");
     const baseMl = Number(p.ml) > 0 ? Number(p.ml) : 100;
     const leaf = Math.round((baseMl / r) * 10) / 10;
-    lines.push("비율: " + vLabel + " " + baseMl + "ml 기준 차잎 " + (leaf % 1 === 0 ? leaf.toFixed(0) : leaf.toFixed(1)) + "g (1:" + r + ")");
-    if (p.rinse) lines.push("세차: " + p.rinse);
-    if (Array.isArray(p.pours) && p.pours.length) lines.push("포수: " + p.pours.map((s, i) => (i + 1) + "포 " + teaFmtPourSec(s)).join(" → "));
+    const leafTxt = leaf % 1 === 0 ? leaf.toFixed(0) : leaf.toFixed(1);
+    const metaBits = [];
+    if (p.typeName) metaBits.push(p.typeName);
+    metaBits.push(vLabel + " " + baseMl + "ml · " + leafTxt + "g (1:" + r + ")");
+    lines.push(metaBits.join(" · "));
+    const brewBits = [];
+    if (p.temp) brewBits.push(p.temp);
+    if (p.rinse) brewBits.push("세차 " + p.rinse);
+    if (brewBits.length) lines.push(brewBits.join(" · "));
+    if (Array.isArray(p.pours) && p.pours.length) lines.push(p.pours.map((s, i) => (i + 1) + "포 " + teaFmtPourSec(s)).join(" → "));
     if (p.tip) lines.push("팁: " + p.tip);
-    if (url) { lines.push(""); lines.push(url); }
+    if (url) lines.push(url);
     return lines.join("\n");
   }
-  async function teaSharePageOpen(payload) {
+  async function teaSharePageOpen(payload, cellarId) {
     try {
       const clean = Object.assign({}, payload);
       delete clean.at;
-      const url = "https://kkwe1074-dev.github.io/coffee-brewing/?tea=" + window.brewShareEncode(clean);
+      const url = teaShareUrlOf(clean, cellarId || clean.cellarId || "");
       const text = teaShareTextOf(clean, url);
       window.__brewLastTeaShare = { url: url, text: text, payload: clean };
       if (navigator.share && !window.__brewNoNativeShare) {
-        try { await navigator.share({ title: (clean.name || "차") + " 우림 가이드", text: text }); return true; }
+        /* v1.9.46: 공유 시트가 파일 공유를 지원하면 1장 카드(PNG)도 함께 넘긴다 */
+        let shareData = { title: (clean.name || "차") + " 우림 가이드", text: text };
+        try {
+          const blob = await teaShareCardBlob(clean, url);
+          if (blob && typeof File === "function") {
+            const file = new File([blob], teaShareCardFileName(clean), { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) shareData = { files: [file], title: shareData.title, text: text };
+          }
+        } catch (e) {}
+        try { await navigator.share(shareData); return true; }
         catch (se) { if (se && se.name === "AbortError") return false; }
       }
       let copied = false;
@@ -13918,8 +14621,169 @@
   }
   function teaShareCellar(c) {
     if (!c) return;
-    teaSharePageOpen(teaSharePayloadForCellar(c));
+    teaSharePageOpen(teaSharePayloadForCellar(c), String(c.id));
   }
+  /* ── v1.9.46: Canvas 기반 1장 우림 카드 PNG ── */
+  function teaShareCardFileName(p) {
+    const base = String((p && (p.shortKey || p.name)) || "tea").replace(/[^a-zA-Z0-9\-_]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
+    return "tea-" + (base || "brew") + ".png";
+  }
+  function teaCanvasFont(weight, size) {
+    return weight + " " + size + "px Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+  }
+  function teaCanvasWrap(ctx, text, maxW, maxLines) {
+    const words = String(text == null ? "" : text).replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+    const lines = [];
+    let cur = "";
+    const push = (w) => {
+      const test = cur ? cur + " " + w : w;
+      if (ctx.measureText(test).width <= maxW) { cur = test; return; }
+      if (cur) { lines.push(cur); cur = ""; }
+      if (ctx.measureText(w).width <= maxW) { cur = w; return; }
+      let chunk = "";
+      for (const ch of Array.from(w)) {
+        if (chunk && ctx.measureText(chunk + ch).width > maxW) { lines.push(chunk); chunk = ch; }
+        else chunk += ch;
+      }
+      cur = chunk;
+    };
+    words.forEach(push);
+    if (cur) lines.push(cur);
+    if (maxLines && lines.length > maxLines) {
+      lines.length = maxLines;
+      let last = lines[maxLines - 1];
+      while (last && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + "…";
+    }
+    return lines;
+  }
+  function teaShareCardCanvas(p, urlOverride) {
+    const W = 1080, H = 1350;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 120, H);
+    g.addColorStop(0, "#12201a");
+    g.addColorStop(0.55, "#0d1511");
+    g.addColorStop(1, "#090d0a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(134,189,150,.5)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(88, 148); ctx.lineTo(992, 148); ctx.stroke();
+    ctx.strokeStyle = "rgba(134,189,150,.13)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(965, 300, 210, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(965, 300, 150, 0, Math.PI * 2); ctx.stroke();
+
+    const PAD = 88, MAXW = W - PAD * 2;
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#86bd96";
+    ctx.font = teaCanvasFont(800, 30);
+    ctx.fillText("TEA BREWING GUIDE · 우림 가이드", PAD, 112);
+
+    let y = 250;
+    ctx.fillStyle = "#f0f5f1";
+    ctx.font = teaCanvasFont(800, 72);
+    teaCanvasWrap(ctx, p.name || "차", MAXW - 40, 2).forEach(ln => { ctx.fillText(ln, PAD, y); y += 86; });
+
+    const r = Number(p.ratio) || 20;
+    const baseMl = Number(p.ml) > 0 ? Number(p.ml) : 100;
+    const leaf = Math.round((baseMl / r) * 10) / 10;
+    const leafTxt = leaf % 1 === 0 ? leaf.toFixed(0) : leaf.toFixed(1);
+    const vLabel = p.vesselLabel || (p.western ? "티포트" : "개완");
+    const metaLine = [p.typeName, vLabel + " " + baseMl + "ml · " + leafTxt + "g (1:" + r + ")"].filter(Boolean).join("  ·  ");
+    ctx.fillStyle = "#a9dcb7";
+    ctx.font = teaCanvasFont(700, 36);
+    y += 4;
+    teaCanvasWrap(ctx, metaLine, MAXW, 2).forEach(ln => { ctx.fillText(ln, PAD, y); y += 50; });
+
+    y += 30;
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = teaCanvasFont(800, 104);
+    const tempStr = p.temp || "";
+    const tempW = ctx.measureText(tempStr).width;
+    ctx.fillText(tempStr, PAD, y + 80);
+    if (p.rinse) {
+      ctx.fillStyle = "#9fb6a6";
+      ctx.font = teaCanvasFont(700, 34);
+      ctx.fillText("세차 " + p.rinse, PAD + tempW + 30, y + 66);
+    }
+    y += 124;
+
+    ctx.strokeStyle = "rgba(134,189,150,.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+    y += 60;
+
+    if (Array.isArray(p.pours) && p.pours.length) {
+      ctx.fillStyle = "#86bd96";
+      ctx.font = teaCanvasFont(800, 28);
+      ctx.fillText("포수", PAD, y);
+      y += 46;
+      ctx.fillStyle = "#e6efe9";
+      ctx.font = teaCanvasFont(700, 34);
+      const pourTxt = p.pours.map((s, i) => (i + 1) + "포 " + teaFmtPourSec(s)).join(" → ");
+      teaCanvasWrap(ctx, pourTxt, MAXW, 3).forEach(ln => { ctx.fillText(ln, PAD, y); y += 48; });
+      y += 14;
+    }
+    if (p.tip) {
+      ctx.fillStyle = "#86bd96";
+      ctx.font = teaCanvasFont(800, 28);
+      ctx.fillText("팁", PAD, y);
+      y += 46;
+      ctx.fillStyle = "#cddbd2";
+      ctx.font = teaCanvasFont(600, 31);
+      teaCanvasWrap(ctx, p.tip, MAXW, 5).forEach(ln => { ctx.fillText(ln, PAD, y); y += 44; });
+    }
+
+    const url = urlOverride || teaShareUrlOf(p, p.cellarId || "");
+    const shortUrl = String(url).replace(/^https?:\/\//, "");
+    ctx.strokeStyle = "rgba(134,189,150,.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(PAD, H - 170); ctx.lineTo(W - PAD, H - 170); ctx.stroke();
+    ctx.fillStyle = "#86bd96";
+    ctx.font = teaCanvasFont(700, 24);
+    ctx.fillText("우림 가이드 · 공유 링크", PAD, H - 130);
+    ctx.fillStyle = "#eef2ee";
+    ctx.font = "700 24px JetBrains Mono, ui-monospace, monospace";
+    let uy = H - 88;
+    teaCanvasWrap(ctx, shortUrl, MAXW, 2).forEach(ln => { ctx.fillText(ln, PAD, uy); uy += 34; });
+    return cv;
+  }
+  async function teaShareCardBlob(p, url) {
+    try {
+      const cv = teaShareCardCanvas(p || {}, url);
+      return await new Promise(res => cv.toBlob(res, "image/png"));
+    } catch (e) { return null; }
+  }
+  async function teaShareCardSave(payload, url) {
+    try {
+      const blob = await teaShareCardBlob(payload || {}, url);
+      if (!blob) { if (window.brewToast) window.brewToast("이미지 카드를 만들지 못했습니다."); return; }
+      const fname = teaShareCardFileName(payload);
+      try {
+        if (typeof File === "function" && navigator.canShare) {
+          const file = new File([blob], fname, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: (payload.name || "차") + " 우림 카드" });
+            return;
+          }
+        }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      const a = document.createElement("a");
+      const objUrl = URL.createObjectURL(blob);
+      a.href = objUrl; a.download = fname; a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (e) {} }, 4000);
+      if (window.brewToast) window.brewToast("우림 카드 이미지를 저장했습니다.");
+    } catch (e) { if (window.brewToast) window.brewToast("이미지 카드를 만들지 못했습니다."); }
+  }
+  window.__brewTeaShareCardDataUrl = function(payload, url) {
+    try { return teaShareCardCanvas(payload || {}, url || "").toDataURL("image/png"); } catch (e) { return ""; }
+  };
   window.__teaShareOpenModal = function(payload, text, url, copied) {
     try {
       const old = document.getElementById("teaShareModal");
@@ -13927,17 +14791,18 @@
       const ov = document.createElement("div");
       ov.id = "teaShareModal";
       ov.style.cssText = "position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.68);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px";
-      ov.innerHTML = '<div role="dialog" aria-modal="true" aria-label="우림법 공유" style="width:100%;max-width:384px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 20px 54px rgba(0,0,0,.5);color:var(--ink);font-family:inherit">'
+      ov.innerHTML = '<div role="dialog" aria-modal="true" aria-label="우림법 공유" style="width:100%;max-width:384px;max-height:92dvh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:0 20px 54px rgba(0,0,0,.5);color:var(--ink);font-family:inherit">'
         + '<div style="display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;line-height:1.35">'
         + '<span style="display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);flex:0 0 auto">' + svgIcon("share") + '</span>'
         + '<span>우림법 공유</span></div>'
         + '<p style="margin:9px 0 0;font-size:12px;line-height:1.55;color:var(--muted)">' + (copied ? "공유 문구를 클립보드에 복사했습니다. 받는 분께 그대로 붙여넣어 보내 주십시오." : "아래 문구를 복사해 받는 분께 보내 주십시오. 링크를 열면 로그인 없이도 이 차의 우림 가이드가 바로 열립니다.") + '</p>'
-        + '<textarea readonly id="teaShareTextBox" rows="9" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:12px;line-height:1.55;resize:none;white-space:pre-wrap"></textarea>'
-        + '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><input type="text" readonly id="teaShareLinkBox" value="' + brewEsc(url) + '" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-family:JetBrains Mono,monospace;font-size:10px">'
+        + '<textarea readonly id="teaShareTextBox" rows="10" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:12px;line-height:1.55;resize:none;white-space:pre-wrap"></textarea>'
+        + '<div style="margin-top:8px;display:flex;align-items:center;gap:8px"><input type="text" readonly id="teaShareLinkBox" value="' + brewEsc(url) + '" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-family:JetBrains Mono,monospace;font-size:10.5px">'
         + '<button type="button" id="teaShareLinkCopy" class="tm-btn" style="flex:0 0 auto;padding:9px 11px;font-size:11.5px">링크 복사</button></div>'
         + '<div style="display:flex;gap:8px;margin-top:12px">'
-        + '<button type="button" id="teaShareClose" class="tm-btn" style="flex:1;padding:11px 12px;font-size:13px">닫기</button>'
-        + '<button type="button" id="teaShareCopyAll" class="tm-btn pri" style="flex:1.6;padding:11px 12px;font-size:13px">문구 전체 복사</button>'
+        + '<button type="button" id="teaShareClose" class="tm-btn" style="flex:1;padding:11px 10px;font-size:13px">닫기</button>'
+        + '<button type="button" id="teaShareCardBtn" class="tm-btn" style="flex:1.25;padding:11px 10px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px">' + svgIcon("camera") + '<span>카드 이미지</span></button>'
+        + '<button type="button" id="teaShareCopyAll" class="tm-btn pri" style="flex:1.5;padding:11px 10px;font-size:13px">문구 전체 복사</button>'
         + '</div></div>';
       document.body.appendChild(ov);
       const ta = ov.querySelector("#teaShareTextBox");
@@ -13956,6 +14821,9 @@
       ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
       ov.querySelector("#teaShareCopyAll").onclick = () => copy(text, "공유 문구를 복사했습니다.");
       ov.querySelector("#teaShareLinkCopy").onclick = () => copy(url, "공유 링크를 복사했습니다.");
+      const cardBtn = ov.querySelector("#teaShareCardBtn");
+      if (cardBtn) cardBtn.onclick = () => { teaShareCardSave(payload, url); };
+      window.__teaShareModalEl = ov;
     } catch (e) {}
   };
   window.__teaApplyPreview = function(snap) {
@@ -13965,6 +14833,7 @@
       teaTypeId = tp;
       teaActiveCellarId = "";
       teaActiveTeaName = "";
+      teaDirectPresetId = "";
       teaRevealSelectedType();
       teaTune = null;
       if (snap.vessel && VESSELS.some(v => v.id === snap.vessel)) teaVesselId = snap.vessel;
@@ -14008,6 +14877,7 @@
       teaTypeId = tp;
       teaActiveCellarId = item.id;
       teaActiveTeaName = item.name;
+      teaDirectPresetId = "";
       try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
       teaRevealSelectedType();
       teaApplyPresetToState(item);
@@ -14036,6 +14906,7 @@
       try { localStorage.setItem("tea:type", teaTypeId); } catch (e) {}
       teaActiveCellarId = "";
       teaActiveTeaName = (snap.teaName && snap.teaName !== T.name) ? String(snap.teaName) : "";
+      teaDirectPresetId = "";
       teaRevealSelectedType();
       teaRinseDone = false;
       if (snap.vesselId && VESSELS.some(v => v.id === snap.vesselId)) {
@@ -14070,6 +14941,46 @@
     } catch (e) { return false; }
   };
 
+  /* ── v1.9.46: 오늘 몇 포째 카운터 · 피크 포 메모 바인딩 (타이머 아님) ── */
+  (function initTeaCounterUi(){
+    const plusBtn = document.getElementById("teaPourPlus");
+    const minusBtn = document.getElementById("teaPourMinus");
+    const resetBtn = document.getElementById("teaPourResetBtn");
+    const peakInp = document.getElementById("teaPeakMemo");
+    const savedEl = document.getElementById("teaPeakSaved");
+    let savedTimer = null;
+    function flashSaved() {
+      if (!savedEl) return;
+      savedEl.classList.add("show");
+      if (savedTimer) clearTimeout(savedTimer);
+      savedTimer = setTimeout(() => { try { savedEl.classList.remove("show"); } catch (e) {} }, 1400);
+    }
+    if (plusBtn) plusBtn.onclick = () => {
+      setTeaTodayPours(teaTodayPours() + 1);
+      teaMarkBrewed();
+      renderTeaBrew();
+    };
+    if (minusBtn) minusBtn.onclick = () => {
+      setTeaTodayPours(teaTodayPours() - 1);
+      renderTeaBrew();
+    };
+    if (resetBtn) resetBtn.onclick = () => {
+      setTeaTodayPours(0);
+      renderTeaBrew();
+      if (window.brewToast) window.brewToast("오늘 포 카운터를 초기화했습니다.");
+    };
+    if (peakInp) {
+      peakInp.addEventListener("change", () => {
+        setTeaPeakNote(peakInp.value);
+        flashSaved();
+        renderTeaCellar();
+      });
+      peakInp.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); peakInp.blur(); }
+      });
+    }
+  })();
+
   initTeaQuickTimer();
   resetTeaStepSec();
   applyAppMode();
@@ -14082,7 +14993,10 @@
   var raw = qp("tea");
   if (!raw) return;
   var snap = null;
-  try { snap = window.brewShareDecode ? window.brewShareDecode(raw) : null; } catch (e) { snap = null; }
+  /* v1.9.46: ?tea=mi-2019(기본 찻장 초짧은 키 · t17) · ?tea=c.<압축>(커스텀 차) 먼저 해석,
+     이전 버전의 긴 Base64 JSON(?tea=eyJ...)도 받는 쪽 호환으로 계속 지원한다. */
+  try { if (window.__brewTeaShareResolve) snap = window.__brewTeaShareResolve(raw); } catch (e) { snap = null; }
+  if (!snap) { try { snap = window.brewShareDecode ? window.brewShareDecode(raw) : null; } catch (e) { snap = null; } }
   if (!snap || typeof snap !== "object" || (!snap.name && !snap.temp)) {
     window.__brewTeaShareMode = false;
     stripParam();
