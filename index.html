@@ -4304,7 +4304,7 @@
       }
       window.__brewAuthEmailHint = { update: updateAuthEmailHint, label: brewNonGoogleLabel };
       try {
-        if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
+        if (!window.BrewCloud) window.BrewCloud = { ready: false, pending: true, path: "brewing_userdata", loadState: async function(){ return { state: "error", doc: null }; }, load: async function(){ return null; }, save: async function(){ return false; } };
       } catch (e) {}
     })();
   </script>
@@ -4432,7 +4432,7 @@
         setDoc = mDb.setDoc; addDoc = mDb.addDoc; updateDoc = mDb.updateDoc; deleteDoc = mDb.deleteDoc; collection = mDb.collection;
       } catch (e) {
         try {
-          window.BrewCloud = { ready: false, pending: false, path: "brewing_userdata", load: async function(){ return null; }, save: async function(){ return false; } };
+          window.BrewCloud = { ready: false, pending: false, path: "brewing_userdata", loadState: async function(){ return { state: "error", doc: null }; }, load: async function(){ return null; }, save: async function(){ return false; } };
           var st = document.getElementById("cloudSyncStatus");
           if (st) st.textContent = "오프라인 모드 · 이 기기에 저장됩니다";
           var nb = document.getElementById("cloudSyncNowBtn");
@@ -4554,7 +4554,9 @@
     const unlock = (u) => {
       if (gate) gate.classList.remove("on");
       if (acctEmail) acctEmail.textContent = u.email || "";
-      try { if (u.email) localStorage.setItem("brew:lastEmail", String(u.email).toLowerCase()); } catch (e) {}
+      /* v1.9.49: 로그인 기억용 힌트는 동기화 시각(brew:sync_localAt)을 올리거나 업로드를 예약하지 않도록 원본 쓰기로 저장한다.
+         (로그인 직후 병합에서 원격 최신값이 이기도록 localAt을 건드리지 않는다) */
+      try { if (u.email) _brewOrigSet("brew:lastEmail", String(u.email).toLowerCase()); } catch (e) {}
       window.__brewAuthedEmail = String(u.email || "").toLowerCase();
       setMsg("");
       if (window.__brewTeaSharePendingSave) {
@@ -4897,10 +4899,14 @@
     const BREW_TOMBSTONE_KEY = "brew:sync_tombstones";
     const BREW_TOMBSTONE_TTL = 90 * 24 * 60 * 60 * 1000;
     const SYNC_LIST_KEYS = ["brew_log_ids", "bean_custom_ids"];
+    /* v1.9.49: 로컬 데이터 소유자 표시 키와 계정별 보관 키는 클라우드 동기화 대상에서 제외한다. */
+    const BREW_OWNER_KEY = "brew:active_owner";
+    const BREW_ARCHIVE_PREFIX = "brew:archive:";
     function brewSyncEligibleKey(k){
       if (!k) return false;
       const key = String(k);
       if (key === ALLOW_KEY || key === "brew:emailForSignIn") return false;
+      if (key === BREW_OWNER_KEY || key.indexOf(BREW_ARCHIVE_PREFIX) === 0) return false;
       if (key === BREW_SYNC_LOCAL_AT || key === BREW_SYNC_REMOTE_AT) return false;
       if (key.indexOf("brew:sync") === 0) return false;
       if (SYNC_LIST_KEYS.indexOf(key) >= 0) return true;
@@ -4990,21 +4996,35 @@
         return hh + ":" + mm;
       } catch (e) { return ""; }
     }
+    /* v1.9.49: 마지막 클라우드 조회 상태 (unknown · ok · empty · error · noauth · storage-error).
+       ok/empty 확인 뒤에만 자동 업로드(디바운스 저장)를 한다. */
+    let brewCloudLoadState = "unknown";
     window.BrewCloud = {
       ready: true,
       pending: false,
       path: "brewing_userdata",
       eligible: brewSyncEligibleKey,
-      load: async function(){
+      /* v1.9.49: 조회 결과를 ok(문서 있음) / empty(문서 없음) / error(조회 실패) / noauth 로 구분한다.
+         오류를 '문서 없음'으로 오인해 로컬 데이터로 클라우드를 덮어쓰지 않기 위해서다. */
+      loadState: async function(){
         const email = brewSyncEmail();
-        if (!email) return null;
+        if (!email) { brewCloudLoadState = "noauth"; return { state: "noauth", doc: null }; }
         try {
           const snap = await getDoc(doc(db, "brewing_userdata", email));
-          return snap.exists() ? (snap.data() || null) : null;
+          if (!snap || !snap.exists()) { brewCloudLoadState = "empty"; return { state: "empty", doc: null }; }
+          const d = snap.data();
+          if (!d || typeof d !== "object") { brewCloudLoadState = "empty"; return { state: "empty", doc: null }; }
+          brewCloudLoadState = "ok";
+          return { state: "ok", doc: d };
         } catch (e) {
-          brewSyncSetStatus("오프라인 · 이 기기에 저장 중", "offline");
-          return null;
+          brewCloudLoadState = "error";
+          brewSyncSetStatus("클라우드 확인 실패 · 이 기기 데이터는 그대로 두었습니다", "error");
+          return { state: "error", doc: null, error: e };
         }
+      },
+      load: async function(){
+        const r = await this.loadState();
+        return (r && r.state === "ok") ? r.doc : null;
       },
       save: async function(payload){
         const email = brewSyncEmail();
@@ -5017,7 +5037,7 @@
             tombstones: tombstones,
             updatedAt: Date.now(),
             uid: u.uid || "",
-            ver: "1.9.48",
+            ver: "1.9.49",
             keyCount: Object.keys(payload || {}).length,
             tombstoneCount: Object.keys(tombstones).length
           });
@@ -5034,6 +5054,91 @@
     const _brewOrigRem = localStorage.removeItem.bind(localStorage);
     let brewSyncTimer = null;
     let brewSyncSuspended = false;
+    /* ── v1.9.49: 계정별 로컬 데이터 소유자 추적 ──
+       한 브라우저에서 A 계정 → B 계정으로 바뀌면 A의 로컬 기록(찻장·일지·원두·설정)이
+       B의 클라우드에 섞이지 않도록, A의 기록을 계정별 보관 키(brew:archive:<email>)에 스냅샷한 뒤
+       작업 키를 비우고 B의 보관본(있으면)을 되살립니다.
+       소유자 표시가 없는 기존 데이터는 같은 이메일이면 그대로 이어 쓰고(무손실 1회 마이그레이션),
+       brew:lastEmail 이 다른 이메일이면 이전 계정 데이터로 보고 분리합니다. */
+    const BREW_OWNER_AUX_KEYS = [BREW_TOMBSTONE_KEY, BREW_SYNC_LOCAL_AT, BREW_SYNC_REMOTE_AT];
+    function brewOwnerNorm(email){ return String(email || "").trim().toLowerCase(); }
+    function brewOwnerGet(){
+      try { return brewOwnerNorm(localStorage.getItem(BREW_OWNER_KEY)); } catch (e) { return ""; }
+    }
+    function brewOwnerArchiveKey(email){ return BREW_ARCHIVE_PREFIX + encodeURIComponent(brewOwnerNorm(email)); }
+    function brewCancelPendingSync(){
+      try { clearTimeout(brewSyncTimer); } catch (e) {}
+      brewSyncTimer = null;
+    }
+    function brewOwnerSnapshot(){
+      const snap = collectBrewData();
+      BREW_OWNER_AUX_KEYS.forEach((k) => {
+        try { const v = localStorage.getItem(k); if (v !== null) snap[k] = v; } catch (e) {}
+      });
+      return snap;
+    }
+    function brewOwnerArchive(email){
+      const em = brewOwnerNorm(email);
+      if (!em) return;
+      try { _brewOrigSet(brewOwnerArchiveKey(em), JSON.stringify({ at: Date.now(), owner: em, data: brewOwnerSnapshot() })); } catch (e) {}
+    }
+    function brewOwnerClearWorking(){
+      brewSyncSuspended = true;
+      try {
+        Object.keys(brewOwnerSnapshot()).forEach((k) => { try { _brewOrigRem(k); } catch (e) {} });
+      } finally { brewSyncSuspended = false; }
+    }
+    function brewOwnerRestore(email){
+      const em = brewOwnerNorm(email);
+      if (!em) return false;
+      let arc = null;
+      try { arc = JSON.parse(localStorage.getItem(brewOwnerArchiveKey(em)) || "null"); } catch (e) { arc = null; }
+      if (!arc || !arc.data || typeof arc.data !== "object") return false;
+      brewSyncSuspended = true;
+      try {
+        Object.keys(arc.data).forEach((k) => {
+          if (k === BREW_OWNER_KEY || k === ALLOW_KEY || k.indexOf(BREW_ARCHIVE_PREFIX) === 0) return;
+          try { _brewOrigSet(k, String(arc.data[k])); } catch (e) {}
+        });
+      } finally { brewSyncSuspended = false; }
+      return true;
+    }
+    /* 로그인 이메일이 이 기기의 로컬 데이터 소유자와 다르면 분리 전환한다. 반환값: 실제로 소유자가 바뀌었는지. */
+    function brewOwnerClaim(email){
+      const em = brewOwnerNorm(email);
+      if (!em) return false;
+      const prev = brewOwnerGet();
+      if (prev === em) return false;
+      let lastEmail = "";
+      try { lastEmail = brewOwnerNorm(localStorage.getItem("brew:lastEmail")); } catch (e) {}
+      if (!prev) {
+        /* 1회 마이그레이션: 소유자 표시가 없던 기존 데이터 */
+        if (lastEmail && lastEmail !== em) {
+          brewCancelPendingSync();
+          brewOwnerArchive(lastEmail);
+          brewOwnerClearWorking();
+          brewOwnerRestore(em);
+          brewSyncSuspended = true;
+          try { _brewOrigSet(BREW_OWNER_KEY, em); } catch (e) {}
+          finally { brewSyncSuspended = false; }
+          try { sessionStorage.setItem("brew:owner_switched", "1"); } catch (e) {}
+          return true;
+        }
+        brewSyncSuspended = true;
+        try { _brewOrigSet(BREW_OWNER_KEY, em); } catch (e) {}
+        finally { brewSyncSuspended = false; }
+        return false;
+      }
+      brewCancelPendingSync();
+      brewOwnerArchive(prev);
+      brewOwnerClearWorking();
+      brewOwnerRestore(em);
+      brewSyncSuspended = true;
+      try { _brewOrigSet(BREW_OWNER_KEY, em); } catch (e) {}
+      finally { brewSyncSuspended = false; }
+      try { sessionStorage.setItem("brew:owner_switched", "1"); } catch (e) {}
+      return true;
+    }
     function brewTombstonesWrite(map){
       const clean = brewTombstonesClean(map);
       try { _brewOrigSet(BREW_TOMBSTONE_KEY, JSON.stringify(clean)); } catch (e) {}
@@ -5054,6 +5159,13 @@
       clearTimeout(brewSyncTimer);
       brewSyncTimer = setTimeout(() => {
         if (!brewSyncEmail()) return;
+        /* v1.9.49: 클라우드 조회 확인(ok/empty)을 마친 뒤에만 자동 업로드한다.
+           조회 실패(error)·기기 저장 실패(storage-error)·확인 전(unknown)에는 로컬로 클라우드를 덮어쓰지 않는다. */
+        if (brewCloudLoadState !== "ok" && brewCloudLoadState !== "empty") {
+          if (brewCloudLoadState === "storage-error") brewSyncSetStatus("기기 저장 실패 · 복구를 멈추었습니다 (클라우드는 그대로)", "error");
+          else brewSyncSetStatus("클라우드 확인 실패 · 이 기기 데이터는 그대로 두었습니다", "error");
+          return;
+        }
         window.BrewCloud.save(collectBrewData()).then((ok) => {
           if (ok) { try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Date.now())); } catch (e) {} }
         });
@@ -5291,22 +5403,56 @@
       return { changes: changes, removals: removals, tombstones: tombs, changed: Object.keys(changes).length > 0 || removals.length > 0 };
     }
 
+    /* v1.9.49: 병합 결과를 기기에 적용한다. 하나라도 저장에 실패하면 적용분을 이전 값으로 되돌리고 { ok:false } 를 돌려준다.
+       (저장 실패 상태로 클라우드에 불완전한 데이터를 다시 올리지 않기 위해서다) */
     function applyBrewMergeChanges(res){
       const changes = (res && res.changes) ? res.changes : {};
       const removals = (res && Array.isArray(res.removals)) ? res.removals : [];
       const tombs = (res && res.tombstones) ? res.tombstones : null;
       const keys = Object.keys(changes || {});
-      let dataChanged = false;
+      const prevVals = {};
+      const touched = [];
+      let prevTombsRaw = null;
+      let failedKey = "";
       brewSyncSuspended = true;
       try {
-        keys.forEach((k) => { try { _brewOrigSet(k, String(changes[k])); } catch (e) {} });
-        removals.forEach((k) => { try { _brewOrigRem(k); } catch (e) {} });
-        if (tombs) {
-          if (brewTombstonesSig(brewTombstonesLoad()) !== brewTombstonesSig(tombs)) brewTombstonesWrite(tombs);
+        keys.forEach((k) => { try { prevVals[k] = localStorage.getItem(k); } catch (e) { prevVals[k] = null; } });
+        removals.forEach((k) => { if (!(k in prevVals)) { try { prevVals[k] = localStorage.getItem(k); } catch (e) { prevVals[k] = null; } } });
+        try { prevTombsRaw = localStorage.getItem(BREW_TOMBSTONE_KEY); } catch (e) { prevTombsRaw = null; }
+        keys.forEach((k) => {
+          if (failedKey) return;
+          try { _brewOrigSet(k, String(changes[k])); touched.push(k); } catch (e) { failedKey = k; }
+        });
+        removals.forEach((k) => {
+          if (failedKey) return;
+          try { _brewOrigRem(k); touched.push(k); } catch (e) { failedKey = k; }
+        });
+        if (!failedKey && tombs) {
+          if (brewTombstonesSig(brewTombstonesLoad()) !== brewTombstonesSig(tombs)) {
+            try { _brewOrigSet(BREW_TOMBSTONE_KEY, JSON.stringify(brewTombstonesClean(tombs))); }
+            catch (e) { failedKey = BREW_TOMBSTONE_KEY; }
+          }
         }
-        dataChanged = keys.length > 0 || removals.length > 0;
       } finally { brewSyncSuspended = false; }
-      return dataChanged;
+      if (failedKey) {
+        brewSyncSuspended = true;
+        try {
+          touched.forEach((k) => {
+            try {
+              const pv = prevVals[k];
+              if (pv === null || pv === undefined) _brewOrigRem(k); else _brewOrigSet(k, pv);
+            } catch (e) {}
+          });
+          if (tombs) {
+            try {
+              if (prevTombsRaw === null || prevTombsRaw === undefined) _brewOrigRem(BREW_TOMBSTONE_KEY);
+              else _brewOrigSet(BREW_TOMBSTONE_KEY, prevTombsRaw);
+            } catch (e) {}
+          }
+        } finally { brewSyncSuspended = false; }
+        return { ok: false, changed: false, failedKey: failedKey };
+      }
+      return { ok: true, changed: keys.length > 0 || removals.length > 0, failedKey: "" };
     }
 
     let brewCloudSyncing = false;
@@ -5316,12 +5462,37 @@
       brewCloudSyncing = true;
       try {
         brewSyncSetStatus("클라우드 확인 중…", "syncing");
-        const remote = await window.BrewCloud.load();
+        /* v1.9.49: 조회 결과를 ok(문서 있음) / empty(문서 없음) / error(조회 실패) 로 구분한다.
+           조회 실패를 '문서 없음'으로 오인해 로컬 데이터로 클라우드를 덮어쓰지 않는다. */
+        let ls;
+        if (typeof window.BrewCloud.loadState === "function") {
+          ls = await window.BrewCloud.loadState();
+        } else {
+          const doc0 = await window.BrewCloud.load();
+          ls = doc0 ? { state: "ok", doc: doc0 } : { state: "empty", doc: null };
+        }
+        if (ls && ls.state === "noauth") { brewSyncSetStatus("로그인하면 클라우드에 자동 백업됩니다", "idle"); return; }
+        if (!ls || ls.state === "error") {
+          brewSyncSetStatus("클라우드 확인 실패 · 이 기기 데이터는 그대로 두었습니다", "error");
+          if (showToast) { try { window.brewToast("⚠️ 클라우드 확인에 실패해 동기화를 건너뛰었습니다. 이 기기 기록은 그대로입니다.", 3400); } catch (e) {} }
+          return;
+        }
+        const remote = (ls.state === "ok") ? ls.doc : null;
         const rData = (remote && remote.data && typeof remote.data === "object") ? remote.data : null;
         let changed = false;
+        let uploadOk = true;
         if (rData) {
           const res = mergeBrewCloudData(rData, remote.updatedAt || 0, remote.tombstones || null);
-          changed = applyBrewMergeChanges(res);
+          const ap = applyBrewMergeChanges(res);
+          /* v1.9.49: 기기 저장 실패 → 되돌리기까지 끝난 상태. 복구 완료 표시도, 클라우드 재업로드도 하지 않고 멈춘다. */
+          if (!ap || !ap.ok) {
+            brewCloudLoadState = "storage-error";
+            brewCancelPendingSync();
+            brewSyncSetStatus("기기 저장 실패 · 복구를 멈추었습니다 (클라우드는 그대로)", "error");
+            if (showToast) { try { window.brewToast("⚠️ 기기 저장 공간이 부족해 클라우드 복구를 멈추었습니다. 기존 기록은 그대로 있습니다.", 3800); } catch (e) {} }
+            return;
+          }
+          changed = ap.changed;
           /* v1.9.46: 병합 결과를 로컬 최신 상태로 표시 — 저장이 실패해도 다음 병합이 원격으로 되돌아가 무한 새로고침이 되지 않게 한다. */
           if (changed) { try { _brewOrigSet(BREW_SYNC_LOCAL_AT, String(Date.now())); } catch (e) {} }
           const localSnapshot = collectBrewData();
@@ -5335,6 +5506,7 @@
           if (changed || differs) {
             try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Number(remote.updatedAt || 0))); } catch (e) {}
             const ok = await window.BrewCloud.save(localSnapshot);
+            uploadOk = !!ok;
             if (ok) { try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Date.now())); } catch (e) {} }
             if (showToast && ok && !changed) { try { window.brewToast("☁️ 클라우드에 합쳐 저장했습니다"); } catch (e) {} }
           } else {
@@ -5343,6 +5515,7 @@
           }
         } else {
           const ok = await window.BrewCloud.save(collectBrewData());
+          uploadOk = !!ok;
           if (ok) { try { _brewOrigSet(BREW_SYNC_REMOTE_AT, String(Date.now())); } catch (e) {} }
         }
         if (changed) {
@@ -5352,7 +5525,10 @@
           location.reload();
           return;
         }
-        if (showToast) { try { window.brewToast("☁️ 클라우드와 동기화했습니다"); } catch (e) {} }
+        if (showToast) {
+          if (uploadOk) { try { window.brewToast("☁️ 클라우드와 동기화했습니다"); } catch (e) {} }
+          else { try { window.brewToast("⚠️ 클라우드 저장에 실패했습니다. 이 기기 기록은 그대로입니다.", 3400); } catch (e) {} }
+        }
       } catch (e) {
         brewSyncSetStatus("오프라인 · 이 기기에 저장됨", "offline");
       } finally {
@@ -5373,6 +5549,12 @@
         if (sessionStorage.getItem("brew:cloud_restored") === "1") {
           sessionStorage.removeItem("brew:cloud_restored");
           if (window.brewToast) window.brewToast("☁️ 클라우드에서 기록을 복원했습니다");
+        }
+      } catch (e) {}
+      try {
+        if (sessionStorage.getItem("brew:owner_switched") === "1") {
+          sessionStorage.removeItem("brew:owner_switched");
+          if (window.brewToast) window.brewToast("이 계정의 저장 공간으로 전환했습니다. 이전 계정 기록은 분리해 보관했습니다.", 3400);
         }
       } catch (e) {}
     }, 700);
@@ -5412,6 +5594,15 @@
       try {
         if (!gate || gate.classList.contains("on")) setMsg("확인 중…");
         if (await allowed(user)) {
+          /* v1.9.49: 다른 계정으로 로그인하면 이전 계정 로컬 기록을 분리(보관)하고 새 계정 저장소로 전환한다. */
+          const ownerSwitched = brewOwnerClaim(user.email);
+          if (ownerSwitched) {
+            let reloaded = false;
+            let canAuto = false;
+            try { if (window.__brewAutoReload) { canAuto = true; reloaded = !!window.__brewAutoReload("owner-switch"); } } catch (e) {}
+            if (reloaded || !canAuto) { try { location.reload(); } catch (e) {} return; }
+            /* 공유 링크(?tea=)처럼 자동 새로고침이 막힌 화면은 이어서 unlock·동기화를 진행한다. */
+          }
           unlock(user);
           const ownerSeeded = _brewOwnerSeedDirty;
           _brewOwnerSeedDirty = false;
@@ -5452,6 +5643,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        brewCancelPendingSync();
         let saved = "";
         try { saved = String(localStorage.getItem(ALLOW_KEY) || "").toLowerCase(); } catch (e) {}
         if (saved) {
@@ -5534,6 +5726,7 @@
     });
 
     acctOut && acctOut.addEventListener("click", async () => {
+      brewCancelPendingSync();
       try { localStorage.removeItem(ALLOW_KEY); } catch (e) {}
       try { await signOut(auth); location.reload(); } catch (e) { location.reload(); }
     });
@@ -6108,7 +6301,7 @@
           <span class="acct-info"><span class="acct-label">로그인 계정</span><span class="acct-dot" aria-hidden="true">·</span><span class="acct-email" id="acctEmail">확인 중…</span></span>
           <button id="acctSignOut" type="button">로그아웃</button>
         </div>
-        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.48</div>
+        <div class="app-ver-foot" id="appVerFoot">BREWING GUIDE · v1.9.49</div>
         <div class="brew-credit brew-credit-sheet" aria-label="제작자 정보">
           <div class="bc-line"><span>만든이</span><span class="bc-dot">·</span><span>이현석</span><span class="bc-dot">·</span><span class="bc-brand">F45 SAMSAN</span></div>
           <div class="bc-copy">© 2026 이현석. All rights reserved.</div>
@@ -7517,7 +7710,8 @@
     } catch (e) { return []; }
   }
   function saveMyRecipes(list) {
-    try { localStorage.setItem(MYREC_KEY, JSON.stringify(list)); } catch (e) {}
+    /* v1.9.49: 저장 성공 여부를 반환한다 (실패 시 호출부에서 안내·닫기 보류). */
+    try { localStorage.setItem(MYREC_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
   }
   function activeMyRecipe() {
     const id = localStorage.getItem(MYREC_ACTIVE) || "";
@@ -7643,7 +7837,10 @@
       dl.addEventListener("click", () => {
         if (armedMyRecDelId !== c.id) { armedMyRecDelId = c.id; renderMyRecipes(); return; }
         armedMyRecDelId = null;
-        saveMyRecipes(loadMyRecipes().filter(x => x.id !== c.id));
+        if (!saveMyRecipes(loadMyRecipes().filter(x => x.id !== c.id))) {
+          if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 삭제를 저장하지 못했습니다.", 3200);
+          return;
+        }
         if (act && act.id === c.id) setActiveMyRecipe("");
         renderMyRecipes();
         renderBrewPanels();
@@ -7706,7 +7903,11 @@
     const i = list.findIndex(x => x.id === item.id);
     if (i >= 0) list[i] = item;
     else list.push(item);
-    saveMyRecipes(list);
+    /* v1.9.49: 저장에 성공했을 때만 편집 창을 닫는다. */
+    if (!saveMyRecipes(list)) {
+      if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 레시피를 저장하지 못했습니다.", 3400);
+      return;
+    }
     closeMyRecipeEditor();
     renderMyRecipes();
     renderBrewPanels();
@@ -8076,19 +8277,24 @@
       return uniq;
     } catch (e) { return []; }
   }
-  function saveLogIds(ids) { try { localStorage.setItem(LOG_IDS_KEY, JSON.stringify(ids)); } catch (e) {} }
+  function saveLogIds(ids) { try { localStorage.setItem(LOG_IDS_KEY, JSON.stringify(ids)); return true; } catch (e) { return false; } }
   function loadLog(id) {
     try { return JSON.parse(localStorage.getItem("brewlog:" + id) || "null"); } catch (e) { return null; }
   }
   function loadLogs() { return loadLogIds().map(loadLog).filter(Boolean); }
   function saveLog(entry) {
+    /* v1.9.49: 기록 본문과 ID 목록을 모두 저장했을 때만 true. 한쪽이라도 실패하면 짝이 맞도록 되돌린다. */
     entry.updatedAt = Date.now();
-    try { localStorage.setItem("brewlog:" + entry.id, JSON.stringify(entry)); } catch (e) {}
+    try { localStorage.setItem("brewlog:" + entry.id, JSON.stringify(entry)); } catch (e) { return false; }
     const ids = loadLogIds();
     if (ids.indexOf(entry.id) < 0) {
       ids.unshift(entry.id);
-      saveLogIds(ids);
+      if (!saveLogIds(ids)) {
+        try { localStorage.removeItem("brewlog:" + entry.id); } catch (e) {}
+        return false;
+      }
     }
+    return true;
   }
   function brewRecordTombstoneSafe(key) {
     if (typeof window.brewRecordTombstone !== "function") return;
@@ -8096,8 +8302,12 @@
   }
   function deleteLog(id) {
     try { localStorage.removeItem("brewlog:" + id); } catch (e) {}
-    saveLogIds(loadLogIds().filter(x => x !== id));
+    if (!saveLogIds(loadLogIds().filter(x => x !== id))) {
+      if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 삭제를 저장하지 못했습니다.", 3200);
+      return false;
+    }
     brewRecordTombstoneSafe("brewlog:" + id);
+    return true;
   }
   function clearAllLogs() {
     loadLogIds().forEach(id => {
@@ -8240,7 +8450,11 @@
       updated.elapsed = parseClockInput(box.querySelector("#leElapsed").value, updated.elapsed || 0);
       updated.grind = box.querySelector("#leGrind").value.trim();
       updated.memo = box.querySelector("#leMemo").value.trim();
-      saveLog(updated);
+      /* v1.9.49: 저장에 성공했을 때만 편집 창을 닫는다. */
+      if (!saveLog(updated)) {
+        if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 일지를 저장하지 못했습니다.", 3400);
+        return;
+      }
       close();
       renderLog();
     };
@@ -8365,7 +8579,10 @@
         const cur = loadLog(L.id);
         if (!cur) return;
         cur.memo = memoInp.value.trim();
-        saveLog(cur);
+        if (!saveLog(cur)) {
+          if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 메모를 저장하지 못했습니다.", 3400);
+          return;
+        }
         renderLog();
       });
       memoBox.appendChild(memoInp);
@@ -8477,7 +8694,10 @@
       snap.memo = "";
       snap.taste = [];
       snap.fix = [];
-      saveLog(snap);
+      if (!saveLog(snap)) {
+        if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 일지를 저장하지 못했습니다.", 3400);
+        return;
+      }
       pendingLog = null;
       if (bsDoneConfirm) bsDoneConfirm.classList.add("hide");
       if (bsLog) bsLog.classList.add("hide");
@@ -8507,7 +8727,10 @@
       pendingLog.memo = bsLogMemo ? bsLogMemo.value.trim() : "";
       pendingLog.taste = pendingTaste.slice();
       pendingLog.fix = tasteFix(pendingLog.taste);
-      saveLog(pendingLog);
+      if (!saveLog(pendingLog)) {
+        if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 일지를 저장하지 못했습니다.", 3400);
+        return;
+      }
       recordCoffeeTaste(pendingLog);
       pendingLog = null;
       if (bsLog) bsLog.classList.add("hide");
@@ -12432,20 +12655,26 @@
       }
     });
   }
-  function saveTeaCellar(arr) {
+  /* v1.9.49: 저장 성공 여부를 반환(true/false). 삭제 tombstone은 사용자가 직접 삭제했을 때(opts.removed=true)만 남긴다.
+     (저장 실패·일괄 정리 같은 비의도적 제거로 다른 기기의 기록까지 지워지지 않게 한다) */
+  function saveTeaCellar(arr, opts) {
+    const removed = !!(opts && opts.removed);
     let prev = [];
-    try { prev = JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch (e) { prev = []; }
-    try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch (e) {}
-    teaRecordRemovedTombstones(prev, "teacellar", arr);
+    if (removed) { try { prev = JSON.parse(localStorage.getItem("tea:cellar") || "[]") || []; } catch (e) { prev = []; } }
+    try { localStorage.setItem("tea:cellar", JSON.stringify(arr)); } catch (e) { return false; }
+    if (removed) teaRecordRemovedTombstones(prev, "teacellar", arr);
+    return true;
   }
   function loadTeaLogs() {
     try { return JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch (e) { return []; }
   }
-  function saveTeaLogs(arr) {
+  function saveTeaLogs(arr, opts) {
+    const removed = !!(opts && opts.removed);
     let prev = [];
-    try { prev = JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch (e) { prev = []; }
-    try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch (e) {}
-    teaRecordRemovedTombstones(prev, "tealog", arr);
+    if (removed) { try { prev = JSON.parse(localStorage.getItem("tea:logs") || "[]") || []; } catch (e) { prev = []; } }
+    try { localStorage.setItem("tea:logs", JSON.stringify(arr)); } catch (e) { return false; }
+    if (removed) teaRecordRemovedTombstones(prev, "tealog", arr);
+    return true;
   }
   function teaIsExtraType(id) { return TEA_TOP_IDS.indexOf(id) < 0; }
   function teaRevealSelectedType() { if (teaIsExtraType(teaTypeId)) teaTypeExpanded = true; }
@@ -13749,6 +13978,11 @@
     delBtn.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35);display:inline-flex;align-items:center;gap:4px";
     delBtn.innerHTML = svgIcon("trash") + "<span>삭제</span>";
     delBtn.onclick = () => {
+      /* v1.9.49: 사용자가 직접 누른 삭제만 tombstone을 남기고, 저장 실패 시에는 화면을 바꾸지 않는다. */
+      if (!saveTeaCellar(loadTeaCellar().filter(x => String(x.id) !== String(c.id)), { removed: true })) {
+        if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 삭제를 저장하지 못했습니다.", 3200);
+        return;
+      }
       if (String(teaActiveCellarId) === String(c.id) || (!teaActiveCellarId && teaActiveTeaName === c.name)) {
         teaActiveCellarId = "";
         teaActiveTeaName = "";
@@ -13762,7 +13996,6 @@
       if (teaCellarEditingId != null && String(teaCellarEditingId) === String(c.id)) {
         if (typeof resetTeaCellarForm === "function") resetTeaCellarForm();
       }
-      saveTeaCellar(loadTeaCellar().filter(x => String(x.id) !== String(c.id)));
       renderTeaCellar();
       renderTeaBrew();
     };
@@ -13945,12 +14178,15 @@
     }
   }
 
+  /* v1.9.49: 저장은 전체 보존, 화면은 최근 50건부터 보여 주고 '이전 기록 더 보기'로 50건씩 펼친다. */
+  const TEA_LOG_PAGE = 50;
+  let teaLogRenderLimit = TEA_LOG_PAGE;
   function renderTeaLogs() {
     const logs = loadTeaLogs();
     const cnt = document.getElementById("teaLogCnt");
     const sub = document.getElementById("teaLogSub");
     if (cnt) cnt.textContent = logs.length ? String(logs.length) : "";
-    if (sub) sub.textContent = logs.length ? "총 " + logs.length + "건" : "기록 없음";
+    if (sub) sub.textContent = logs.length ? ("총 " + logs.length + "건" + (logs.length > teaLogRenderLimit ? " · 최근 " + teaLogRenderLimit + "건 표시" : "")) : "기록 없음";
     const host = document.getElementById("teaLogList");
     if (!host) return;
     host.innerHTML = "";
@@ -13958,7 +14194,8 @@
       host.innerHTML = emptyStateHtml("journal", "아직 우림 기록이 없습니다", "우림 가이드 아래 '우림 일지에 기록'을 눌러 보십시오.");
       return;
     }
-    logs.forEach(L => {
+    const shown = logs.slice(0, teaLogRenderLimit);
+    shown.forEach(L => {
       const d = new Date(L.at);
       const whenTxt = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
       const art = document.createElement("article");
@@ -13988,7 +14225,10 @@
           }
           hit.taste = curT2;
           hit.updatedAt = Date.now();
-          saveTeaLogs(logs);
+          if (!saveTeaLogs(logs)) {
+            if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 저장하지 못했습니다.", 3000);
+            return;
+          }
           recordTeaTaste(hit);
           renderTeaLogs();
         };
@@ -14006,7 +14246,10 @@
       mSave.textContent = "메모 저장";
       mSave.onclick = () => {
         const all = loadTeaLogs().map(x => x.id === L.id ? Object.assign({}, x, { memo: mInp.value.trim(), updatedAt: Date.now() }) : x);
-        saveTeaLogs(all);
+        if (!saveTeaLogs(all)) {
+          if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 메모를 저장하지 못했습니다.", 3000);
+          return;
+        }
         renderTeaLogs();
       };
       memoBox.appendChild(mInp); memoBox.appendChild(mSave);
@@ -14051,13 +14294,29 @@
       del.style.cssText = "padding:6px 11px;font-size:11.5px;color:#fca5a5;border-color:rgba(248,113,113,.35)";
       del.innerHTML = icoText("🗑️ 삭제");
       del.onclick = () => {
-        saveTeaLogs(loadTeaLogs().filter(x => x.id !== L.id));
+        if (!saveTeaLogs(loadTeaLogs().filter(x => x.id !== L.id), { removed: true })) {
+          if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 삭제를 저장하지 못했습니다.", 3200);
+          return;
+        }
         renderTeaLogs();
       };
       actRow.appendChild(replay); actRow.appendChild(editBtn); actRow.appendChild(del);
       art.appendChild(actRow);
       host.appendChild(art);
     });
+    if (logs.length > shown.length) {
+      const moreWrap = document.createElement("div");
+      moreWrap.style.cssText = "display:flex;justify-content:center;padding:12px 0 4px";
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.id = "teaLogMoreBtn";
+      moreBtn.className = "tm-btn";
+      moreBtn.style.cssText = "padding:9px 16px;font-size:12px";
+      moreBtn.textContent = "이전 기록 더 보기 (" + (logs.length - shown.length) + "건)";
+      moreBtn.onclick = () => { teaLogRenderLimit += TEA_LOG_PAGE; renderTeaLogs(); };
+      moreWrap.appendChild(moreBtn);
+      host.appendChild(moreWrap);
+    }
   }
 
   function renderTeaAll() {
@@ -14188,7 +14447,8 @@
       +   '<label style="' + lblCss + '">포수<input type="number" min="1" max="20" id="tleInf" value="' + esc(cur.infusion != null ? cur.infusion : 1) + '" style="' + inpCss + '"></label>'
       + '</div>'
       + '<label style="' + lblCss + '">메모<textarea id="tleMemo" rows="2" style="' + inpCss + 'resize:vertical;line-height:1.5">' + esc(cur.memo || "") + '</textarea></label>'
-      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
+      + '<div id="tleErr" style="font-size:11.5px;color:#fca5a5;min-height:14px;margin-top:8px;text-align:right"></div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">'
       +   '<button type="button" id="tleCancel" class="tm-btn" style="padding:8px 14px;font-size:12.5px">취소</button>'
       +   '<button type="button" id="tleSave" class="tm-btn pri" style="padding:8px 16px;font-size:12.5px">저장</button>'
       + '</div>';
@@ -14213,7 +14473,12 @@
           updatedAt: Date.now()
         });
       });
-      saveTeaLogs(next);
+      /* v1.9.49: 저장 성공 시에만 편집 창을 닫는다. */
+      if (!saveTeaLogs(next)) {
+        const errEl = box.querySelector("#tleErr");
+        if (errEl) errEl.textContent = "기기 저장 공간이 부족해 저장하지 못했습니다. 다시 시도해 주십시오.";
+        return;
+      }
       close();
       renderTeaLogs();
     };
@@ -14266,7 +14531,8 @@
       + '<div style="' + lblCss + '">향 · 탕감 빠른 선택 (누르면 바로 추가)</div>'
       + '<div id="tlTagWrap" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"></div>'
       + '<label style="' + lblCss + '">메모 (선택)<textarea id="tlMemo" rows="2" placeholder="오늘 우림 느낌, 다음에 바꿀 점" style="' + inpCss + 'resize:vertical;line-height:1.5"></textarea></label>'
-      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'
+      + '<div id="tlSaveErr" style="font-size:11.5px;color:#fca5a5;min-height:14px;margin-top:8px;text-align:right"></div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">'
       +   '<button type="button" id="tlCancel" class="tm-btn" style="padding:8px 14px;font-size:12.5px">취소</button>'
       +   '<button type="button" id="tlSave" class="tm-btn pri" style="padding:8px 16px;font-size:12.5px">저장하기</button>'
       + '</div>';
@@ -14339,17 +14605,11 @@
     box.querySelector("#tlCancel").onclick = close;
     ov.onclick = (e) => { if (e.target === ov) close(); };
     box.querySelector("#tlSave").onclick = () => {
+      const errEl = box.querySelector("#tlSaveErr");
+      if (errEl) errEl.textContent = "";
       const title = box.querySelector("#tlTitle").value.trim() || T.name;
       const memoTxt = box.querySelector("#tlMemo").value.trim();
       const combinedMemo = [pickedTags.join(" · "), memoTxt].filter(Boolean).join(" — ");
-      if (box.querySelector("#tlSaveCellar").checked) {
-        const curC = loadTeaCellar();
-        if (!curC.some(x => x.name === title)) {
-          curC.unshift({ id: "t-" + Date.now(), name: title, type: T.id, note: "", updatedAt: Date.now() });
-          saveTeaCellar(curC);
-          renderTeaCellar();
-        }
-      }
       const logs = loadTeaLogs();
       const newLog = {
         id: "tlog-" + Date.now(),
@@ -14368,6 +14628,20 @@
         memo: combinedMemo,
         updatedAt: Date.now()
       };
+      logs.unshift(newLog);
+      /* v1.9.49: 50건 제한(slice(0,50)) 제거 — 모든 우림 일지를 보존한다. 저장 실패 시에는 닫지 않고 안내한다. */
+      if (!saveTeaLogs(logs)) {
+        if (errEl) errEl.textContent = "기기 저장 공간이 부족해 기록을 저장하지 못했습니다. 다시 시도해 주십시오.";
+        return;
+      }
+      if (box.querySelector("#tlSaveCellar").checked) {
+        const curC = loadTeaCellar();
+        if (!curC.some(x => x.name === title)) {
+          curC.unshift({ id: "t-" + Date.now(), name: title, type: T.id, note: "", updatedAt: Date.now() });
+          saveTeaCellar(curC);
+          renderTeaCellar();
+        }
+      }
       /* v1.9.46: 우림 기록 저장 시 이 차의 마지막 우림 시각을 자동 갱신 */
       try {
         const nowTs = Date.now();
@@ -14381,8 +14655,6 @@
           localStorage.setItem("tea:lastBrew", JSON.stringify(lm));
         }
       } catch (e) {}
-      logs.unshift(newLog);
-      saveTeaLogs(logs.slice(0, 50));
       recordTeaTaste(newLog);
       close();
       renderTeaLogs();
@@ -14486,7 +14758,10 @@
       if (rating != null) next.rating = rating; else delete next.rating;
       if (teaCellarStatus(prev) !== "finished" && teaFormStatus === "finished") teaCellarFinishedOpen = true;
       list[idx] = next;
-      saveTeaCellar(list);
+      if (!saveTeaCellar(list)) {
+        if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 차 정보를 저장하지 못했습니다.", 3400);
+        return;
+      }
       if (String(teaActiveCellarId) === String(prev.id)) {
         teaActiveTeaName = nm;
         if (tp !== teaTypeId) {
@@ -14505,7 +14780,10 @@
       if (vgRaw) item.vintage = vgRaw;
       if (rating != null) item.rating = rating;
       list.unshift(item);
-      saveTeaCellar(list);
+      if (!saveTeaCellar(list)) {
+        if (window.brewToast) window.brewToast("⚠️ 기기 저장 공간이 부족해 차를 저장하지 못했습니다.", 3400);
+        return;
+      }
     }
     resetTeaCellarForm();
     addForm.classList.add("hide");
@@ -15000,7 +15278,10 @@
         if (prev.note && !item.note) item.note = prev.note;
         item.updatedAt = now;
       }
-      saveTeaCellar(list);
+      if (!saveTeaCellar(list)) {
+        if (window.brewToast) window.brewToast("기기 저장 공간이 부족해 찻장에 담지 못했습니다.", 3400);
+        return false;
+      }
       window.__brewTeaSharePreview = null;
       window.__brewTeaShareMode = false;
       teaTypeId = tp;
